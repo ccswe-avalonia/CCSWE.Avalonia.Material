@@ -60,6 +60,10 @@ dotnet build src/CCSWE.Avalonia.Material.slnx -c Release -v q --nologo
 DISPLAY=:0 DEMO_PAGE=1 dotnet run --project src/CCSWE.Avalonia.Material.Demo -c Release
 ```
 
+Demo arguments for screenshots (after `--` with `dotnet run`): `--theme dark|light|dark-hc|light-hc`
+sets the startup theme, and `--overlay-popups` draws popups inside the window (as on Android), so
+their corners and shadows render on a display without a compositor, such as Xvfb.
+
 Teardown between runs:
 
 ```bash

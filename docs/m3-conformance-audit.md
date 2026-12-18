@@ -82,12 +82,13 @@ Verdict key: **✓** matches M3 · **⚠** minor/intentional deviation · **✗*
 
 | Control | Dimension | Current | M3 | Verdict | Note |
 |---|---|---|---|---|---|
-| CalendarDayButton | cell / selection | 40 (margin 1) | 48 cell / 40 select | ⚠ | selection circle 40 ✓; grid cell tighter than 48 |
-| CalendarButton (month/year) | height | 42 (margin 2) | 40 (or 48) | ✗ | 42 is an odd one-off — align to 40 |
-| CalendarDatePicker | field height | 56 (TextBox theme) | 56 | ✓ | inherits the M3 outlined field + density |
-| DatePicker (spinner) | field height | 56 (density-aware) | 56 | ✓ | hand-rolled M3 Outlined field; flyout SurfaceContainerHigh |
-| TimePicker (spinner) | field height | 56 (density-aware) | 56 | ✓ | hand-rolled M3 Outlined field; flyout SurfaceContainerHigh |
-| Calendar / CalendarItem | grid metrics | various | — | n/a | composite; relies on day/month buttons above |
+| CalendarDayButton | cell / selection | 48 cell / 40 circle | 48 cell / 40 select | ✓ | |
+| CalendarButton (month/year) | size | 72 × 36 pill | 72 × 36 (year item) | ✓ | month cells use the year-item shape |
+| CalendarDatePicker | field height | 56 (TextBox theme) | 56 | ✓ | inherits the M3 outlined field + density; trailing 40 icon button |
+| CalendarDatePicker | popup | 360 wide, 16 corners, header row 56 | docked: 360, 16, header 64 | ⚠ | header row uses Compose's modal 56 |
+| DatePicker / TimePicker | field height | 56 (density-aware) | 56 | ✓ | hand-rolled M3 Outlined field + trailing icon |
+| DatePicker / TimePicker | wheel | 52 rows, 120 field, 16 corners | ScrollField: 52 / 120 / 16 | ✓ | popup 16 corners (Expressive dialog: 28) |
+| Calendar / CalendarItem | padding / header | 12 sides, 56 header | 12, 56 | ✓ | |
 
 ## Containers
 
@@ -126,10 +127,9 @@ Verdict key: **✓** matches M3 · **⚠** minor/intentional deviation · **✗*
 ## Follow-ups (out-of-scope discrepancies to address separately)
 
 1. **Menu item lacks a 48dp `MinHeight`** (`Controls/Menu.axaml`) — ✗ rows can render below the M3 48dp minimum. *Highest priority.*
-2. **CalendarButton `MinHeight=42`** (`Controls/CalendarButton.axaml:14`) — ✗ odd value; align to 40 (or 48 to match day cell).
-3. **CheckBox / RadioButton 40dp hit target vs M3's 48dp recommendation** — ⚠ deliberate (matches M3 state-layer 40); revisit if accessibility-critical.
-4. **ListBox item 48dp vs M3 one-line list 56dp** — ⚠ confirm the denser default is intended (it reads as a compact list by default).
-5. **NotificationCard 64dp vs snackbar single-line 48dp** — ⚠ confirm richer-card intent.
-6. **Menu/Flyout vertical padding 4 vs M3 8; ToolTip 8,5 vs 8,4** — ⚠ trivial; batch if we ever normalize popup chrome.
+2. **CheckBox / RadioButton 40dp hit target vs M3's 48dp recommendation** — ⚠ deliberate (matches M3 state-layer 40); revisit if accessibility-critical.
+3. **ListBox item 48dp vs M3 one-line list 56dp** — ⚠ confirm the denser default is intended (it reads as a compact list by default).
+4. **NotificationCard 64dp vs snackbar single-line 48dp** — ⚠ confirm richer-card intent.
+5. **Menu/Flyout vertical padding 4 vs M3 8; ToolTip 8,5 vs 8,4** — ⚠ trivial; batch if we ever normalize popup chrome.
 
 *Items addressed by the compact-density PR (text-field 56, item 48, button 40, switch 52×32 — all ✓) need no follow-up.*

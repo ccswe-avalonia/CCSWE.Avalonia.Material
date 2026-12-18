@@ -32,6 +32,9 @@
   <!-- Paddings -->
   <Thickness x:Key="TextFieldPadding">16,0</Thickness>
   <Thickness x:Key="TextFieldPaddingCompact">12,0</Thickness>
+  <!-- A text field whose trailing icon is a 40 icon button: the icon centers 24 from the end (M3). -->
+  <Thickness x:Key="TextFieldTrailingIconPadding">16,0,4,0</Thickness>
+  <Thickness x:Key="TextFieldTrailingIconPaddingCompact">12,0,4,0</Thickness>
   <Thickness x:Key="ButtonPadding">24,0</Thickness>
   <Thickness x:Key="ButtonPaddingCompact">16,0</Thickness>
   <Thickness x:Key="TextButtonPadding">12,0</Thickness>

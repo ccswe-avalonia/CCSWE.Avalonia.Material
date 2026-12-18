@@ -1,25 +1,18 @@
 <!--
   Material 3 TimePicker. The closed field reads as an M3 Outlined text field (transparent
   fill, 1px Outline -> 2px Primary on focus, CornerRadiusExtraSmall, TextFieldMinHeight so it
-  tracks the density toggle) carrying hour/minute/second/period segments. The flyout is an M3
-  SurfaceContainerHigh surface (rounded, elevated) hosting the spinner columns.
-
-  The Avalonia TimePicker/TimePickerPresenter template-part contract (PART_FlyoutButton,
-  PART_Popup, PART_PickerPresenter, the PART_*PickerHost/TextBlock/ColumnDivider field parts,
-  and PART_*Host/Selector/Up/DownButton, HighlightRect, PART_*Spacer, PART_Accept/DismissButton
-  flyout parts) is preserved verbatim. Shared spinner sub-themes live in
-  Controls/DateTimePickerShared.axaml. Structure derived from Avalonia 12 Simple.
+  tracks the density toggle) carrying hour/minute/second/period segments and a trailing
+  schedule icon. The popup holds one M3 wheel field per column
+  (Controls/DateTimePickerShared.axaml), a ":" between hour and minute, and Cancel / OK text
+  buttons. Avalonia sets the segment and wheel grids' columns in code (hour, minute, [second],
+  [AM/PM], all equal width).
 -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-  <x:Double x:Key="TimePickerFlyoutPresenterItemHeight">40</x:Double>
   <x:Double x:Key="TimePickerSpacerThemeWidth">1</x:Double>
-  <x:Double x:Key="TimePickerFlyoutPresenterHighlightHeight">40</x:Double>
-  <x:Double x:Key="TimePickerFlyoutPresenterAcceptDismissHostGridHeight">41</x:Double>
-  <x:Double x:Key="TimePickerThemeMinWidth">242</x:Double>
+  <x:Double x:Key="TimePickerThemeMinWidth">278</x:Double>
   <x:Double x:Key="TimePickerThemeMaxWidth">456</x:Double>
-  <Thickness x:Key="TimePickerFlyoutPresenterItemPadding">0,3,0,6</Thickness>
   <Thickness x:Key="TimePickerHostPadding">0,3,0,6</Thickness>
 
   <ControlTheme x:Key="M3TimePickerFlyoutButton" TargetType="Button">
@@ -70,76 +63,82 @@
                     TemplatedControl.IsTemplateFocusTarget="True"
                     Theme="{StaticResource M3TimePickerFlyoutButton}">
 
-              <Grid Name="PART_FlyoutButtonContentGrid">
-                <!--  Ignore col defs here, set in code  -->
-                <Border x:Name="PART_FirstPickerHost"
-                        Grid.Column="0"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Stretch">
-                  <TextBlock x:Name="PART_HourTextBlock"
-                             Text="{DynamicResource StringTimePickerHourText}"
-                             Padding="{DynamicResource TimePickerHostPadding}"
+              <Grid ColumnDefinitions="*,Auto">
+                <Grid Name="PART_FlyoutButtonContentGrid">
+                  <!--  Ignore col defs here, set in code  -->
+                  <Border x:Name="PART_FirstPickerHost"
+                          Grid.Column="0"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Stretch">
+                    <TextBlock x:Name="PART_HourTextBlock"
+                               Text="{DynamicResource StringTimePickerHourText}"
+                               Padding="{DynamicResource TimePickerHostPadding}"
+                               HorizontalAlignment="Center"
+                               FontFamily="{TemplateBinding FontFamily}"
+                               FontSize="{TemplateBinding FontSize}"
+                               FontWeight="{TemplateBinding FontWeight}" />
+                  </Border>
+
+                  <Rectangle Name="PART_FirstColumnDivider"
+                             Grid.Column="1"
+                             Width="{DynamicResource TimePickerSpacerThemeWidth}"
                              HorizontalAlignment="Center"
-                             FontFamily="{TemplateBinding FontFamily}"
-                             FontSize="{TemplateBinding FontSize}"
-                             FontWeight="{TemplateBinding FontWeight}" />
-                </Border>
+                             Fill="{DynamicResource OutlineVariant}" />
 
-                <Rectangle Name="PART_FirstColumnDivider"
-                           Grid.Column="1"
-                           Width="{DynamicResource TimePickerSpacerThemeWidth}"
-                           HorizontalAlignment="Center"
-                           Fill="{DynamicResource OutlineVariant}" />
+                  <Border x:Name="PART_SecondPickerHost"
+                          Grid.Column="2"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Stretch">
+                    <TextBlock x:Name="PART_MinuteTextBlock"
+                               Text="{DynamicResource StringTimePickerMinuteText}"
+                               Padding="{DynamicResource TimePickerHostPadding}"
+                               HorizontalAlignment="Center"
+                               FontFamily="{TemplateBinding FontFamily}"
+                               FontSize="{TemplateBinding FontSize}"
+                               FontWeight="{TemplateBinding FontWeight}" />
+                  </Border>
 
-                <Border x:Name="PART_SecondPickerHost"
-                        Grid.Column="2"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Stretch">
-                  <TextBlock x:Name="PART_MinuteTextBlock"
-                             Text="{DynamicResource StringTimePickerMinuteText}"
-                             Padding="{DynamicResource TimePickerHostPadding}"
+                  <Rectangle Name="PART_SecondColumnDivider"
+                             Grid.Column="3"
+                             Width="{DynamicResource TimePickerSpacerThemeWidth}"
                              HorizontalAlignment="Center"
-                             FontFamily="{TemplateBinding FontFamily}"
-                             FontSize="{TemplateBinding FontSize}"
-                             FontWeight="{TemplateBinding FontWeight}" />
-                </Border>
+                             Fill="{DynamicResource OutlineVariant}" />
 
-                <Rectangle Name="PART_SecondColumnDivider"
-                           Grid.Column="3"
-                           Width="{DynamicResource TimePickerSpacerThemeWidth}"
-                           HorizontalAlignment="Center"
-                           Fill="{DynamicResource OutlineVariant}" />
+                  <Border x:Name="PART_ThirdPickerHost"
+                          Grid.Column="4"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Stretch">
+                    <TextBlock x:Name="PART_SecondTextBlock"
+                               Text="{DynamicResource StringTimePickerSecondText}"
+                               Padding="{DynamicResource TimePickerHostPadding}"
+                               HorizontalAlignment="Center"
+                               FontFamily="{TemplateBinding FontFamily}"
+                               FontSize="{TemplateBinding FontSize}"
+                               FontWeight="{TemplateBinding FontWeight}" />
+                  </Border>
 
-                <Border x:Name="PART_ThirdPickerHost"
-                        Grid.Column="4"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Stretch">
-                  <TextBlock x:Name="PART_SecondTextBlock"
-                             Text="{DynamicResource StringTimePickerSecondText}"
-                             Padding="{DynamicResource TimePickerHostPadding}"
+                  <Rectangle Name="PART_ThirdColumnDivider"
+                             Grid.Column="5"
+                             Width="{DynamicResource TimePickerSpacerThemeWidth}"
                              HorizontalAlignment="Center"
-                             FontFamily="{TemplateBinding FontFamily}"
-                             FontSize="{TemplateBinding FontSize}"
-                             FontWeight="{TemplateBinding FontWeight}" />
-                </Border>
+                             Fill="{DynamicResource OutlineVariant}" />
 
-                <Rectangle Name="PART_ThirdColumnDivider"
-                           Grid.Column="5"
-                           Width="{DynamicResource TimePickerSpacerThemeWidth}"
-                           HorizontalAlignment="Center"
-                           Fill="{DynamicResource OutlineVariant}" />
-
-                <Border x:Name="PART_FourthPickerHost"
-                        Grid.Column="6"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Stretch">
-                  <TextBlock x:Name="PART_PeriodTextBlock"
-                             Padding="{DynamicResource TimePickerHostPadding}"
-                             HorizontalAlignment="Center"
-                             FontFamily="{TemplateBinding FontFamily}"
-                             FontSize="{TemplateBinding FontSize}"
-                             FontWeight="{TemplateBinding FontWeight}" />
-                </Border>
+                  <Border x:Name="PART_FourthPickerHost"
+                          Grid.Column="6"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Stretch">
+                    <TextBlock x:Name="PART_PeriodTextBlock"
+                               Padding="{DynamicResource TimePickerHostPadding}"
+                               HorizontalAlignment="Center"
+                               FontFamily="{TemplateBinding FontFamily}"
+                               FontSize="{TemplateBinding FontSize}"
+                               FontWeight="{TemplateBinding FontWeight}" />
+                  </Border>
+                </Grid>
+                <PathIcon Grid.Column="1"
+                          Margin="0,0,12,0"
+                          Theme="{DynamicResource Material_SymbolTheme}"
+                          Data="{DynamicResource Material_IconSchedule}" />
               </Grid>
             </Button>
 
@@ -168,12 +167,16 @@
       <Setter Property="BorderBrush" Value="{DynamicResource Error}" />
     </Style>
 
+    <Style Selector="^ /template/ Button#PART_FlyoutButton PathIcon">
+      <Setter Property="Foreground" Value="{DynamicResource OnSurfaceVariant}" />
+    </Style>
+
     <!-- Disabled: neutral M3 recolor (outline OnSurface12, content OnSurface38), not a dim. -->
     <Style Selector="^:disabled /template/ Button#PART_FlyoutButton">
       <Setter Property="BorderBrush" Value="{DynamicResource OnSurface12}" />
     </Style>
-    <Style Selector="^:disabled /template/ Button#PART_FlyoutButton TextBlock">
-      <Setter Property="Foreground" Value="{DynamicResource OnSurface38}" />
+    <Style Selector="^:disabled /template/ Button#PART_FlyoutButton TextBlock, ^:disabled /template/ Button#PART_FlyoutButton PathIcon">
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource OnSurface38}" />
     </Style>
 
     <!-- Watermark colour when no time is selected. -->
@@ -187,27 +190,16 @@
     </Style>
   </ControlTheme>
 
+  <!-- Width = 2 x 12 padding + 96 per column + 16 per gap. -->
   <ControlTheme x:Key="{x:Type TimePickerPresenter}"
                 TargetType="TimePickerPresenter">
-    <Setter Property="Width" Value="242" />
-    <Setter Property="MinWidth" Value="242" />
-    <Setter Property="MaxHeight" Value="398" />
-    <Setter Property="FontWeight" Value="Normal" />
-    <Setter Property="Background" Value="{DynamicResource SurfaceContainerHigh}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource OutlineVariant}" />
-    <Setter Property="BorderThickness" Value="{DynamicResource DateTimeFlyoutBorderThickness}" />
-    <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusMedium}" />
+    <Setter Property="Width" Value="344" />
+    <Setter Property="MinWidth" Value="232" />
+    <Setter Property="MaxHeight" Value="{DynamicResource DateTimePickerPresenterMaxHeight}" />
     <Setter Property="Template">
       <ControlTemplate>
         <Border Name="Background"
-                MaxHeight="398"
-                Padding="{DynamicResource DateTimeFlyoutBorderPadding}"
-                Background="{TemplateBinding Background}"
-                BorderBrush="{TemplateBinding BorderBrush}"
-                BorderThickness="{TemplateBinding BorderThickness}"
-                CornerRadius="{TemplateBinding CornerRadius}"
-                ClipToBounds="False"
-                BoxShadow="0 4 8 0 #33000000, 0 2 4 0 #1F000000">
+                Theme="{StaticResource M3DateTimePickerPopup}">
           <Grid Name="ContentPanel"
                 RowDefinitions="*,Auto">
             <Grid Name="PART_PickerContainer">
@@ -215,130 +207,113 @@
                 <Style Selector="DateTimePickerPanel > ListBoxItem">
                   <Setter Property="Theme" Value="{StaticResource M3DateTimePickerItem}" />
                 </Style>
+                <Style Selector="TextBlock.TimeSeparator">
+                  <Setter Property="HorizontalAlignment" Value="Center" />
+                  <Setter Property="VerticalAlignment" Value="Center" />
+                  <Setter Property="FontFamily" Value="{DynamicResource BrandFontFamily}" />
+                  <Setter Property="FontSize" Value="{DynamicResource FontSizeDisplayMedium}" />
+                  <Setter Property="FontWeight" Value="SemiBold" />
+                  <Setter Property="Foreground" Value="{DynamicResource OnSurface}" />
+                  <Setter Property="Text" Value=":" />
+                </Style>
               </Grid.Styles>
               <!--  Ignore col defs here, set in code  -->
               <Panel Name="PART_HourHost"
                      Grid.Column="0">
-                <ScrollViewer HorizontalScrollBarVisibility="Disabled"
-                              VerticalScrollBarVisibility="Hidden">
-                  <DateTimePickerPanel Name="PART_HourSelector"
-                                       ItemHeight="{DynamicResource TimePickerFlyoutPresenterItemHeight}"
-                                       PanelType="Hour"
-                                       ShouldLoop="True" />
-                </ScrollViewer>
-                <RepeatButton Name="PART_HourUpButton"
-                              Theme="{StaticResource M3DateTimePickerUpButton}" />
-                <RepeatButton Name="PART_HourDownButton"
-                              Theme="{StaticResource M3DateTimePickerDownButton}" />
+                <Border Theme="{StaticResource M3DateTimePickerField}">
+                  <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                                VerticalScrollBarVisibility="Hidden">
+                    <DateTimePickerPanel Name="PART_HourSelector"
+                                         ItemHeight="{DynamicResource DateTimePickerItemHeight}"
+                                         PanelType="Hour"
+                                         ShouldLoop="True" />
+                  </ScrollViewer>
+                </Border>
               </Panel>
-
               <Panel Name="PART_MinuteHost"
                      Grid.Column="2">
-                <ScrollViewer HorizontalScrollBarVisibility="Disabled"
-                              VerticalScrollBarVisibility="Hidden">
-                  <DateTimePickerPanel Name="PART_MinuteSelector"
-                                       ItemHeight="{DynamicResource TimePickerFlyoutPresenterItemHeight}"
-                                       PanelType="Minute"
-                                       ShouldLoop="True" />
-                </ScrollViewer>
-                <RepeatButton Name="PART_MinuteUpButton"
-                              Theme="{StaticResource M3DateTimePickerUpButton}" />
-                <RepeatButton Name="PART_MinuteDownButton"
-                              Theme="{StaticResource M3DateTimePickerDownButton}" />
+                <Border Theme="{StaticResource M3DateTimePickerField}">
+                  <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                                VerticalScrollBarVisibility="Hidden">
+                    <DateTimePickerPanel Name="PART_MinuteSelector"
+                                         ItemHeight="{DynamicResource DateTimePickerItemHeight}"
+                                         PanelType="Minute"
+                                         ShouldLoop="True" />
+                  </ScrollViewer>
+                </Border>
               </Panel>
-
               <Panel Name="PART_SecondHost"
                      Grid.Column="4">
-                <ScrollViewer HorizontalScrollBarVisibility="Disabled"
-                              VerticalScrollBarVisibility="Hidden">
-                  <DateTimePickerPanel Name="PART_SecondSelector"
-                                       ItemHeight="{DynamicResource TimePickerFlyoutPresenterItemHeight}"
-                                       PanelType="Second"
-                                       ShouldLoop="True" />
-                </ScrollViewer>
-                <RepeatButton Name="PART_SecondUpButton"
-                              Theme="{StaticResource M3DateTimePickerUpButton}" />
-                <RepeatButton Name="PART_SecondDownButton"
-                              Theme="{StaticResource M3DateTimePickerDownButton}" />
+                <Border Theme="{StaticResource M3DateTimePickerField}">
+                  <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                                VerticalScrollBarVisibility="Hidden">
+                    <DateTimePickerPanel Name="PART_SecondSelector"
+                                         ItemHeight="{DynamicResource DateTimePickerItemHeight}"
+                                         PanelType="Second"
+                                         ShouldLoop="True" />
+                  </ScrollViewer>
+                </Border>
               </Panel>
-
               <Panel Name="PART_PeriodHost"
                      Grid.Column="6">
-                <ScrollViewer HorizontalScrollBarVisibility="Disabled"
-                              VerticalScrollBarVisibility="Hidden">
-                  <DateTimePickerPanel Name="PART_PeriodSelector"
-                                       ItemHeight="{DynamicResource TimePickerFlyoutPresenterItemHeight}"
-                                       PanelType="TimePeriod"
-                                       ShouldLoop="False" />
-                </ScrollViewer>
-                <RepeatButton Name="PART_PeriodUpButton"
-                              Theme="{StaticResource M3DateTimePickerUpButton}" />
-                <RepeatButton Name="PART_PeriodDownButton"
-                              Theme="{StaticResource M3DateTimePickerDownButton}" />
+                <Border Theme="{StaticResource M3DateTimePickerField}">
+                  <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                                VerticalScrollBarVisibility="Hidden">
+                    <DateTimePickerPanel Name="PART_PeriodSelector"
+                                         ItemHeight="{DynamicResource DateTimePickerItemHeight}"
+                                         PanelType="TimePeriod"
+                                         ShouldLoop="False" />
+                  </ScrollViewer>
+                </Border>
               </Panel>
 
-              <Rectangle x:Name="HighlightRect"
-                         Grid.Column="0"
-                         Grid.ColumnSpan="5"
-                         Height="{DynamicResource TimePickerFlyoutPresenterHighlightHeight}"
-                         VerticalAlignment="Center"
-                         ZIndex="-1">
-                <Rectangle.Fill>
-                  <SolidColorBrush Color="{DynamicResource SecondaryContainerColor}" />
-                </Rectangle.Fill>
-              </Rectangle>
+              <!-- Column 1 always sits between hour and minute; column 3 between minute and
+                   second when UseSeconds is on. -->
+              <TextBlock Grid.Column="1"
+                         Classes="TimeSeparator" />
+              <TextBlock Name="SecondSeparator"
+                         Grid.Column="3"
+                         Classes="TimeSeparator"
+                         IsVisible="False" />
               <Rectangle Name="PART_FirstSpacer"
                          Grid.Column="1"
-                         Width="{DynamicResource TimePickerSpacerThemeWidth}"
-                         HorizontalAlignment="Center"
-                         Fill="{DynamicResource OutlineVariant}" />
+                         Width="{DynamicResource DateTimePickerSpacerWidth}" />
               <Rectangle Name="PART_SecondSpacer"
                          Grid.Column="3"
-                         Width="{DynamicResource TimePickerSpacerThemeWidth}"
-                         HorizontalAlignment="Center"
-                         Fill="{DynamicResource OutlineVariant}" />
+                         Width="{DynamicResource DateTimePickerSpacerWidth}" />
               <Rectangle Name="PART_ThirdSpacer"
                          Grid.Column="5"
-                         Width="{DynamicResource TimePickerSpacerThemeWidth}"
-                         HorizontalAlignment="Center"
-                         Fill="{DynamicResource OutlineVariant}" />
+                         Width="{DynamicResource DateTimePickerSpacerWidth}" />
             </Grid>
 
-            <Grid Name="AcceptDismissGrid"
-                  Grid.Row="1"
-                  ColumnDefinitions="*,*">
-              <Rectangle Grid.ColumnSpan="2"
-                         Height="{DynamicResource TimePickerSpacerThemeWidth}"
-                         VerticalAlignment="Top"
-                         Fill="{DynamicResource OutlineVariant}" />
-              <Button Name="PART_AcceptButton"
-                      Grid.Column="0"
-                      Height="{DynamicResource TimePickerFlyoutPresenterAcceptDismissHostGridHeight}"
-                      HorizontalAlignment="Stretch"
-                      VerticalAlignment="Stretch"
-                      Theme="{StaticResource M3DateTimePickerButton}">
-                <PathIcon Theme="{DynamicResource Material_SymbolTheme}"
-                          Data="{DynamicResource Material_IconCheck}" />
-              </Button>
+            <StackPanel Grid.Row="1"
+                        Margin="{DynamicResource DateTimePickerActionsMargin}"
+                        HorizontalAlignment="Right"
+                        Orientation="Horizontal"
+                        Spacing="8">
               <Button Name="PART_DismissButton"
-                      Grid.Column="1"
-                      Height="{DynamicResource TimePickerFlyoutPresenterAcceptDismissHostGridHeight}"
-                      HorizontalAlignment="Stretch"
-                      VerticalAlignment="Stretch"
-                      Theme="{StaticResource M3DateTimePickerButton}">
-                <PathIcon Theme="{DynamicResource Material_SymbolTheme}"
-                          Data="{DynamicResource Material_IconClose}" />
-              </Button>
-            </Grid>
+                      Classes="Text"
+                      Content="{DynamicResource StringPickerCancelText}" />
+              <Button Name="PART_AcceptButton"
+                      Classes="Text"
+                      Content="{DynamicResource StringPickerOkText}" />
+            </StackPanel>
           </Grid>
         </Border>
       </ControlTemplate>
     </Setter>
 
-    <Style Selector="^ /template/ Panel">
-      <Style Selector="^:pointerover RepeatButton">
-        <Setter Property="IsVisible" Value="True" />
-      </Style>
+    <Style Selector="^[ClockIdentifier=24HourClock]">
+      <Setter Property="Width" Value="232" />
+    </Style>
+    <Style Selector="^[UseSeconds=True]">
+      <Setter Property="Width" Value="456" />
+    </Style>
+    <Style Selector="^[UseSeconds=True] /template/ TextBlock#SecondSeparator">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="^[ClockIdentifier=24HourClock][UseSeconds=True]">
+      <Setter Property="Width" Value="344" />
     </Style>
   </ControlTheme>
 </ResourceDictionary>

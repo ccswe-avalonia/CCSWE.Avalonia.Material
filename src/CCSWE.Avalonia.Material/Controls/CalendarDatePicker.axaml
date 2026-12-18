@@ -2,71 +2,42 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
   <Styles.Resources>
+    <!-- M3 docked date picker: an outlined text field with a trailing calendar icon button,
+         opening the calendar in an anchored SurfaceContainerHigh popup. Typed dates are parsed
+         on Enter / lost focus; a click on a day commits and closes (Avalonia, no Cancel/OK). -->
     <ControlTheme x:Key="{x:Type CalendarDatePicker}" TargetType="CalendarDatePicker">
       <Setter Property="PlaceholderForeground" Value="{DynamicResource OnSurfaceVariant}" />
+      <Setter Property="IsTodayHighlighted" Value="True" />
       <Setter Property="Template">
         <ControlTemplate>
-          <Grid ColumnDefinitions="*,Auto">
-
-            <Grid.Styles>
-              <!-- Trailing calendar-icon button: M3 icon button (circular state layer). -->
-              <Style Selector="Button.CalendarDropDown">
-                <Setter Property="Template">
-                  <ControlTemplate>
-                    <Border Name="Root" Background="Transparent"
-                            Width="32" Height="32"
-                            CornerRadius="{DynamicResource CornerRadiusFull}">
-                      <Panel>
-                        <Border Name="StateLayer"
-                                CornerRadius="{DynamicResource CornerRadiusFull}"
-                                Background="{DynamicResource OnSurfaceVariant}"
-                                Opacity="0" />
-                        <PathIcon Theme="{DynamicResource Material_SymbolTheme}"
-                                  Foreground="{DynamicResource OnSurfaceVariant}"
-                                  Data="{DynamicResource Material_IconCalendarMonth}" />
-                      </Panel>
-                    </Border>
-                  </ControlTemplate>
-                </Setter>
-              </Style>
-              <Style Selector="Button.CalendarDropDown:pointerover /template/ Border#StateLayer">
-                <Setter Property="Opacity" Value="0.08" />
-              </Style>
-              <Style Selector="Button.CalendarDropDown:pressed /template/ Border#StateLayer">
-                <Setter Property="Opacity" Value="0.10" />
-              </Style>
-            </Grid.Styles>
-
+          <Panel>
             <!-- The field uses the M3 {x:Type TextBox} theme (owns surface/border/focus). -->
             <TextBox Name="PART_TextBox"
-                     Grid.Column="0"
+                     Padding="{DynamicResource TextFieldTrailingIconPadding}"
                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
                      DataValidationErrors.Errors="{TemplateBinding (DataValidationErrors.Errors)}"
                      UseFloatingPlaceholder="{TemplateBinding UseFloatingPlaceholder}"
                      PlaceholderText="{TemplateBinding PlaceholderText}"
-                     PlaceholderForeground="{TemplateBinding PlaceholderForeground}" />
-
-            <Button Name="PART_Button"
-                    Grid.Column="1"
-                    Margin="4,0,0,0"
-                    Padding="0"
-                    Background="Transparent"
-                    BorderThickness="0"
-                    Classes="CalendarDropDown"
-                    VerticalAlignment="Center"
-                    Focusable="False" />
+                     PlaceholderForeground="{TemplateBinding PlaceholderForeground}">
+              <TextBox.InnerRightContent>
+                <Button Name="PART_Button"
+                        Classes="Icon"
+                        Focusable="False">
+                  <PathIcon Theme="{DynamicResource Material_SymbolTheme}"
+                            Data="{DynamicResource Material_IconCalendarMonth}" />
+                </Button>
+              </TextBox.InnerRightContent>
+            </TextBox>
 
             <Popup Name="PART_Popup"
                    PlacementTarget="{TemplateBinding}"
-                   WindowManagerAddShadowHint="True"
+                   Placement="BottomEdgeAlignedLeft"
+                   VerticalOffset="8"
                    IsLightDismissEnabled="True">
               <Border Background="{DynamicResource SurfaceContainerHigh}"
-                      BorderBrush="{DynamicResource OutlineVariant}"
-                      BorderThickness="1"
-                      CornerRadius="{DynamicResource CornerRadiusMedium}"
-                      Padding="4"
-                      Margin="0,4,0,0">
+                      CornerRadius="{DynamicResource CornerRadiusLarge}"
+                      BoxShadow="0 4 8 0 #33000000, 0 2 4 0 #1F000000">
                 <Calendar Name="PART_Calendar"
                           DisplayDate="{TemplateBinding DisplayDate}"
                           DisplayDateEnd="{TemplateBinding DisplayDateEnd}"
@@ -76,7 +47,7 @@
                           SelectedDate="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=SelectedDate, Mode=TwoWay}" />
               </Border>
             </Popup>
-          </Grid>
+          </Panel>
         </ControlTemplate>
       </Setter>
     </ControlTheme>

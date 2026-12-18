@@ -38,6 +38,11 @@ public partial class MainWindow : Window
             NavList.SelectedIndex = page;
         }
 
+        if (options?.Theme is { } theme)
+        {
+            SetTheme(theme);
+        }
+
         if (options is { Record: true })
         {
             Loaded += OnRecordLoaded;
