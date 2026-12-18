@@ -43,8 +43,8 @@ interim forks, and which are verified in the Demo. Update this **per control** a
 | ContentPage, CarouselPage, Carousel | ✅ M3 | — | Surface page hosts; forks deleted |
 | TabbedPage | ✅ M3 | — | M3 primary tabs: Primary indicator/label, OnSurfaceVariant unselected, surface state layers, 3dp rounded indicator; fork deleted |
 | NavigationPage | ✅ M3 | — | M3 top app bar: SurfaceContainer bar, OnSurface TitleLarge header, circular back-button state layers, Primary focus ring; fork deleted |
-| Calendar, CalendarButton, CalendarDayButton, CalendarItem, CalendarDatePicker | ✅ M3 | ✓ (Date / Time page) | from-scratch M3 calendar grid (circular day cells, PrimaryFill selection, Primary today ring) + icon-button date field w/ SurfaceContainerHigh popup; moved to Controls/, forks deleted |
-| DatePicker, TimePicker, DateTimePickerShared | ✅ M3 | ✓ (Date / Time page) | from-scratch M3 spinner pickers: Outlined field (1px Outline → 2px Primary focus, CornerRadiusExtraSmall, density-aware TextFieldMinHeight), SurfaceContainerHigh elevated popup (CornerRadiusMedium), SecondaryContainer selection band, M3 state-layer/motion spinner buttons; moved to Controls/, forks deleted |
+| Calendar, CalendarButton, CalendarDayButton, CalendarItem, CalendarDatePicker | ✅ M3 | ✓ (Date / Time page) | M3 docked date picker: 48 cells with 40 circles, one-letter weekdays (`NarrowDayNameConverter`), dropdown header + end-grouped prev/next, 72×36 month/year pills; outlined field with a trailing icon button opening a SurfaceContainerHigh popup |
+| DatePicker, TimePicker, DateTimePickerShared | ✅ M3 | ✓ (Date / Time page) | M3 Expressive ScrollField wheels (52 rows, SurfaceContainerLowest fields, Outline / OnSurface items, no band) with Cancel / OK text buttons; outlined field with a trailing icon. Removed keys: `DateTimeFlyoutBorderThickness`, `DateTimeFlyoutBorderPadding`, `M3DateTimePickerButton`, `M3DateTimePickerUpButton`, `M3DateTimePickerDownButton`, `{Date,Time}PickerFlyoutPresenter{ItemHeight,HighlightHeight,AcceptDismissHostGridHeight,ItemPadding}`, `DatePickerFlyoutPresenterMonthPadding`, `DatePickerSpacerThemeWidth` |
 
 ## How "done" is defined
 

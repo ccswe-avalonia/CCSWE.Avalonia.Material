@@ -1,137 +1,91 @@
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:material="using:CCSWE.Avalonia.Material">
 
   <Styles.Resources>
+    <!-- M3 date picker body: a 56 header row (month/year dropdown text button at the start,
+         previous/next icon buttons at the end), one-letter weekday labels and a grid of 48
+         cells, inside 12 side padding (7 x 48 + 24 = the M3 360 container). Avalonia builds
+         the cells in code and fixes the grids at 7 x 7 (days) and 3 x 4 (months / years). -->
     <ControlTheme x:Key="{x:Type CalendarItem}" TargetType="CalendarItem">
-      <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusMedium}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusLarge}" />
       <Setter Property="Template">
         <ControlTemplate>
           <Panel>
-            <Border Margin="0,2,0,2"
-                    Background="{TemplateBinding Background}"
+            <Border Background="{TemplateBinding Background}"
                     BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}"
                     CornerRadius="{TemplateBinding CornerRadius}"
-                    Padding="8">
-              <Grid>
-                <Grid.RowDefinitions>
-                  <RowDefinition Height="Auto" />
-                  <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="Auto" />
-                  <ColumnDefinition Width="*" />
-                  <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+                    Padding="12,0,12,12">
+              <Grid RowDefinitions="56,*" ColumnDefinitions="*,Auto,Auto">
 
                 <Grid.Styles>
-                  <Style Selector="Button.CalendarHeader">
-                    <Setter Property="Cursor" Value="Hand" />
-                    <Setter Property="Background" Value="Transparent" />
-                    <Setter Property="BorderThickness" Value="0" />
-                    <Setter Property="Foreground" Value="{DynamicResource OnSurface}" />
-                  </Style>
-                  <Style Selector="Button.CalendarHeader:pressed /template/ ContentPresenter">
-                    <Setter Property="Background" Value="Transparent" />
-                  </Style>
-
-                  <Style Selector="Button.CalendarNavigation">
-                    <Setter Property="Height" Value="32" />
-                    <Setter Property="Width" Value="32" />
-                  </Style>
-                  <Style Selector="Button.CalendarNavigation PathIcon">
+                  <!-- The dropdown text button reads OnSurfaceVariant in every state (M3). -->
+                  <Style Selector="Button#PART_HeaderButton">
                     <Setter Property="Foreground" Value="{DynamicResource OnSurfaceVariant}" />
                   </Style>
-                  <Style Selector="Button.CalendarNavigation:pointerover PathIcon">
-                    <Setter Property="Foreground" Value="{DynamicResource OnSurface}" />
-                  </Style>
-
-                  <Style Selector="Button#PART_HeaderButton">
-                    <Setter Property="FontFamily" Value="{DynamicResource BodyFontFamily}" />
-                    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabelLarge}" />
-                    <Setter Property="FontWeight" Value="Medium" />
-                  </Style>
-                  <Style Selector="Button#PART_HeaderButton:pointerover">
-                    <Setter Property="Foreground" Value="{DynamicResource Primary}" />
+                  <Style Selector="Button#PART_HeaderButton /template/ Border#PART_StateLayer">
+                    <Setter Property="Background" Value="{DynamicResource OnSurfaceVariant}" />
                   </Style>
                 </Grid.Styles>
 
-                <Button Name="PART_PreviousButton"
+                <Button Name="PART_HeaderButton"
                         Grid.Column="0"
                         HorizontalAlignment="Left"
-                        Classes="CalendarHeader CalendarNavigation"
+                        VerticalAlignment="Center"
+                        Classes="Text">
+                  <Button.ContentTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock VerticalAlignment="Center" Text="{Binding}" />
+                        <PathIcon Theme="{DynamicResource Material_SymbolTheme}"
+                                  Width="18" Height="18"
+                                  VerticalAlignment="Center"
+                                  Data="{DynamicResource Material_IconArrowDropDown}" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </Button.ContentTemplate>
+                </Button>
+
+                <Button Name="PART_PreviousButton"
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Classes="Icon"
                         IsVisible="False">
                   <PathIcon Theme="{DynamicResource Material_SymbolTheme}"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
                             Data="{DynamicResource Material_IconChevronLeft}" />
                 </Button>
 
-                <Button Name="PART_HeaderButton"
-                        Grid.Column="1"
-                        Padding="4,6"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Classes="CalendarHeader" />
-
                 <Button Name="PART_NextButton"
                         Grid.Column="2"
-                        HorizontalAlignment="Right"
-                        Classes="CalendarHeader CalendarNavigation"
+                        VerticalAlignment="Center"
+                        Classes="Icon"
                         IsVisible="False">
                   <PathIcon Theme="{DynamicResource Material_SymbolTheme}"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
                             Data="{DynamicResource Material_IconChevronRight}" />
                 </Button>
 
                 <Grid Name="PART_MonthView"
                       Grid.Row="1"
                       Grid.ColumnSpan="3"
-                      Margin="0,4,0,0"
-                      IsVisible="False">
-                  <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                  </Grid.RowDefinitions>
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                  </Grid.ColumnDefinitions>
-                </Grid>
+                      HorizontalAlignment="Center"
+                      RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                      ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                      IsVisible="False" />
 
+                <!-- As large as the month view (7 x 7 cells of 48) so the popup keeps its size. -->
                 <Grid Name="PART_YearView"
                       Grid.Row="1"
                       Grid.ColumnSpan="3"
-                      Margin="0,4,0,0"
-                      IsVisible="False">
-                  <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                  </Grid.RowDefinitions>
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                  </Grid.ColumnDefinitions>
-                </Grid>
+                      MinWidth="336"
+                      MinHeight="336"
+                      RowDefinitions="*,*,*"
+                      ColumnDefinitions="*,*,*,*"
+                      IsVisible="False" />
               </Grid>
             </Border>
 
             <Rectangle Name="DisabledVisual"
-                       Margin="0,2,0,2"
                        Fill="{DynamicResource Surface}"
                        IsVisible="False"
                        Opacity="0.6"
@@ -139,16 +93,17 @@
           </Panel>
         </ControlTemplate>
       </Setter>
+      <!-- Weekday labels: one letter (M3), BodyLarge OnSurface, in a 48 cell. -->
       <Setter Property="DayTitleTemplate">
         <Template x:DataType="x:String">
-          <TextBlock Margin="0,4,0,8"
-                     HorizontalAlignment="Center"
-                     VerticalAlignment="Center"
-                     FontFamily="{DynamicResource BodyFontFamily}"
-                     FontSize="{DynamicResource FontSizeLabelMedium}"
-                     FontWeight="Medium"
-                     Foreground="{DynamicResource OnSurfaceVariant}"
-                     Text="{Binding}" />
+          <Border Width="48" Height="48">
+            <TextBlock HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       FontFamily="{DynamicResource BodyFontFamily}"
+                       FontSize="{DynamicResource FontSizeBodyLarge}"
+                       Foreground="{DynamicResource OnSurface}"
+                       Text="{Binding Converter={x:Static material:NarrowDayNameConverter.Instance}}" />
+          </Border>
         </Template>
       </Setter>
 

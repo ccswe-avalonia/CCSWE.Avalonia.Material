@@ -21,6 +21,7 @@
 
   <!-- Paddings -->
   <Thickness x:Key="TextFieldPadding">12,0</Thickness>
+  <Thickness x:Key="TextFieldTrailingIconPadding">12,0,4,0</Thickness>
   <Thickness x:Key="ButtonPadding">16,0</Thickness>
   <Thickness x:Key="TextButtonPadding">8,0</Thickness>
   <Thickness x:Key="ListItemPadding">12,8</Thickness>

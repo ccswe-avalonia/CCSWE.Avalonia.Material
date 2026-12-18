@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using Avalonia.Styling;
 
 namespace CCSWE.Avalonia.Material.Demo;
 
@@ -8,7 +9,8 @@ namespace CCSWE.Avalonia.Material.Demo;
 /// section, switch Dark→Light, repeat) used to capture the README GIF. Enabled with <c>--record</c>;
 /// the start delay gives time to begin recording. The tour prints <c>tour: start &lt;ms epoch&gt;</c> and
 /// <c>tour: end &lt;ms epoch&gt;</c> to stdout, and <c>--exit</c> quits after it; <c>eng/record-demo-gif.sh</c>
-/// uses both to record and trim the GIF.
+/// uses both to record and trim the GIF. <c>--theme</c> picks the startup theme and
+/// <c>--overlay-popups</c> (read in <c>Program</c>) draws popups inside the window, for screenshots.
 /// </summary>
 public sealed class DemoOptions
 {
@@ -30,6 +32,9 @@ public sealed class DemoOptions
     /// <summary>Delay before the tour starts, so an external recorder can be armed first.</summary>
     public TimeSpan StartDelay { get; init; } = TimeSpan.FromSeconds(15);
 
+    /// <summary>Startup theme from <c>--theme dark|light|dark-hc|light-hc</c>; <c>null</c> keeps the default.</summary>
+    public ThemeVariant? Theme { get; init; }
+
     public static DemoOptions Parse(string[]? args)
     {
         args ??= [];
@@ -42,6 +47,7 @@ public sealed class DemoOptions
         var record = defaults.Record;
         var scrollSpeed = defaults.ScrollSpeed;
         var startDelay = defaults.StartDelay;
+        var theme = defaults.Theme;
 
         for (var i = 0; i < args.Length; i++)
         {
@@ -65,6 +71,10 @@ public sealed class DemoOptions
                 case "--dwell" when TryNext(args, ref i, out var dw):
                     dwell = TimeSpan.FromMilliseconds(dw);
                     break;
+                case "--theme" when i + 1 < args.Length && ParseTheme(args[i + 1]) is { } t:
+                    theme = t;
+                    i++;
+                    break;
             }
         }
 
@@ -76,8 +86,18 @@ public sealed class DemoOptions
             Record = record,
             ScrollSpeed = scrollSpeed,
             StartDelay = startDelay,
+            Theme = theme,
         };
     }
+
+    private static ThemeVariant? ParseTheme(string value) => value switch
+    {
+        "dark" => ThemeVariant.Dark,
+        "light" => ThemeVariant.Light,
+        "dark-hc" => MaterialTheme.DarkHighContrast,
+        "light-hc" => MaterialTheme.LightHighContrast,
+        _ => null,
+    };
 
     private static bool TryNext(string[] args, ref int i, out double value)
     {

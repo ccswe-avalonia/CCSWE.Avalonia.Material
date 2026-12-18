@@ -1,125 +1,74 @@
 <!--
-  Material 3 shared sub-component themes for the DatePicker / TimePicker spinner flyouts:
-  the spinner list items, the reveal-on-hover up/down RepeatButtons, and the accept/dismiss
-  buttons. Hand-rolled M3 (state layers + motion); structure derived from the Avalonia 12
-  Simple theme's DateTimePicker contract. Consumed by Controls/DatePicker.axaml and
-  Controls/TimePicker.axaml via {StaticResource}, so these three ship as one merged
+  Material 3 parts shared by the DatePicker / TimePicker wheel popups, styled after M3
+  Expressive's scrolling time picker (ScrollField): each column is a SurfaceContainerLowest
+  field with 16 corners showing the selected item and cut-off neighbors; items read Outline,
+  the selected item OnSurface (no selection band). Consumed by Controls/DatePicker.axaml and
+  Controls/TimePicker.axaml via {StaticResource}, so these ship as one merged
   ResourceDictionary group (see MaterialTheme.axaml).
+
+  Popup position: Avalonia offsets the popup by -(MaxHeight - OK.Bounds.Height) / 2 -
+  ItemHeight / 2 + 5 from the field's bottom, so the selected row sits
+  (5 + fieldHeight / 2 - ItemHeight / 2 - (actionRow - OK.Bounds.Height) / 2) below the field's
+  center. With 52 rows and an action row 14 taller than the OK button that is 0 at 56
+  (Normal density) and -4 at 48 (Compact).
 -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-  <Thickness x:Key="DateTimeFlyoutBorderThickness">1</Thickness>
-  <Thickness x:Key="DateTimeFlyoutBorderPadding">4</Thickness>
+  <x:Double x:Key="DateTimePickerItemHeight">52</x:Double>
+  <!-- 12 padding + 120 wheel (the M3 ScrollField height) + 54 action row + 12 padding. -->
+  <x:Double x:Key="DateTimePickerPresenterMaxHeight">198</x:Double>
+  <Thickness x:Key="DateTimePickerPresenterPadding">12</Thickness>
+  <Thickness x:Key="DateTimePickerActionsMargin">0,7</Thickness>
+  <x:Double x:Key="DateTimePickerSpacerWidth">16</x:Double>
 
-  <!-- Spinner list item. The centered (selected) item overlaps the SecondaryContainer
-       highlight band, so its content reads as OnSecondaryContainer. -->
+  <!-- A wheel item. The panel sets its Height (ItemHeight) and a {PanelType}Item class. -->
   <ControlTheme x:Key="M3DateTimePickerItem"
                 BasedOn="{StaticResource {x:Type ListBoxItem}}"
                 TargetType="ListBoxItem">
-    <Setter Property="Foreground" Value="{DynamicResource OnSurface}" />
-    <Setter Property="Padding" Value="{DynamicResource DatePickerFlyoutPresenterItemPadding}" />
+    <Setter Property="Foreground" Value="{DynamicResource Outline}" />
+    <Setter Property="FontFamily" Value="{DynamicResource BrandFontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeTitleLarge}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Margin" Value="0" />
+    <Setter Property="Padding" Value="0" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
 
     <Style Selector="^:selected">
       <Setter Property="IsHitTestVisible" Value="False" />
-      <Style Selector="^/template/ Rectangle#PressedBackground">
-        <Setter Property="Fill" Value="Transparent" />
-      </Style>
-      <Style Selector="^/template/ ContentPresenter">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource OnSecondaryContainer}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnSurface}" />
+      <Style Selector="^ /template/ Border#SelectedLayer">
+        <Setter Property="Opacity" Value="0" />
       </Style>
     </Style>
     <Style Selector="^.MonthItem">
-      <Setter Property="Padding" Value="{DynamicResource DatePickerFlyoutPresenterMonthPadding}" />
+      <Setter Property="Padding" Value="16,0,0,0" />
       <Setter Property="HorizontalContentAlignment" Value="Left" />
     </Style>
-  </ControlTheme>
-
-  <!-- Base for the accept/dismiss buttons and the up/down RepeatButtons: an M3 state layer
-       (8% hover / 10% press) over a transparent surface, with the standard motion. -->
-  <ControlTheme x:Key="M3DateTimePickerButton" TargetType="Button">
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="Foreground" Value="{DynamicResource OnSurface}" />
-    <Setter Property="Height" Value="22" />
-    <Setter Property="HorizontalContentAlignment" Value="Center" />
-    <Setter Property="VerticalContentAlignment" Value="Center" />
-    <Setter Property="Template">
-      <ControlTemplate>
-        <Border Background="{TemplateBinding Background}"
-                CornerRadius="{TemplateBinding CornerRadius}">
-          <Panel>
-            <Border x:Name="StateLayer"
-                    Background="{DynamicResource OnSurface}"
-                    CornerRadius="{TemplateBinding CornerRadius}"
-                    Opacity="0">
-              <Border.Transitions>
-                <Transitions>
-                  <DoubleTransition Property="Opacity"
-                                    Duration="{DynamicResource MotionDurationShort2}"
-                                    Easing="{DynamicResource MotionEasingStandard}" />
-                </Transitions>
-              </Border.Transitions>
-            </Border>
-            <ContentPresenter x:Name="PART_ContentPresenter"
-                              Padding="{TemplateBinding Padding}"
-                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                              Content="{TemplateBinding Content}"
-                              ContentTemplate="{TemplateBinding ContentTemplate}"
-                              Foreground="{TemplateBinding Foreground}" />
-          </Panel>
-        </Border>
-      </ControlTemplate>
-    </Setter>
-
-    <Style Selector="^:pointerover /template/ Border#StateLayer">
-      <Setter Property="Opacity" Value="0.08" />
+    <Style Selector="^.HourItem, ^.MinuteItem, ^.SecondItem">
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeDisplayMedium}" />
     </Style>
-    <Style Selector="^:pressed /template/ Border#StateLayer">
-      <Setter Property="Opacity" Value="0.10" />
+    <Style Selector="^.TimePeriodItem">
+      <Setter Property="FontFamily" Value="{DynamicResource BodyFontFamily}" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeTitleMedium}" />
+      <Setter Property="FontWeight" Value="Medium" />
     </Style>
   </ControlTheme>
 
-  <!-- Up/down spinner buttons: opaque (SurfaceContainerHighest) so they sit over the
-       scrolling items, revealed only while the column is hovered. -->
-  <ControlTheme x:Key="M3DateTimePickerUpButton"
-                BasedOn="{StaticResource M3DateTimePickerButton}"
-                TargetType="RepeatButton">
-    <Setter Property="VerticalAlignment" Value="Top" />
-    <Setter Property="Height" Value="22" />
-    <Setter Property="HorizontalAlignment" Value="Stretch" />
-    <Setter Property="Focusable" Value="False" />
-    <Setter Property="Background" Value="{DynamicResource SurfaceContainerHighest}" />
-    <Setter Property="IsVisible" Value="False" />
-    <Setter Property="Content">
-      <Template>
-        <PathIcon Theme="{DynamicResource Material_SymbolTheme}"
-                  Width="20" Height="20"
-                  HorizontalAlignment="Center" VerticalAlignment="Center"
-                  Data="{DynamicResource Material_IconKeyboardArrowUp}" />
-      </Template>
-    </Setter>
+  <!-- A wheel column's field. -->
+  <ControlTheme x:Key="M3DateTimePickerField" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource SurfaceContainerLowest}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusLarge}" />
+    <Setter Property="ClipToBounds" Value="True" />
   </ControlTheme>
 
-  <ControlTheme x:Key="M3DateTimePickerDownButton"
-                BasedOn="{StaticResource M3DateTimePickerButton}"
-                TargetType="RepeatButton">
-    <Setter Property="VerticalAlignment" Value="Bottom" />
-    <Setter Property="Height" Value="22" />
-    <Setter Property="HorizontalAlignment" Value="Stretch" />
-    <Setter Property="Focusable" Value="False" />
-    <Setter Property="Background" Value="{DynamicResource SurfaceContainerHighest}" />
-    <Setter Property="IsVisible" Value="False" />
-    <Setter Property="Content">
-      <Template>
-        <PathIcon Theme="{DynamicResource Material_SymbolTheme}"
-                  Width="20" Height="20"
-                  HorizontalAlignment="Center" VerticalAlignment="Center"
-                  Data="{DynamicResource Material_IconKeyboardArrowDown}" />
-      </Template>
-    </Setter>
+  <!-- The popup container. -->
+  <ControlTheme x:Key="M3DateTimePickerPopup" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource SurfaceContainerHigh}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusLarge}" />
+    <Setter Property="Padding" Value="{DynamicResource DateTimePickerPresenterPadding}" />
+    <Setter Property="BoxShadow" Value="0 4 8 0 #33000000, 0 2 4 0 #1F000000" />
   </ControlTheme>
 </ResourceDictionary>

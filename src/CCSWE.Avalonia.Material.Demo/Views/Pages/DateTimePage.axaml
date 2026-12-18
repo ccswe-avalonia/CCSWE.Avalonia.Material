@@ -10,7 +10,7 @@
                 <StackPanel Spacing="16">
                     <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}"
                                TextWrapping="Wrap"
-                               Text="Hand-rolled M3: the closed fields read as Outlined text fields (1px Outline → 2px Primary on focus) and track the density toggle; the spinner flyouts use a SurfaceContainerHigh surface with a SecondaryContainer selection band." />
+                               Text="M3 Outlined fields with a trailing icon (density-aware). CalendarDatePicker opens an M3 docked date picker (type or pick a date); the DatePicker and TimePicker wheels follow M3 Expressive's scrolling time picker." />
 
                     <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="PICKERS (DatePicker / TimePicker / CalendarDatePicker)" />
                     <WrapPanel ItemSpacing="12" LineSpacing="12">
@@ -23,6 +23,20 @@
                     <WrapPanel ItemSpacing="12" LineSpacing="12">
                         <DatePicker Classes="Compact" VerticalAlignment="Center" />
                         <TimePicker Classes="Compact" VerticalAlignment="Center" />
+                    </WrapPanel>
+
+                    <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="VARIANTS (24-hour / seconds / placeholder)" />
+                    <WrapPanel ItemSpacing="12" LineSpacing="12">
+                        <TimePicker ClockIdentifier="24HourClock" VerticalAlignment="Center" />
+                        <TimePicker UseSeconds="True" VerticalAlignment="Center" />
+                        <CalendarDatePicker PlaceholderText="Date" VerticalAlignment="Center" Width="220" />
+                    </WrapPanel>
+
+                    <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="DISABLED" />
+                    <WrapPanel ItemSpacing="12" LineSpacing="12">
+                        <DatePicker IsEnabled="False" VerticalAlignment="Center" />
+                        <TimePicker IsEnabled="False" VerticalAlignment="Center" />
+                        <CalendarDatePicker IsEnabled="False" VerticalAlignment="Center" Width="220" />
                     </WrapPanel>
 
                     <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="CALENDAR (inline)" />

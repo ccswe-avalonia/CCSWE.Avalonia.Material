@@ -8,7 +8,7 @@
       <Setter Property="Background" Value="{DynamicResource SurfaceContainerHigh}" />
       <!-- M3 calendars don't fill the header row. -->
       <Setter Property="HeaderBackground" Value="Transparent" />
-      <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusMedium}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusLarge}" />
       <Setter Property="Template">
         <ControlTemplate>
           <StackPanel Name="PART_Root"
