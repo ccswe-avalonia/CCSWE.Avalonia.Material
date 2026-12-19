@@ -157,34 +157,32 @@ Avalonia 12.2.1 has no ContentDialog or DialogHost. What it does have:
 
 The public `OverlayLayer` (`OverlayLayer.GetOverlayLayer`) exists on every platform, because `Window` and `EmbeddableControlRoot` (used on Android and browser) turn on the visual layers. Our `Base/Window.axaml` and `Base/EmbeddableControlRoot.axaml` already have `PART_VisualLayerManager`.
 
-### Modal host: internal `DialogHost : ContentControl`
+### Modal host: internal `DialogHost` (task 2b)
 
-Its theme lives in `Controls/DialogHost.axaml`.
+`Dialogs/DialogHost.cs`, theme `Controls/DialogHost.axaml`; the chrome is `PickerDialogSurface`. `DialogHost.ShowAsync<T>(owner, content, confirm, ct)` returns `confirm()` on `ConfirmRequestedEvent` and null on `CancelRequestedEvent`, Esc, Back, a scrim tap, the token, or the owner leaving the tree.
 
-**Showing a dialog**
-- `ShowAsync<T>(Visual owner, Control content, CancellationToken)` resolves the owner's real TopLevel. When the owner sits inside a native `PopupRoot`, it uses `PopupRoot.ParentTopLevel`, because the popup has no overlay layer.
-- The `TaskCompletionSource` uses `RunContinuationsAsynchronously`, so the caller's code doesn't run inside the OK click handler.
-- On open, it closes any open light-dismiss popups, not just the field's own docked popup.
-- It adds the host to that TopLevel's `OverlayLayer`, then calls `UpdateLayout()` before setting focus.
-- It returns through a `TaskCompletionSource`, completed by OK, Cancel, Esc, Back or a scrim tap.
+**Opening**
+- Resolves the owner's window (`PopupRoot.ParentTopLevel` from inside a native popup) and adds the host to its `OverlayLayer`.
+- Takes the owner's theme variant and `FlowDirection` (the overlay would otherwise take the window's), then closes open light-dismiss popups, flyouts and context menus, found by walking the tree: `TopLevel.OpenedPopups` arrived in Avalonia 12.1, and the library builds against 12.0. An owner inside one of them leaves the tree as it closes, so the dialog then doesn't watch the owner.
+- Focuses the first focusable element in the part marked `DialogHost.IsInitialFocusScope` (the surface's content), else in the dialog, else the host itself. On close, restores the previous focus, then removes the host; when the window closes under it, the host completes without removing itself from the detaching layer.
 
 **Layout**
-- The host fills the layer, and keeps following the layer's `Bounds` on resize and rotation (`OverlayLayer` is a Canvas). The scrim is a `Scrim32` brush, which also takes pointer input.
-- The surface is centered, and full-screen for the range picker.
-- The surface is padded by `InsetsManager.SafeAreaPadding` and by the `InputPane.OccludedRect` while typing.
+- The scrim fills the layer, system bars and cutout included, and follows the layer's `Bounds`.
+- The content is inset by `SafeAreaPadding`, plus `InputPane.OccludedRect.Height` while the pane is open, and scrolls when it doesn't fit (landscape with the keyboard). The focused element is brought into view when the pane opens.
 
-**Focus**
-- The surface cycles Tab with `KeyboardNavigation.TabNavigation=Cycle`.
-- The host handles `LosingFocus` and cancels a move only when the target is outside the dialog's **logical** tree. Popups the dialog opens itself (the TextBox context menu, the docked month/year menus, overlay popups) live in other layers but are logical children, so they still get focus. This also covers D-pad navigation.
-- Unhandled `KeyDown` is swallowed at the host, so Window `KeyBindings`, `HotKeyManager` gestures and access keys don't run commands behind the scrim. A test covers each.
-- It saves the focused element on open and restores it on close if it's still attached.
+**Keys and focus**: static class handlers on `TopLevel` act on the window's topmost dialog, never on a `PopupRoot` (events in a popup bubble through the `Popup` to the window, so a ComboBox sees its Esc first).
+- `GettingFocus` redirects focus outside the dialog's logical tree to its first focusable element (or the host). Popups the dialog opens are logical descendants, so they keep focus.
+- Unhandled `KeyDown` is swallowed, except Tab and the arrow keys, so keyboard and D-pad navigation still work. Esc cancels.
+- `KeyBindings` and `HotKeyManager` gestures run before `KeyDown`, walking up visual parents from the focused element. On open, the host adds a no-op binding to the window's `VisualLayerManager` for each gesture bound above it; walks from the dialog (`OverlayLayer`) and from its overlay popups (an internal popup layer) both reach it first. The shadow of a bound Esc does the dialog's Esc: it closes the dialog's topmost open popup, else the dialog.
+- A lone Alt key-up is swallowed, so the main menu doesn't open.
 
-**Back and Esc**
-- On Android, Back arrives as an `Escape` key-down first, then `TopLevel.BackRequested`, whether or not the Escape is handled. A dialog that closed on that Escape would leave the request with nothing open, and the app would exit. So Esc is handled on the host on desktop and browser; on Android the host leaves Esc to Back (as the Demo shell does, `Views/MainView.axaml.cs`). The docked popup does the same.
-- One static class handler on `TopLevel.BackRequestedEvent` checks the dialog stack for that TopLevel. The stack is kept in a `ConditionalWeakTable`, so a closed TopLevel isn't kept alive. Class handlers run before `PageNavigationHost`'s instance handler, so Back closes the dialog rather than popping a page.
+**Back**
+- A `BackRequested` class handler cancels the topmost dialog; class handlers run before `PageNavigationHost`'s, so a page isn't popped.
+- On Android, Back arrives as an `Escape` (Avalonia maps `KEYCODE_BACK` to `Key.Escape`), then `BackRequested`, whether or not the Escape was handled; a keyboard's Esc arrives alone. So the Escape acts (closing a popup in the dialog, or the dialog), and a `BackRequested` within a second of it is consumed: one Back closes one layer.
+- Desktop raises `BackRequested` for Alt+Left and mouse button 4 too. Avalonia.Browser 12.2.1 never raises it.
 - `DrawerPage` closes on Back only under a `PageNavigationHost` (`PageNavigationSystemBackButtonPressedEvent`); without one, the app handles Back itself.
 
-**Automation:** a peer with `AutomationControlType.Window` and a name. Avalonia 12 has no IsModal or IsDialog flag.
+**Automation:** a peer with `AutomationControlType.Window`, named by the content's `AutomationProperties.Name` (the surface's `Title`). Avalonia 12 has no IsModal or IsDialog flag.
 
 ### Docked mode: a `Popup` in the field's template
 
@@ -192,13 +190,11 @@ Its theme lives in `Controls/DialogHost.axaml`.
 - Esc and Back close it, Back through the same class handler. Focus goes back to the field on close.
 - Before the modal opens, any docked popup is closed first, because a native desktop popup draws above the scrim.
 
-### Unverified until tested on an emulator
+### Checked in task 2b
 
-- Whether Android resizes the view for the soft keyboard on its own.
-- How screen readers on Android and browser present the dialog.
-- Whether the overlay covers the title bar our `Base/Window` draws.
-
-Task 2b checks these on the Android emulator and in Chrome.
+- Android (pixel6-api36.1, portrait and landscape): Back closes the dialog and keeps the page; with the dialog's ComboBox open, Back closes only the dropdown; a scrim tap doesn't reach the control under it; the dialog stays above the keyboard; the scrim covers the cutout and system bars; a hardware Esc (`keyevent 111`) closes the dialog. The uiautomator dump shows the dialog named by its title, and the page's nodes behind it stay in the tree. TalkBack is on the image but wasn't driven.
+- Desktop (Xvfb, with and without `--overlay-popups`) and Chrome: Esc, Tab cycling, the scrim, and a ComboBox and ToolTip drawing above the dialog. The Demo's window under Xvfb draws no title bar, so covering `Base/Window`'s title bar wasn't checked.
+- The browser head has no accessibility tree (Avalonia.Browser has no accessibility bridge).
 
 ## Delivery
 
@@ -229,11 +225,10 @@ Task 2b checks these on the Android emulator and in Chrome.
   - the soft keyboard doesn't cover the typed-input fields;
   - safe-area insets.
   - Accessibility tree via `adb shell uiautomator dump`. TalkBack listening only if a device with TalkBack is available.
+  - Whether TalkBack can reach the page behind an open dialog (its nodes stay in the tree).
 - **Browser head** in Chrome via Playwright:
   - each picker renders;
   - keyboard and focus trap;
-  - browser Back, as defined in task 2b;
-  - Playwright accessibility snapshot of a dialog.
 - A final before/after set for the PR and for #85.
 
 ## Tasks
