@@ -42,7 +42,7 @@ A merge to master publishes to NuGet, and CI runs only on PRs that target master
 
 **Renaming the existing controls** (task 1a)
 - New names: `MaterialCard`, `MaterialDivider`, `MaterialBadge`, `MaterialBadgedPanel`, `MaterialCircularProgressIndicator`, `MaterialFloatingActionButton`.
-- Each old name stays as an empty subclass marked `[Obsolete("Use Material<Name>. Removed in 13.0.", DiagnosticId = "CCSWEAM0001")]`. The shared ID lets consumers suppress every rename warning at once.
+- Each old name stays as an empty subclass marked `[Obsolete("Use Material<Name>. Removed when the library moves to Avalonia 13.", DiagnosticId = "CCSWEAM0001")]`. The shared ID lets consumers suppress every rename warning at once.
 - All old-name classes go in one `Obsolete/` folder, so removing them is a single delete.
 - `Badge` and `BadgedPanel` are sealed today, so `MaterialBadge` and `MaterialBadgedPanel` ship unsealed with a minimal protected surface. Sealing them again later would be a breaking change.
 
