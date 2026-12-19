@@ -44,13 +44,6 @@ internal sealed class DialogHost : ContentControl
     public static readonly StyledProperty<ThemeVariant?> OwnerThemeVariantProperty =
         AvaloniaProperty.Register<DialogHost, ThemeVariant?>(nameof(OwnerThemeVariant));
 
-    // On Android, Back arrives as an Escape first and BackRequested follows; a keyboard's Esc arrives alone, with the
-    // same key. The Escape acts (closing a popup in the dialog, or the dialog), and a BackRequested this soon after it
-    // is consumed, so one Back closes one layer.
-    private const long BackAfterEscapeMilliseconds = 1000;
-
-    private static readonly ConditionalWeakTable<TopLevel, StrongBox<long>> EscapeTimes = new();
-
     private static readonly ICommand NoOpCommand = new ActionCommand(static () => { });
     private static readonly ConditionalWeakTable<TopLevel, List<DialogHost>> OpenDialogs = new();
 
@@ -103,8 +96,6 @@ internal sealed class DialogHost : ContentControl
 
     public static void SetIsInitialFocusScope(Visual element, bool value) => element.SetValue(IsInitialFocusScopeProperty, value);
 
-    /// <summary>Platform seam for tests: on Android, the Back after an Escape is consumed.</summary>
-    internal static Func<bool> IsAndroid { get; set; } = OperatingSystem.IsAndroid;
 
     /// <summary>The owner's theme variant; the template applies it, since the overlay inherits the window's.</summary>
     public ThemeVariant? OwnerThemeVariant
@@ -305,15 +296,10 @@ internal sealed class DialogHost : ContentControl
 
     private static void OnBackRequested(TopLevel topLevel, RoutedEventArgs e)
     {
-        if (EscapeTimes.TryGetValue(topLevel, out var escapeAt))
+        if (BackAfterEscape.TryConsume(topLevel))
         {
-            EscapeTimes.Remove(topLevel);
-
-            if (Environment.TickCount64 - escapeAt.Value <= BackAfterEscapeMilliseconds)
-            {
-                e.Handled = true;
-                return;
-            }
+            e.Handled = true;
+            return;
         }
 
         if (Topmost(topLevel) is not { } host)
@@ -353,9 +339,10 @@ internal sealed class DialogHost : ContentControl
 
     private static void OnPreviewKeyDown(TopLevel topLevel, KeyEventArgs e)
     {
-        if (e.Key == Key.Escape && IsAndroid() && Topmost(topLevel) is not null)
+        // The Escape acts on the dialog (closing a popup in it, or the dialog).
+        if (e.Key == Key.Escape && Topmost(topLevel) is not null)
         {
-            EscapeTimes.AddOrUpdate(topLevel, new StrongBox<long>(Environment.TickCount64));
+            BackAfterEscape.Record(topLevel);
         }
     }
 

@@ -1,7 +1,7 @@
 <!--
   MaterialDatePicker: a typed DateInputField (TextBox themes: Outlined, or Filled with the Filled class) with a
-  trailing calendar button that opens the modal date picker. MaterialDatePicker.cs copies the Outlined, Filled and
-  Compact classes onto the text field.
+  trailing calendar button that opens the date picker: the modal dialog, or in Docked mode PART_Popup's docked
+  calendar with Cancel/OK. MaterialDatePicker.cs copies the Outlined, Filled and Compact classes onto the text field.
 -->
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -13,17 +13,40 @@
       <Setter Property="Label" Value="{DynamicResource StringDateInputLabel}" />
       <Setter Property="Template">
         <ControlTemplate TargetType="theme:MaterialDatePicker">
-          <theme:DateInputField Name="PART_TextBox" Label="{TemplateBinding Label}">
-            <theme:DateInputField.InnerRightContent>
-              <Button Name="PART_Button"
-                      Classes="Icon"
-                      Focusable="False"
-                      AutomationProperties.Name="{DynamicResource StringDatePickerTitle}">
-                <PathIcon Theme="{DynamicResource Material_SymbolTheme}"
-                          Data="{DynamicResource Material_IconCalendarMonth}" />
-              </Button>
-            </theme:DateInputField.InnerRightContent>
-          </theme:DateInputField>
+          <Panel>
+            <theme:DateInputField Name="PART_TextBox" Label="{TemplateBinding Label}">
+              <theme:DateInputField.InnerRightContent>
+                <Button Name="PART_Button"
+                        Classes="Icon"
+                        Focusable="False"
+                        AutomationProperties.Name="{DynamicResource StringDatePickerTitle}">
+                  <PathIcon Theme="{DynamicResource Material_SymbolTheme}"
+                            Data="{DynamicResource Material_IconCalendarMonth}" />
+                </Button>
+              </theme:DateInputField.InnerRightContent>
+            </theme:DateInputField>
+
+            <!-- Docked mode: the docked calendar with Cancel/OK, below the field (above it when there's no room). No
+                 VerticalOffset: it doesn't flip with the popup. The surface's margin is room for its shadow; the popup
+                 overlaps the margin with the field, so the surface sits against it. -->
+            <Popup Name="PART_Popup"
+                   PlacementTarget="{TemplateBinding}"
+                   Placement="BottomEdgeAlignedLeft"
+                   WindowManagerAddShadowHint="False"
+                   IsLightDismissEnabled="True">
+              <theme:PickerDialogSurface Name="PART_DockedSurface"
+                                         Classes="Docked"
+                                         Margin="0,8"
+                                         KeyboardNavigation.TabNavigation="Cycle">
+                <theme:MaterialCalendar Name="PART_Calendar"
+                                        Layout="Docked"
+                                        MinDate="{TemplateBinding MinDate}"
+                                        MaxDate="{TemplateBinding MaxDate}"
+                                        IsDateSelectable="{TemplateBinding IsDateSelectable}"
+                                        IsYearSelectable="{TemplateBinding IsYearSelectable}" />
+              </theme:PickerDialogSurface>
+            </Popup>
+          </Panel>
         </ControlTemplate>
       </Setter>
     </ControlTheme>

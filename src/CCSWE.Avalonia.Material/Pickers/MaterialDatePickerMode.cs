@@ -9,6 +9,6 @@ public enum MaterialDatePickerMode
     /// <summary>A dialog over the app, with a scrim.</summary>
     Modal,
 
-    /// <summary>A calendar below the field. Shows the modal dialog in this release.</summary>
+    /// <summary>The docked calendar, with Cancel and OK, in a popup below the field.</summary>
     Docked,
 }

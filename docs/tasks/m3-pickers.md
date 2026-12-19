@@ -142,7 +142,7 @@ Options types hold the settings once. They are init-only records:
 | Type | Role | Key members |
 |---|---|---|
 | `MaterialCalendar` | inline calendar | `SelectedDate`, `DisplayDate`, the date settings above, `Layout` (`MaterialCalendarLayout`: Modal = month-year button and year grid; Docked = month and year menus), `SelectedDateChanged`, `InvalidateSelectableDates()` |
-| `MaterialDatePicker` | editable field + picker | `SelectedDate`, `Mode` (Modal/Docked; Docked shows the modal dialog until task 4b), `InputMode` (`MaterialDateInputMode`: Calendar/Input), the date settings above, `Label`, `IsDropDownOpen`, `SelectedDateChanged`; Outlined, or Filled with the `Filled` class; Alt+Down opens the picker |
+| `MaterialDatePicker` | editable field + picker | `SelectedDate`, `Mode` (Modal/Docked, Modal by default), `InputMode` (`MaterialDateInputMode`: Calendar/Input; modal only), the date settings above, `Label`, `IsDropDownOpen`, `SelectedDateChanged`; Outlined, or Filled with the `Filled` class; Alt+Down opens the picker |
 | `MaterialDatePickerDialog` | code API | `static Task<DateOnly?> ShowAsync(Visual owner, MaterialDatePickerOptions? options = null, CancellationToken ct = default)` |
 | `MaterialTimePicker` | field + dialog | `SelectedTime`, `Is24Hour` (`bool?`, null = culture), `InputMode` (Dial/Text), `Label`, `IsDropDownOpen`, `SelectedTimeChanged` |
 | `MaterialTimePickerDialog` | code API | `ShowAsync(owner, MaterialTimePickerOptions?, ct) → Task<TimeOnly?>` |
@@ -192,8 +192,10 @@ The public `OverlayLayer` (`OverlayLayer.GetOverlayLayer`) exists on every platf
 ### Docked mode: a `Popup` in the field's template
 
 - Same pattern as the stock pickers: `IsLightDismissEnabled`, bottom placement with flip, `WindowManagerAddShadowHint=False`.
-- Esc and Back close it, Back through the same class handler. Focus goes back to the field on close.
-- Before the modal opens, any docked popup is closed first, because a native desktop popup draws above the scrim.
+- Built in task 4b for the date field: `PART_Popup` holds a `PickerDialogSurface` with the `Docked` class (no header, large corners) around the docked `MaterialCalendar`, so Cancel/OK come from the surface. The field opens it through `PickerFieldController`; OK returns the calendar's date, and Cancel, Esc, Back, light dismiss and `IsDropDownOpen = false` keep the field's date. Picking a day doesn't commit.
+- Focus moves to the calendar's tab stop after the popup's first layout; Tab cycles inside the popup; focus goes back to the field's text box on close.
+- Esc the calendar leaves unhandled (no menu or year grid open) closes the popup. Back while it's open closes it. `BackAfterEscape` (internal, shared with `DialogHost`) records the Escape that closed a layer on Android, and consumes the `BackRequested` that follows it, so one Back closes one layer.
+- A click outside closes the popup (light dismiss) before it reaches anything else, so a modal can't open over it by pointer.
 
 ### Checked in task 2b
 

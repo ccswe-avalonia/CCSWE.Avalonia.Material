@@ -3,6 +3,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
 using Avalonia.Input;
@@ -256,6 +257,221 @@ public class MaterialDatePickerTests
             Dispatcher.UIThread.RunJobs();
 
             Assert.That(window.GetVisualDescendants().OfType<DatePickerContent>().Count(), Is.EqualTo(1));
+        }
+    }
+
+    public class When_Docked : MaterialDatePickerTests
+    {
+        private static MaterialCalendar Calendar(MaterialDatePicker picker) => (MaterialCalendar)Surface(picker).Content!;
+
+        private static void Escape(Control source)
+        {
+            source.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Escape, Source = source });
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        private static (Window Window, MaterialDatePicker Picker) Open(Action<MaterialDatePicker>? configure = null)
+        {
+            var (window, picker) = Show(p =>
+            {
+                p.Mode = MaterialDatePickerMode.Docked;
+                p.SelectedDate = Selected;
+                configure?.Invoke(p);
+            });
+            Click(Part<Button>(picker, MaterialDatePicker.ButtonPart));
+            Dispatcher.UIThread.RunJobs();
+            return (window, picker);
+        }
+
+        private static void Pick(MaterialDatePicker picker, DateOnly date)
+        {
+            Click(Calendar(picker).CurrentGrid!.DayFor(date)!);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        private static Popup Popup(MaterialDatePicker picker) => Part<Popup>(picker, MaterialDatePicker.PopupPart);
+
+        private static PickerDialogSurface Surface(MaterialDatePicker picker) => (PickerDialogSurface)Popup(picker).Child!;
+
+        [AvaloniaTest]
+        public void It_opens_the_popup_on_the_date_with_focus_on_it()
+        {
+            var (window, picker) = Open();
+            var calendar = Calendar(picker);
+
+            Assert.That((Popup(picker).IsOpen, Dialog(window), calendar.SelectedDate, calendar.DisplayDate.Month,
+                    (Focused(picker) as MonthGridDay)?.Date),
+                Is.EqualTo((true, (DatePickerContent?)null, (DateOnly?)Selected, 12, (DateOnly?)Selected)));
+        }
+
+        [AvaloniaTest]
+        public void It_applies_the_date_rules()
+        {
+            var (_, picker) = Open(p =>
+            {
+                p.MaxDate = new DateOnly(2026, 12, 20);
+                p.IsDateSelectable = d => d.Day != 17;
+            });
+            var grid = Calendar(picker).CurrentGrid!;
+
+            Assert.That((grid.DayFor(new DateOnly(2026, 12, 17))!.IsEnabled, grid.DayFor(new DateOnly(2026, 12, 21))!.IsEnabled,
+                    grid.DayFor(new DateOnly(2026, 12, 16))!.IsEnabled),
+                Is.EqualTo((false, false, true)));
+        }
+
+        [AvaloniaTest]
+        public void It_writes_back_on_OK_and_returns_focus_to_the_field()
+        {
+            var (_, picker) = Open();
+
+            Pick(picker, new DateOnly(2026, 12, 24));
+            Click(Part<Button>(Surface(picker), PickerDialogSurface.ConfirmButtonPart));
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.That((picker.SelectedDate, Popup(picker).IsOpen, picker.IsDropDownOpen, Focused(picker) == picker.TextBox),
+                Is.EqualTo(((DateOnly?)new DateOnly(2026, 12, 24), false, false, true)));
+        }
+
+        [AvaloniaTest]
+        public void It_keeps_the_date_on_Cancel()
+        {
+            var (_, picker) = Open();
+
+            Pick(picker, new DateOnly(2026, 12, 24));
+            Click(Part<Button>(Surface(picker), PickerDialogSurface.CancelButtonPart));
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.That((picker.SelectedDate, Popup(picker).IsOpen), Is.EqualTo(((DateOnly?)Selected, false)));
+        }
+
+        [AvaloniaTest]
+        public void It_enables_OK_only_with_a_selection()
+        {
+            var (_, picker) = Open(p => p.SelectedDate = null);
+            var before = Surface(picker).IsConfirmEnabled;
+
+            Pick(picker, new DateOnly(2026, 12, 24));
+
+            Assert.That((before, Surface(picker).IsConfirmEnabled), Is.EqualTo((false, true)));
+        }
+
+        [AvaloniaTest]
+        public void It_closes_on_Escape_and_keeps_the_date()
+        {
+            var (_, picker) = Open();
+            Pick(picker, new DateOnly(2026, 12, 24));
+
+            Escape(Calendar(picker).CurrentGrid!.DayFor(new DateOnly(2026, 12, 24))!);
+
+            Assert.That((picker.SelectedDate, Popup(picker).IsOpen, picker.IsDropDownOpen), Is.EqualTo(((DateOnly?)Selected, false, false)));
+        }
+
+        [AvaloniaTest]
+        public void It_closes_only_the_year_menu_on_Escape()
+        {
+            var (_, picker) = Open();
+            var calendar = Calendar(picker);
+            calendar.SetMenuOpen(MaterialCalendar.YearMenuPseudoClass);
+            Dispatcher.UIThread.RunJobs();
+
+            Escape(calendar);
+
+            Assert.That((calendar.Classes.Contains(MaterialCalendar.YearMenuPseudoClass), Popup(picker).IsOpen), Is.EqualTo((false, true)));
+        }
+
+        [AvaloniaTest]
+        public void It_reopens_on_the_days_after_a_menu_was_left_open()
+        {
+            var (_, picker) = Open();
+            Calendar(picker).SetMenuOpen(MaterialCalendar.YearMenuPseudoClass);
+            Click(Part<Button>(Surface(picker), PickerDialogSurface.CancelButtonPart));
+            Dispatcher.UIThread.RunJobs();
+
+            Click(Part<Button>(picker, MaterialDatePicker.ButtonPart));
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.That((Calendar(picker).Classes.Contains(MaterialCalendar.YearMenuPseudoClass), (Focused(picker) as MonthGridDay)?.Date),
+                Is.EqualTo((false, (DateOnly?)Selected)));
+        }
+
+        [AvaloniaTest]
+        public void It_closes_when_IsDropDownOpen_is_cleared()
+        {
+            var (_, picker) = Open();
+
+            picker.IsDropDownOpen = false;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.That((Popup(picker).IsOpen, picker.SelectedDate), Is.EqualTo((false, (DateOnly?)Selected)));
+        }
+
+        [AvaloniaTest]
+        public void It_reports_closed_after_a_light_dismiss()
+        {
+            var (_, picker) = Open();
+            Pick(picker, new DateOnly(2026, 12, 24));
+
+            Popup(picker).Close();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.That((picker.IsDropDownOpen, picker.SelectedDate), Is.EqualTo((false, (DateOnly?)Selected)));
+        }
+
+        [AvaloniaTest]
+        public void It_closes_on_Back()
+        {
+            var (window, picker) = Open();
+            var back = new RoutedEventArgs(TopLevel.BackRequestedEvent);
+
+            window.RaiseEvent(back);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.That((back.Handled, Popup(picker).IsOpen, picker.IsDropDownOpen), Is.EqualTo((true, false, false)));
+        }
+
+        [AvaloniaTest]
+        public void It_consumes_the_Back_that_follows_its_Escape_on_Android()
+        {
+            BackAfterEscape.IsAndroid = () => true;
+            try
+            {
+                var (window, picker) = Open();
+                Escape(Calendar(picker).CurrentGrid!.DayFor(Selected)!);
+                var back = new RoutedEventArgs(TopLevel.BackRequestedEvent);
+
+                window.RaiseEvent(back);
+
+                Assert.That((back.Handled, Popup(picker).IsOpen), Is.EqualTo((true, false)));
+            }
+            finally
+            {
+                BackAfterEscape.IsAndroid = OperatingSystem.IsAndroid;
+            }
+        }
+
+        [AvaloniaTest]
+        public void It_closes_only_the_menu_on_Android_Back()
+        {
+            BackAfterEscape.IsAndroid = () => true;
+            try
+            {
+                var (window, picker) = Open();
+                var calendar = Calendar(picker);
+                calendar.SetMenuOpen(MaterialCalendar.YearMenuPseudoClass);
+                Dispatcher.UIThread.RunJobs();
+                Escape(calendar);
+                var back = new RoutedEventArgs(TopLevel.BackRequestedEvent);
+
+                window.RaiseEvent(back);
+                Dispatcher.UIThread.RunJobs();
+
+                Assert.That((back.Handled, calendar.Classes.Contains(MaterialCalendar.YearMenuPseudoClass), Popup(picker).IsOpen),
+                    Is.EqualTo((true, false, true)));
+            }
+            finally
+            {
+                BackAfterEscape.IsAndroid = OperatingSystem.IsAndroid;
+            }
         }
     }
 }
