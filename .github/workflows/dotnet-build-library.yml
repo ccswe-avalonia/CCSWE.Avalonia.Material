@@ -19,10 +19,11 @@ permissions:
 jobs:
   # Keep the id: the required check is `pipeline / build`.
   pipeline:
-    uses: ccswe-apps/actions/.github/workflows/dotnet-build-library.yml@v1
+    uses: ccswe-apps/actions/.github/workflows/dotnet-build-library.yml@dotnet-workloads-input
     with:
       nuget-org: true
       path: src
+      workloads: android wasm-tools
       discover-dependents: |
         ccswe-apps
     secrets:
