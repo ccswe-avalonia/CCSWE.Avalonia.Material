@@ -35,8 +35,8 @@ internal sealed class DialogHost : ContentControl
         RoutedEvent.Register<DialogHost, RoutedEventArgs>("CancelRequested", RoutingStrategies.Bubble);
 
     /// <summary>
-    /// Marks the part of the content that takes focus when the dialog opens: its first focusable element, before
-    /// the chrome around it.
+    /// Marks the part of the content that takes focus when the dialog opens: its first focusable element, itself
+    /// included, before the chrome around it. A visible scope inside another wins.
     /// </summary>
     public static readonly AttachedProperty<bool> IsInitialFocusScopeProperty =
         AvaloniaProperty.RegisterAttached<DialogHost, Visual, bool>("IsInitialFocusScope");
@@ -277,10 +277,11 @@ internal sealed class DialogHost : ContentControl
     }
 
     private static IInputElement? FirstFocusable(Visual root) =>
-        root.GetVisualDescendants()
-            .OfType<InputElement>()
-            .FirstOrDefault(e => e is { Focusable: true, IsEffectivelyVisible: true, IsEffectivelyEnabled: true }
-                                 && KeyboardNavigation.GetIsTabStop(e));
+        root.GetVisualDescendants().FirstOrDefault(IsFocusable) as IInputElement;
+
+    private static bool IsFocusable(Visual visual) =>
+        visual is InputElement { Focusable: true, IsEffectivelyVisible: true, IsEffectivelyEnabled: true } element
+        && KeyboardNavigation.GetIsTabStop(element);
 
     private static bool IsNavigationKey(KeyEventArgs e) =>
         e.Key is Key.Tab or Key.Left or Key.Right or Key.Up or Key.Down
@@ -452,7 +453,11 @@ internal sealed class DialogHost : ContentControl
     }
 
     private IInputElement? InitialFocus() =>
-        (this.GetVisualDescendants().FirstOrDefault(GetIsInitialFocusScope) is { } scope ? FirstFocusable(scope) : null)
+        this.GetVisualDescendants()
+            .Where(v => GetIsInitialFocusScope(v) && v.IsEffectivelyVisible)
+            .Reverse()
+            .Select(scope => IsFocusable(scope) ? (IInputElement)scope : FirstFocusable(scope))
+            .FirstOrDefault(e => e is not null)
         ?? FirstFocusable(this);
     private void OnInputPaneStateChanged(object? sender, InputPaneStateEventArgs e)
     {

@@ -80,6 +80,7 @@
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/Carousel.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/CarouselPage.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/CheckBox.axaml" />
+  <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/ClockDial.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/ComboBox.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/CommandBar.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/ContentPage.axaml" />
@@ -104,10 +105,12 @@
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/MaterialDivider.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/MaterialFloatingActionButton.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/MaterialSymbolIcon.axaml" />
+  <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/MaterialTimePicker.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/Menu.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/NavigationPage.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/NotificationCard.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/NumericUpDown.axaml" />
+  <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/PeriodSelector.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/PickerDialogSurface.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/PipsPager.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/ProgressBar.axaml" />
@@ -124,6 +127,8 @@
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/TabControl.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/TabStrip.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/TextBox.axaml" />
+  <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/TimeInputFields.axaml" />
+  <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/TimePickerContent.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/ToggleButton.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/ToggleSwitch.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/ToolTip.axaml" />

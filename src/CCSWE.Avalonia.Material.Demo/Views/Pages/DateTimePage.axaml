@@ -70,7 +70,25 @@
                     <Border Classes="Card Outlined">
                         <StackPanel Spacing="16">
                             <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="TIME (MaterialTimePicker)" />
-                            <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}" Text="Not built yet." />
+                            <WrapPanel ItemSpacing="24" LineSpacing="16">
+                                <StackPanel Spacing="8" Width="280">
+                                    <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}" Text="Outlined" />
+                                    <material:MaterialTimePicker Name="OutlinedTimePicker" SelectedTimeChanged="OnTimePickerSelectedTimeChanged" />
+                                </StackPanel>
+                                <StackPanel Spacing="8" Width="280">
+                                    <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}" Text="Filled, 24-hour" />
+                                    <material:MaterialTimePicker Name="FilledTimePicker" Classes="Filled" Is24Hour="True" Label="Alarm" SelectedTimeChanged="OnTimePickerSelectedTimeChanged" />
+                                </StackPanel>
+                                <StackPanel Spacing="8" Width="280">
+                                    <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}" Text="Opens in text mode" />
+                                    <material:MaterialTimePicker Name="TextTimePicker" InputMode="Text" SelectedTimeChanged="OnTimePickerSelectedTimeChanged" />
+                                </StackPanel>
+                            </WrapPanel>
+                            <WrapPanel ItemSpacing="12" LineSpacing="12">
+                                <Button Classes="Outlined" Content="Open dialog" Click="OnOpenTimeDialogClick" />
+                                <Button Classes="Outlined" Content="Open in text mode" Click="OnOpenTimeTextDialogClick" />
+                            </WrapPanel>
+                            <TextBlock Name="TimeResult" Classes="BodyMedium" Text="Selected: none" />
                         </StackPanel>
                     </Border>
 

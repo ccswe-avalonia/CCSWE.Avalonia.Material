@@ -227,10 +227,9 @@ internal sealed class DatePickerContent : TemplatedControl
         }
         else if (_input is { } input)
         {
-            // Tab focus selects the text, and the new text presenter starts its caret at 0 while CaretIndex already
-            // holds the end: change CaretIndex to put the caret after the text.
+            // Tab focus selects the text; put the caret after it instead.
             input.Focus(NavigationMethod.Tab);
-            input.CaretIndex = 0;
+            input.ClearSelection();
             input.CaretIndex = input.Text?.Length ?? 0;
         }
     }

@@ -8,6 +8,7 @@ public partial class DateTimePage : GalleryPage
     private static readonly Func<DateOnly, bool> Weekdays = date => date.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday);
 
     private DateOnly? _dialogDate;
+    private TimeOnly? _dialogTime;
 
     public DateTimePage()
     {
@@ -36,6 +37,13 @@ public partial class DateTimePage : GalleryPage
 
     private void OnOpenInputDialogClick(object? sender, RoutedEventArgs e) => ShowDialog((Control)sender!, MaterialDateInputMode.Input);
 
+    private void OnOpenTimeDialogClick(object? sender, RoutedEventArgs e) => ShowTimeDialog((Control)sender!, MaterialTimeInputMode.Dial);
+
+    private void OnOpenTimeTextDialogClick(object? sender, RoutedEventArgs e) => ShowTimeDialog((Control)sender!, MaterialTimeInputMode.Text);
+
+    private void OnTimePickerSelectedTimeChanged(object? sender, RoutedEventArgs e) =>
+        TimeResult.Text = (sender as MaterialTimePicker)?.SelectedTime is { } time ? $"Selected: {time:t}" : "Selected: none";
+
     private async void ShowDialog(Control owner, MaterialDateInputMode mode)
     {
         var result = await MaterialDatePickerDialog.ShowAsync(owner, new MaterialDatePickerOptions { SelectedDate = _dialogDate, InputMode = mode });
@@ -45,5 +53,16 @@ public partial class DateTimePage : GalleryPage
         }
 
         DateResult.Text = result is null ? "Dialog: cancelled" : $"Dialog: {result:D}";
+    }
+
+    private async void ShowTimeDialog(Control owner, MaterialTimeInputMode mode)
+    {
+        var result = await MaterialTimePickerDialog.ShowAsync(owner, new MaterialTimePickerOptions { SelectedTime = _dialogTime, InputMode = mode });
+        if (result is { } time)
+        {
+            _dialogTime = time;
+        }
+
+        TimeResult.Text = result is null ? "Dialog: cancelled" : $"Dialog: {result:t}";
     }
 }

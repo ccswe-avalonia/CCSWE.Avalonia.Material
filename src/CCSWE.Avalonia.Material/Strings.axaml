@@ -46,6 +46,7 @@
   <x:String x:Key="StringDateRangeInputInvalidRange">Invalid date range input</x:String>
 
   <!-- Time picker -->
+  <x:String x:Key="StringTimeInputLabel">Time</x:String>
   <x:String x:Key="StringTimePickerDialogTitle">Select Time</x:String>
   <x:String x:Key="StringTimeInputDialogTitle">Enter Time</x:String>
   <x:String x:Key="StringTimePickerAm">AM</x:String>
