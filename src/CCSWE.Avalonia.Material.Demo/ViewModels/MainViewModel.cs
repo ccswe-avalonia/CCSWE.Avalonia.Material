@@ -4,7 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace CCSWE.Avalonia.Material.Demo.ViewModels;
 
-public partial class MainWindowViewModel : ObservableValidator
+public partial class MainViewModel : ObservableValidator
 {
     private int _cardClickCount;
     private int _fabClickCount;
@@ -39,7 +39,7 @@ public partial class MainWindowViewModel : ObservableValidator
     [ObservableProperty]
     private string _fabClicks = "FAB clicked: 0";
 
-    public MainWindowViewModel()
+    public MainViewModel()
     {
         ValidateAllProperties();
     }

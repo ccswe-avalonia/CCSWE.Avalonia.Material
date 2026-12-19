@@ -3,7 +3,7 @@
              xmlns:views="using:CCSWE.Avalonia.Material.Demo.Views"
              xmlns:vm="using:CCSWE.Avalonia.Material.Demo.ViewModels"
              x:Class="CCSWE.Avalonia.Material.Demo.Views.Pages.ColorsPage"
-             x:DataType="vm:MainWindowViewModel">
+             x:DataType="vm:MainViewModel">
         <StackPanel Spacing="24" Margin="32,24,32,48">
             <StackPanel Spacing="4">
                 <TextBlock Classes="HeadlineSmall" Text="Colors" />

@@ -1,3 +1,4 @@
+using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -8,8 +9,18 @@ using CCSWE.Avalonia.Material.Demo.Views;
 
 namespace CCSWE.Avalonia.Material.Demo;
 
-public partial class App : Application
+/// <summary>The gallery app. Each platform head constructs it with its options.</summary>
+/// <param name="options">Startup options.</param>
+/// <param name="createMainWindow">
+/// Builds the desktop window around the shell; required for the classic desktop lifetime.
+/// </param>
+public partial class App(DemoOptions options, Func<DemoOptions, Window>? createMainWindow = null) : Application
 {
+    // For the XAML designer and previewer.
+    public App() : this(new DemoOptions())
+    {
+    }
+
     public override void Initialize()
     {
         // Selecting controls scroll the page to their initial selection on load (each raises a
@@ -26,12 +37,17 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
-        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        switch (ApplicationLifetime)
         {
-            desktop.MainWindow = new MainWindow(DemoOptions.Parse(desktop.Args))
-            {
-                DataContext = new MainWindowViewModel(),
-            };
+            case IClassicDesktopStyleApplicationLifetime desktop:
+                var window = createMainWindow?.Invoke(options)
+                             ?? throw new InvalidOperationException("The desktop lifetime needs a main window factory.");
+                window.DataContext = new MainViewModel();
+                desktop.MainWindow = window;
+                break;
+            case ISingleViewApplicationLifetime singleView:
+                singleView.MainView = new MainView(options, exit: null) { DataContext = new MainViewModel() };
+                break;
         }
 
         base.OnFrameworkInitializationCompleted();

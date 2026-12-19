@@ -10,9 +10,9 @@ namespace CCSWE.Avalonia.Material.Demo;
 /// the start delay gives time to begin recording. The tour prints <c>tour: start &lt;ms epoch&gt;</c> and
 /// <c>tour: end &lt;ms epoch&gt;</c> to stdout, and <c>--exit</c> quits after it; <c>eng/record-demo-gif.sh</c>
 /// uses both to record and trim the GIF. <c>--theme</c> picks the startup theme and
-/// <c>--overlay-popups</c> (read in <c>Program</c>) draws popups inside the window, for screenshots.
+/// <c>--overlay-popups</c> (read by the desktop head) draws popups inside the window, for screenshots.
 /// </summary>
-public sealed class DemoOptions
+public sealed record DemoOptions
 {
     /// <summary>Pause at the top/bottom of each section and after switching theme.</summary>
     public TimeSpan Dwell { get; init; } = TimeSpan.FromMilliseconds(500);
@@ -31,6 +31,9 @@ public sealed class DemoOptions
 
     /// <summary>Delay before the tour starts, so an external recorder can be armed first.</summary>
     public TimeSpan StartDelay { get; init; } = TimeSpan.FromSeconds(15);
+
+    /// <summary>Gallery page shown at startup (nav index); <c>null</c> shows the first. Heads set it.</summary>
+    public int? StartPage { get; init; }
 
     /// <summary>Startup theme from <c>--theme dark|light|dark-hc|light-hc</c>; <c>null</c> keeps the default.</summary>
     public ThemeVariant? Theme { get; init; }

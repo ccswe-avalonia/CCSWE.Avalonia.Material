@@ -3,7 +3,7 @@
              xmlns:views="using:CCSWE.Avalonia.Material.Demo.Views"
              xmlns:vm="using:CCSWE.Avalonia.Material.Demo.ViewModels"
              x:Class="CCSWE.Avalonia.Material.Demo.Views.Pages.IconsPage"
-             x:DataType="vm:MainWindowViewModel">
+             x:DataType="vm:MainViewModel">
     <views:GalleryPage.Resources>
         <ControlTheme x:Key="IconTile" TargetType="Border">
             <Setter Property="Width" Value="132" />

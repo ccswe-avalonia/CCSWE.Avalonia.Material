@@ -129,7 +129,8 @@ src/
     Obsolete/                  obsolete pre-12.5 control names
     Base/*.axaml               interim control base (forked from Simple 12.0.4)
     Assets/Fonts/              embedded OFL TTFs (fetch-fonts.sh / .ps1)
-  CCSWE.Avalonia.Material.Demo/   gallery app — visual verification harness
+  CCSWE.Avalonia.Material.Demo/   gallery (shell + pages) shared by the heads — visual verification harness
+  CCSWE.Avalonia.Material.Demo.Desktop/  desktop head
   CCSWE.Avalonia.Material.UnitTests/  headless NUnit tests
 docs/                          M3 conformance audit, GUI debugging, tasks
 docs/samples/                  App.axaml wiring sample
@@ -149,7 +150,7 @@ contract.
 dotnet build src/CCSWE.Avalonia.Material.slnx -c Release
 
 # Run the gallery (theme, contrast and density toggles + every themed control)
-dotnet run --project src/CCSWE.Avalonia.Material.Demo
+dotnet run --project src/CCSWE.Avalonia.Material.Demo.Desktop
 
 # Pack the library
 dotnet pack src/CCSWE.Avalonia.Material/CCSWE.Avalonia.Material.csproj -c Release
