@@ -50,12 +50,13 @@ depends only on Avalonia core. **No `<FluentTheme/>` (or other base theme) is re
 ```
 
 - **Buttons:** `Filled`, `FilledTonal`, `Elevated`, `Outlined`, `Text`, `Icon`, `Destructive`.
-- **Floating action button:** the `<theme:FloatingActionButton>` control — `Size` (`Small` / `Regular` / `Large`) and `Color` (`Primary` / `Secondary` / `Tertiary` / `Surface`) M3 mappings, with `Command` / `Click` inherited from `Button`.
+- **Floating action button:** the `<theme:MaterialFloatingActionButton>` control — `Size` (`Small` / `Regular` / `Large`) and `Color` (`Primary` / `Secondary` / `Tertiary` / `Surface`) M3 mappings, with `Command` / `Click` inherited from `Button`.
 - **Text fields:** `Outlined`, `Filled`.
-- **Cards:** the `<theme:Card>` control for interactive cards (`Elevated` / `Filled` / `Outlined`, M3 hover/press state layers, `Command` / `Click`; clickable when a `Command` is set or `IsClickable="True"`), or a plain `Border` with `Card` + `Elevated` / `Filled` / `Outlined` for static surfaces.
-- **Divider:** the `<theme:Divider>` control — a thin M3 rule, with an optional `Header` that turns it into a leading section header (label on the rule's axis, hairline filling to its right); omit it for a plain full-width rule.
-- **Badge:** the `<theme:Badge>` control — an M3 badge for counts and status: a 6dp dot with no content, a 16dp pill with a label (e.g. `Content="3"`). Place it on an icon as the last child of `<theme:BadgedPanel>`, which pins it to the top-right corner. It uses `ErrorFill` / `OnErrorFill`; set `Background` / `Foreground` (a fill pair such as `PrimaryFill` / `OnPrimaryFill`) for another color.
-- **Circular progress:** the `<theme:CircularProgressIndicator>` control — determinate (`Value` / `Minimum` / `Maximum`) or an `IsIndeterminate="True"` spinner; the ring counterpart to the linear `ProgressBar`.
+- **Cards:** the `<theme:MaterialCard>` control for interactive cards (`Elevated` / `Filled` / `Outlined`, M3 hover/press state layers, `Command` / `Click`; clickable when a `Command` is set or `IsClickable="True"`), or a plain `Border` with `Card` + `Elevated` / `Filled` / `Outlined` for static surfaces.
+- **Divider:** the `<theme:MaterialDivider>` control — a thin M3 rule, with an optional `Header` that turns it into a leading section header (label on the rule's axis, hairline filling to its right); omit it for a plain full-width rule.
+- **Badge:** the `<theme:MaterialBadge>` control — an M3 badge for counts and status: a 6dp dot with no content, a 16dp pill with a label (e.g. `Content="3"`). Place it on an icon as the last child of `<theme:MaterialBadgedPanel>`, which pins it to the top-right corner. It uses `ErrorFill` / `OnErrorFill`; set `Background` / `Foreground` (a fill pair such as `PrimaryFill` / `OnPrimaryFill`) for another color.
+- **Circular progress:** the `<theme:MaterialCircularProgressIndicator>` control — determinate (`Value` / `Minimum` / `Maximum`) or an `IsIndeterminate="True"` spinner; the ring counterpart to the linear `ProgressBar`.
+- **Renamed controls:** the custom controls were renamed to `Material*` in 12.5. The old names (`Card`, `Divider`, `Badge`, `BadgedPanel`, `CircularProgressIndicator`, `FloatingActionButton`) still work, are obsolete (warning `CCSWEAM0001`), and will be removed in 13.0. Move a control's theme and style customizations to the new name together with the control: an old-name control is themed from the library's `Material*` theme, not an app override of it.
 - **Default-themed (no class):** `ToggleButton`, `AutoCompleteBox`, `NumericUpDown`,
   `CheckBox`, `RadioButton`, `ToggleSwitch`, `ListBox`, `TreeView`, `ComboBox`,
   `Menu`, `Expander`, `Slider`, `ProgressBar`, `TabControl`, `TabStrip`.

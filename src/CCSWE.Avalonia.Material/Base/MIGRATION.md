@@ -20,7 +20,7 @@ interim forks, and which are verified in the Demo. Update this **per control** a
 | TextBox | ✅ M3 | classed ✓ | keyed M3 variants + `{x:Type TextBox}` default = Outlined; `Base/TextBox` deleted |
 | DrawerPage | ✅ M3 | ✓ (demo shell) | full `{x:Type DrawerPage}` ControlTheme: M3 template + SurfaceContainerLow pane/header/footer, Surface bars, Scrim32 backdrop, 360/80 widths, baked-in PART_PaneDivider (1dp OutlineVariant seam, placement-aware, hidden in Overlay); nav drawer + rail item themes; `Base/DrawerPage` deleted |
 | ScrollBar | ✅ M3 | ✓ 2026-06-05 | thin pill thumb, no arrows; `Base/ScrollBar` deleted |
-| AutoCompleteBox, CheckBox, ComboBox, Card, Expander, ListBox, Menu, NumericUpDown, ProgressBar, RadioButton, Slider, TabControl, TabStrip, ToggleButton, ToggleSwitch, TreeView | ✅ M3 | mostly ✓ | owned `{x:Type}` (Card via `theme:Card` + `Border.Card` classes); no `Base/` fork |
+| AutoCompleteBox, CheckBox, ComboBox, Card, Expander, ListBox, Menu, NumericUpDown, ProgressBar, RadioButton, Slider, TabControl, TabStrip, ToggleButton, ToggleSwitch, TreeView | ✅ M3 | mostly ✓ | owned `{x:Type}` (Card via `theme:MaterialCard` + `Border.Card` classes); no `Base/` fork |
 | Window, WindowDrawnDecorations | 🏗 Infra | ✓ (boots) | `Base/Window` recolored to M3 tokens; chrome stays forked |
 | PopupRoot, OverlayPopupHost, EmbeddableControlRoot, ThemeVariantScope | 🏗 Infra | runs | recolored to M3 (Surface/OnSurface); pure plumbing, stay forked |
 | TextSelectionHandle | 🏗 Infra | runs | selection grabber recolored to Primary; stays forked |

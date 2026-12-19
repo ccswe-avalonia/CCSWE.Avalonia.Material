@@ -3,7 +3,7 @@ using JetBrains.Annotations;
 namespace CCSWE.Avalonia.Material;
 
 /// <summary>
-/// The Material 3 size variants for a <see cref="FloatingActionButton"/>. Maps to the M3 / Android
+/// The Material 3 size variants for a <see cref="MaterialFloatingActionButton"/>. Maps to the M3 / Android
 /// FAB sizes: <see cref="Small"/> (40dp), <see cref="Regular"/> (56dp), <see cref="Large"/> (96dp).
 /// </summary>
 [PublicAPI]

@@ -10,14 +10,14 @@ using NUnit.Framework;
 namespace CCSWE.Avalonia.Material.UnitTests;
 
 [SuppressMessage("ReSharper", "InconsistentNaming")]
-public class FloatingActionButtonTests
+public class MaterialFloatingActionButtonTests
 {
-    public class When_Constructed : FloatingActionButtonTests
+    public class When_Constructed : MaterialFloatingActionButtonTests
     {
         [AvaloniaTest]
         public void It_defaults_to_regular_size()
         {
-            var sut = new FloatingActionButton();
+            var sut = new MaterialFloatingActionButton();
 
             Assert.That(sut.Size, Is.EqualTo(FloatingActionButtonSize.Regular));
         }
@@ -25,13 +25,13 @@ public class FloatingActionButtonTests
         [AvaloniaTest]
         public void It_defaults_to_primary_color()
         {
-            var sut = new FloatingActionButton();
+            var sut = new MaterialFloatingActionButton();
 
             Assert.That(sut.Color, Is.EqualTo(FloatingActionButtonColor.Primary));
         }
     }
 
-    public class When_Invoked : FloatingActionButtonTests
+    public class When_Invoked : MaterialFloatingActionButtonTests
     {
         [AvaloniaTest]
         public void It_executes_its_command()
@@ -39,7 +39,7 @@ public class FloatingActionButtonTests
             var command = new Mock<ICommand>();
             command.Setup(c => c.CanExecute(It.IsAny<object?>())).Returns(true);
 
-            var sut = new FloatingActionButton { Command = command.Object };
+            var sut = new MaterialFloatingActionButton { Command = command.Object };
             var invoke = (IInvokeProvider)new ButtonAutomationPeer(sut);
 
             invoke.Invoke();

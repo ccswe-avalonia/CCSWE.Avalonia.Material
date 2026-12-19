@@ -8,14 +8,14 @@ using NUnit.Framework;
 namespace CCSWE.Avalonia.Material.UnitTests;
 
 [SuppressMessage("ReSharper", "InconsistentNaming")]
-public class CardTests
+public class MaterialCardTests
 {
-    public class When_No_Command_Is_Set : CardTests
+    public class When_No_Command_Is_Set : MaterialCardTests
     {
         [AvaloniaTest]
         public void It_is_not_clickable()
         {
-            var sut = new Card();
+            var sut = new MaterialCard();
 
             Assert.That(sut.Classes, Does.Not.Contain(":clickable"));
         }
@@ -23,13 +23,13 @@ public class CardTests
         [AvaloniaTest]
         public void It_is_not_focusable()
         {
-            var sut = new Card();
+            var sut = new MaterialCard();
 
             Assert.That(sut.Focusable, Is.False);
         }
     }
 
-    public class When_A_Command_Is_Set : CardTests
+    public class When_A_Command_Is_Set : MaterialCardTests
     {
         [AvaloniaTest]
         public void It_becomes_clickable()
@@ -37,7 +37,7 @@ public class CardTests
             var command = new Mock<ICommand>();
             command.Setup(c => c.CanExecute(It.IsAny<object?>())).Returns(true);
 
-            var sut = new Card { Command = command.Object };
+            var sut = new MaterialCard { Command = command.Object };
 
             Assert.That(sut.Classes, Does.Contain(":clickable"));
         }
@@ -48,18 +48,18 @@ public class CardTests
             var command = new Mock<ICommand>();
             command.Setup(c => c.CanExecute(It.IsAny<object?>())).Returns(true);
 
-            var sut = new Card { Command = command.Object };
+            var sut = new MaterialCard { Command = command.Object };
 
             Assert.That(sut.Focusable, Is.True);
         }
     }
 
-    public class When_IsClickable_Override_Is_Set : CardTests
+    public class When_IsClickable_Override_Is_Set : MaterialCardTests
     {
         [AvaloniaTest]
         public void It_is_clickable_without_a_command()
         {
-            var sut = new Card { IsClickable = true };
+            var sut = new MaterialCard { IsClickable = true };
 
             Assert.That(sut.Classes, Does.Contain(":clickable"));
         }
@@ -70,7 +70,7 @@ public class CardTests
             var command = new Mock<ICommand>();
             command.Setup(c => c.CanExecute(It.IsAny<object?>())).Returns(true);
 
-            var sut = new Card { Command = command.Object, IsClickable = false };
+            var sut = new MaterialCard { Command = command.Object, IsClickable = false };
 
             Assert.That(sut.Classes, Does.Not.Contain(":clickable"));
         }

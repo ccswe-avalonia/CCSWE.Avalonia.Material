@@ -19,13 +19,13 @@
 
   <Styles.Resources>
 
-    <ControlTheme x:Key="{x:Type theme:CircularProgressIndicator}" TargetType="theme:CircularProgressIndicator">
+    <ControlTheme x:Key="{x:Type theme:MaterialCircularProgressIndicator}" TargetType="theme:MaterialCircularProgressIndicator">
       <Setter Property="Background" Value="{DynamicResource SurfaceContainerHighest}" />
       <Setter Property="Foreground" Value="{DynamicResource Primary}" />
       <Setter Property="Width" Value="48" />
       <Setter Property="Height" Value="48" />
       <Setter Property="Template">
-        <ControlTemplate TargetType="theme:CircularProgressIndicator">
+        <ControlTemplate TargetType="theme:MaterialCircularProgressIndicator">
           <Panel>
             <Ellipse x:Name="PART_TrackRing"
                      Stroke="{TemplateBinding Background}"

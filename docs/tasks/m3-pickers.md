@@ -47,7 +47,7 @@ A merge to master publishes to NuGet, and CI runs only on PRs that target master
 - `Badge` and `BadgedPanel` are sealed today, so `MaterialBadge` and `MaterialBadgedPanel` ship unsealed with a minimal protected surface. Sealing them again later would be a breaking change.
 
 **Keeping the old names working**
-- **Themes for old names:** `.editorconfig` makes `AVLN5001` (obsolete type used in XAML) an error, so old names can't appear in the library's XAML. Register their themes in `MaterialTheme.axaml.cs` instead, under `#pragma warning disable CS0618`: `new ControlTheme(typeof(Card)) { BasedOn = <MaterialCard theme> }`.
+- **Themes for old names:** `.editorconfig` makes `AVLN5001` (obsolete type used in XAML) an error, so old names can't appear in the library's XAML. Register their themes in `MaterialTheme.axaml.cs` instead, under `#pragma warning disable CCSWEAM0001` (the `DiagnosticId` replaces CS0618): `new ControlTheme(typeof(Card)) { BasedOn = <MaterialCard theme> }`.
 - **Variant styles:** use `:is(theme|MaterialCard).Elevated` (also `.Filled` and `.Outlined`) so they match the old subclasses too.
 - **Callers:** the Demo moves to the new names. The old names appear only in C# tests, under the same pragma.
 

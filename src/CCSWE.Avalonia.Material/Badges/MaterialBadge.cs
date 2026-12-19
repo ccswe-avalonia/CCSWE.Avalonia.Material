@@ -12,15 +12,15 @@ namespace CCSWE.Avalonia.Material;
 /// </summary>
 /// <remarks>
 /// The badge uses <c>ErrorFill</c> / <c>OnErrorFill</c> by default. For another color set
-/// <see cref="Avalonia.Controls.Primitives.TemplatedControl.Background"/> and
-/// <see cref="Avalonia.Controls.Primitives.TemplatedControl.Foreground"/> to a fill pair such as <c>PrimaryFill</c> /
-/// <c>OnPrimaryFill</c>. To place a badge on an icon, make it the last child of a <see cref="BadgedPanel"/>.
+/// <see cref="global::Avalonia.Controls.Primitives.TemplatedControl.Background"/> and
+/// <see cref="global::Avalonia.Controls.Primitives.TemplatedControl.Foreground"/> to a fill pair such as <c>PrimaryFill</c> /
+/// <c>OnPrimaryFill</c>. To place a badge on an icon, make it the last child of a <see cref="MaterialBadgedPanel"/>.
 /// </remarks>
 [PublicAPI]
 [PseudoClasses(":empty")]
-public sealed class Badge : ContentControl
+public class MaterialBadge : ContentControl
 {
-    public Badge()
+    public MaterialBadge()
     {
         // Avalonia's ContentControl only sets :empty (for null) from 12.1.2; this library supports 12.0.0+.
         UpdatePseudoClasses();

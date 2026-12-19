@@ -19,16 +19,16 @@ namespace CCSWE.Avalonia.Material;
 /// pressed state layers and raises <see cref="Click"/> / executes <see cref="Command"/>.
 /// </summary>
 [PublicAPI]
-public class Card : ContentControl
+public class MaterialCard : ContentControl
 {
     public static readonly RoutedEvent<RoutedEventArgs> ClickEvent =
-        RoutedEvent.Register<Card, RoutedEventArgs>(nameof(Click), RoutingStrategies.Bubble);
+        RoutedEvent.Register<MaterialCard, RoutedEventArgs>(nameof(Click), RoutingStrategies.Bubble);
 
     public static readonly StyledProperty<object?> CommandParameterProperty =
-        AvaloniaProperty.Register<Card, object?>(nameof(CommandParameter));
+        AvaloniaProperty.Register<MaterialCard, object?>(nameof(CommandParameter));
 
     public static readonly StyledProperty<ICommand?> CommandProperty =
-        AvaloniaProperty.Register<Card, ICommand?>(nameof(Command));
+        AvaloniaProperty.Register<MaterialCard, ICommand?>(nameof(Command));
 
     /// <summary>
     /// Overrides whether the card is interactive. When <see langword="null"/> (the default), clickability
@@ -36,13 +36,13 @@ public class Card : ContentControl
     /// click listener auto-enables <c>clickable</c>. A non-null value forces it on or off.
     /// </summary>
     public static readonly StyledProperty<bool?> IsClickableProperty =
-        AvaloniaProperty.Register<Card, bool?>(nameof(IsClickable));
+        AvaloniaProperty.Register<MaterialCard, bool?>(nameof(IsClickable));
 
     private EventHandler? _canExecuteChangedHandler;
     private bool _commandCanExecute = true;
     private bool _isPressed;
 
-    public Card()
+    public MaterialCard()
     {
         UpdateClickable();
     }

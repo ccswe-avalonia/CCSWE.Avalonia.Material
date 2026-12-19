@@ -20,7 +20,7 @@
   <Styles.Resources>
 
     <!-- Base = Regular size (56) + Primary color. -->
-    <ControlTheme x:Key="{x:Type theme:FloatingActionButton}" TargetType="theme:FloatingActionButton">
+    <ControlTheme x:Key="{x:Type theme:MaterialFloatingActionButton}" TargetType="theme:MaterialFloatingActionButton">
       <Setter Property="Width" Value="{DynamicResource FabSizeRegular}" />
       <Setter Property="Height" Value="{DynamicResource FabSizeRegular}" />
       <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusLarge}" />
@@ -32,7 +32,7 @@
       <Setter Property="Background" Value="{DynamicResource PrimaryContainer}" />
       <Setter Property="Foreground" Value="{DynamicResource OnPrimaryContainer}" />
       <Setter Property="Template">
-        <ControlTemplate TargetType="theme:FloatingActionButton">
+        <ControlTemplate TargetType="theme:MaterialFloatingActionButton">
           <Border x:Name="PART_Container"
                   Background="{TemplateBinding Background}"
                   BorderBrush="{TemplateBinding BorderBrush}"

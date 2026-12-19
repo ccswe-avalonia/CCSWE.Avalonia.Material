@@ -31,6 +31,8 @@
         <ResourceInclude Source="avares://CCSWE.Avalonia.Material/Dimensions.axaml" />
         <!-- Library-owned Material Symbols icon geometries (Material_Icon* keys) -->
         <ResourceInclude Source="avares://CCSWE.Avalonia.Material/Icons.axaml" />
+        <!-- Library-owned user-facing strings (String* keys) -->
+        <ResourceInclude Source="avares://CCSWE.Avalonia.Material/Strings.axaml" />
         <!-- Interim shims - ORDER IS LOAD-BEARING (BaseAliases overrides SimplePalette; keep last) -->
         <ResourceInclude Source="avares://CCSWE.Avalonia.Material/Base/SimplePalette.axaml" />
         <ResourceInclude Source="avares://CCSWE.Avalonia.Material/Base/Strings.axaml" />
@@ -66,26 +68,21 @@
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Typography.axaml" />
   <!-- Controls/* hand-authored M3 ControlThemes (alphabetical; applied after Base/*) -->
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/AutoCompleteBox.axaml" />
-  <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/Badge.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/Button.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/Calendar.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/CalendarButton.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/CalendarDatePicker.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/CalendarDayButton.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/CalendarItem.axaml" />
-  <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/Card.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/Carousel.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/CarouselPage.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/CheckBox.axaml" />
-  <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/CircularProgressIndicator.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/ComboBox.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/CommandBar.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/ContentPage.axaml" />
-  <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/Divider.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/DrawerPage.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/DropDownButton.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/Expander.axaml" />
-  <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/FloatingActionButton.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/FlyoutPresenter.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/GridSplitter.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/GroupBox.axaml" />
@@ -94,6 +91,11 @@
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/ItemsControl.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/Label.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/ListBox.axaml" />
+  <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/MaterialBadge.axaml" />
+  <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/MaterialCard.axaml" />
+  <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/MaterialCircularProgressIndicator.axaml" />
+  <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/MaterialDivider.axaml" />
+  <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/MaterialFloatingActionButton.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/MaterialSymbolIcon.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/Menu.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/NavigationPage.axaml" />

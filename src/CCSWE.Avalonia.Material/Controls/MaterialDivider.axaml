@@ -1,5 +1,5 @@
 <!--
-  Material 3 Divider: a thin horizontal rule (1dp OutlineVariant) with an optional leading header.
+  Material 3 divider (MaterialDivider): a thin horizontal rule (1dp OutlineVariant) with an optional leading header.
 
   Layout is a two-column Grid [Auto, *]: the header presenter leads, the rule fills the rest. The
   header's IsVisible is bound to Header via ObjectConverters.IsNotNull - when Header is null the
@@ -17,7 +17,7 @@
 
   <Styles.Resources>
 
-    <ControlTheme x:Key="{x:Type theme:Divider}" TargetType="theme:Divider">
+    <ControlTheme x:Key="{x:Type theme:MaterialDivider}" TargetType="theme:MaterialDivider">
       <Setter Property="Foreground" Value="{DynamicResource OnSurface}" />
       <Setter Property="FontFamily" Value="{DynamicResource BodyFontFamily}" />
       <Setter Property="FontSize" Value="{DynamicResource FontSizeTitleSmall}" />
@@ -25,7 +25,7 @@
       <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="VerticalAlignment" Value="Center" />
       <Setter Property="Template">
-        <ControlTemplate TargetType="theme:Divider">
+        <ControlTemplate TargetType="theme:MaterialDivider">
           <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center">
             <ContentPresenter x:Name="PART_HeaderPresenter"
                               Grid.Column="0"

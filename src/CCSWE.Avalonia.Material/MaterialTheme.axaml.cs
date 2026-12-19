@@ -11,7 +11,7 @@ namespace CCSWE.Avalonia.Material;
 /// <summary>
 /// The CCSWE Material 3 theme for Avalonia. It supplies the whole control surface itself
 /// (no base theme such as Fluent or Simple is required). Add it once to
-/// <see cref="Avalonia.Application.Styles"/>:
+/// <see cref="global::Avalonia.Application.Styles"/>:
 /// <code>
 /// &lt;Application xmlns:theme="using:CCSWE.Avalonia.Material"&gt;
 ///   &lt;Application.Styles&gt;
@@ -45,6 +45,7 @@ public class MaterialTheme : Styles, IResourceNode
     public static readonly ThemeVariant LightHighContrast = new(nameof(LightHighContrast), ThemeVariant.Light);
 
     private readonly ResourceDictionary _compactStyles;
+    private readonly Dictionary<Type, ControlTheme> _obsoleteThemes = new();
     private DensityStyle _densityStyle;
 
     public MaterialTheme(IServiceProvider? serviceProvider = null)
@@ -92,6 +93,20 @@ public class MaterialTheme : Styles, IResourceNode
             return true;
         }
 
-        return base.TryGetResource(key, theme, out value);
+        if (base.TryGetResource(key, theme, out value))
+        {
+            return true;
+        }
+
+        if (ObsoleteControlThemes.TryGet(key, _obsoleteThemes, FindTheme, out var obsoleteTheme))
+        {
+            value = obsoleteTheme;
+            return true;
+        }
+
+        return false;
+
+        ControlTheme? FindTheme(Type type) =>
+            base.TryGetResource(type, theme, out var found) ? found as ControlTheme : null;
     }
 }

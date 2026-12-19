@@ -95,7 +95,7 @@ public class DensityTests
 
         [AvaloniaTest]
         public void It_keeps_the_fab_at_56() =>
-            Assert.That(HeightUnder(new FloatingActionButton(), DensityStyle.Normal), Is.EqualTo(56));
+            Assert.That(HeightUnder(new MaterialFloatingActionButton(), DensityStyle.Normal), Is.EqualTo(56));
 
         [AvaloniaTest]
         public void It_keeps_the_nav_drawer_item_at_56() =>
@@ -142,7 +142,7 @@ public class DensityTests
 
         [AvaloniaTest]
         public void It_shrinks_the_fab_to_48() =>
-            Assert.That(HeightUnder(new FloatingActionButton(), DensityStyle.Compact), Is.EqualTo(48));
+            Assert.That(HeightUnder(new MaterialFloatingActionButton(), DensityStyle.Compact), Is.EqualTo(48));
 
         [AvaloniaTest]
         public void It_shrinks_the_nav_drawer_item_to_48() =>
