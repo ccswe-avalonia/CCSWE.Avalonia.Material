@@ -133,4 +133,11 @@
   <x:Double x:Key="MaterialCalendarMenuItemHeight">48</x:Double>
   <x:Double x:Key="MaterialCalendarMenuItemHeightCompact">40</x:Double>
 
+  <!-- Modal date picker: the calendar's width, so the dialog keeps it in input mode; the text field's padding
+       (Compose InputTextFieldPadding). -->
+  <x:Double x:Key="MaterialDatePickerWidth">360</x:Double>
+  <x:Double x:Key="MaterialDatePickerWidthCompact">304</x:Double>
+  <Thickness x:Key="MaterialDatePickerInputPadding">24,10,24,0</Thickness>
+  <Thickness x:Key="MaterialDatePickerInputPaddingCompact">24,6,24,0</Thickness>
+
 </ResourceDictionary>

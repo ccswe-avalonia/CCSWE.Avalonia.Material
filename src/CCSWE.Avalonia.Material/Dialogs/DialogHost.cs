@@ -295,6 +295,14 @@ internal sealed class DialogHost : ContentControl
         e.Key is Key.Tab or Key.Left or Key.Right or Key.Up or Key.Down
         && (e.KeyModifiers & ~KeyModifiers.Shift) == KeyModifiers.None;
 
+    // A handled key down produces no text input (X11 and Windows attach the text to the key), so keys typed into a
+    // text box in the dialog go on unhandled, and window-level KeyDown handlers see them. AltGr arrives as Ctrl+Alt.
+    private static bool IsTextKey(KeyEventArgs e) =>
+        e.Source is TextBox
+        && (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Alt | KeyModifiers.Meta)) is KeyModifiers.None
+            or (KeyModifiers.Control | KeyModifiers.Alt)
+        && e.KeySymbol is { Length: > 0 } symbol && !char.IsControl(symbol[0]);
+
     private static void OnBackRequested(TopLevel topLevel, RoutedEventArgs e)
     {
         if (EscapeTimes.TryGetValue(topLevel, out var escapeAt))
@@ -329,7 +337,7 @@ internal sealed class DialogHost : ContentControl
 
     private static void OnKeyDown(TopLevel topLevel, KeyEventArgs e)
     {
-        if (Topmost(topLevel) is not { } host || IsNavigationKey(e))
+        if (Topmost(topLevel) is not { } host || IsNavigationKey(e) || IsTextKey(e))
         {
             return;
         }
