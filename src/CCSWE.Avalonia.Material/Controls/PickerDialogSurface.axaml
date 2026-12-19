@@ -1,0 +1,104 @@
+<!--
+  PickerDialogSurface (internal): the M3 picker dialog chrome (Compose DatePickerDialog / TimePickerDialog).
+  SurfaceContainerHigh, extra-large corners, level 3 shadow. Header: title (LabelLarge), headline (HeadlineLarge)
+  and the mode toggle at its end, then a divider. Actions: the mode toggle at the start in Actions placement,
+  then Cancel and OK text buttons; OK takes Tab focus before Cancel, as in Compose. ModeToggle is one control:
+  PickerDialogSurface.cs puts it in one presenter at a time. The content takes focus on open. Width comes from
+  the content. The Docked class (docked date picker) drops the header and uses large corners.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:theme="using:CCSWE.Avalonia.Material">
+
+  <Styles.Resources>
+
+    <ControlTheme x:Key="{x:Type theme:PickerDialogSurface}" TargetType="theme:PickerDialogSurface">
+      <Setter Property="Background" Value="{DynamicResource SurfaceContainerHigh}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnSurfaceVariant}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusExtraLarge}" />
+      <Setter Property="ConfirmText" Value="{DynamicResource StringPickerOkText}" />
+      <Setter Property="CancelText" Value="{DynamicResource StringPickerCancelText}" />
+      <Setter Property="MinWidth" Value="280" />
+      <Setter Property="ClipToBounds" Value="False" />
+      <Setter Property="Template">
+        <ControlTemplate TargetType="theme:PickerDialogSurface">
+          <Border Name="PART_Container"
+                  Background="{TemplateBinding Background}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  BoxShadow="0 4 8 0 #33000000, 0 2 4 0 #1F000000">
+            <!-- Children in Tab order: header, content, then the actions with OK before Cancel. -->
+            <Grid RowDefinitions="Auto,Auto,Auto">
+              <StackPanel Name="PART_Header">
+                <TextBlock Name="PART_Title"
+                           Classes="LabelLarge"
+                           Foreground="{TemplateBinding Foreground}"
+                           Margin="{DynamicResource PickerDialogTitlePadding}"
+                           Text="{TemplateBinding Title}" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <ContentPresenter Name="PART_Headline"
+                                    Content="{TemplateBinding Headline}"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    FontFamily="{DynamicResource BrandFontFamily}"
+                                    FontSize="{DynamicResource FontSizeHeadlineLarge}"
+                                    FontWeight="SemiBold"
+                                    Margin="{DynamicResource PickerDialogHeadlinePadding}"
+                                    VerticalAlignment="Bottom" />
+                  <ContentPresenter Name="PART_HeaderToggle"
+                                    Grid.Column="1"
+                                    Margin="{DynamicResource PickerDialogTogglePadding}"
+                                    VerticalAlignment="Bottom" />
+                </Grid>
+                <theme:MaterialDivider />
+              </StackPanel>
+              <ContentPresenter Name="PART_ContentPresenter"
+                                Grid.Row="1"
+                                theme:DialogHost.IsInitialFocusScope="True"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                Foreground="{DynamicResource OnSurface}" />
+              <Grid Name="PART_Actions"
+                    Grid.Row="2"
+                    ColumnDefinitions="Auto,*,Auto,Auto"
+                    Margin="{DynamicResource PickerDialogActionsPadding}">
+                <ContentPresenter Name="PART_ActionsToggle" VerticalAlignment="Center" />
+                <Button Name="PART_ConfirmButton"
+                        Grid.Column="3"
+                        Theme="{StaticResource M3TextButton}"
+                        Content="{TemplateBinding ConfirmText}"
+                        IsEnabled="{TemplateBinding IsConfirmEnabled}"
+                        Margin="{DynamicResource PickerDialogActionSpacing}" />
+                <Button Name="PART_CancelButton"
+                        Grid.Column="2"
+                        Theme="{StaticResource M3TextButton}"
+                        Content="{TemplateBinding CancelText}" />
+              </Grid>
+            </Grid>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+
+      <!-- Docked date picker: no header, large corners (M3 docked tokens). -->
+      <Style Selector="^.Docked">
+        <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusLarge}" />
+      </Style>
+      <Style Selector="^.Docked /template/ StackPanel#PART_Header">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+
+      <Style Selector="^.Compact /template/ TextBlock#PART_Title">
+        <Setter Property="Margin" Value="{DynamicResource PickerDialogTitlePaddingCompact}" />
+      </Style>
+      <Style Selector="^.Compact /template/ ContentPresenter#PART_Headline">
+        <Setter Property="Margin" Value="{DynamicResource PickerDialogHeadlinePaddingCompact}" />
+      </Style>
+      <Style Selector="^.Compact /template/ ContentPresenter#PART_HeaderToggle">
+        <Setter Property="Margin" Value="{DynamicResource PickerDialogTogglePaddingCompact}" />
+      </Style>
+      <Style Selector="^.Compact /template/ Grid#PART_Actions">
+        <Setter Property="Margin" Value="{DynamicResource PickerDialogActionsPaddingCompact}" />
+      </Style>
+    </ControlTheme>
+
+  </Styles.Resources>
+
+</Styles>

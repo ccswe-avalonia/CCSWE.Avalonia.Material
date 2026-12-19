@@ -1,0 +1,68 @@
+<!--
+  DatePickerContent (internal): the modal date picker. PickerDialogSurface chrome with the mode toggle in the header
+  (edit icon in calendar mode, date-range icon in input mode), and a ModeSwitchPanel holding the modal
+  MaterialCalendar and the typed DateInputField (Compose InputTextFieldPadding). :input selects the text field.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:theme="using:CCSWE.Avalonia.Material">
+
+  <Styles.Resources>
+
+    <ControlTheme x:Key="{x:Type theme:DatePickerContent}" TargetType="theme:DatePickerContent">
+      <Setter Property="Title" Value="{DynamicResource StringDatePickerTitle}" />
+      <Setter Property="Template">
+        <ControlTemplate TargetType="theme:DatePickerContent">
+          <theme:PickerDialogSurface Name="PART_Surface"
+                                     Title="{TemplateBinding Title}"
+                                     IsConfirmEnabled="{TemplateBinding IsValid}">
+            <theme:PickerDialogSurface.Headline>
+              <!-- A TextBlock's peer is named by its text, so the description goes on a wrapper. -->
+              <Border Name="PART_Headline"
+                      AutomationProperties.Name="{TemplateBinding HeadlineDescription}"
+                      AutomationProperties.IsControlElementOverride="True"
+                      AutomationProperties.LiveSetting="Polite">
+                <TextBlock Text="{TemplateBinding Headline}"
+                           AutomationProperties.AccessibilityView="Raw"
+                           TextTrimming="CharacterEllipsis" />
+              </Border>
+            </theme:PickerDialogSurface.Headline>
+            <theme:PickerDialogSurface.ModeToggle>
+              <Button Name="PART_ModeToggle"
+                      Classes="Icon"
+                      AutomationProperties.Name="{DynamicResource StringDatePickerSwitchToInputMode}">
+                <PathIcon Name="PART_ModeToggleIcon"
+                          Theme="{DynamicResource Material_SymbolTheme}"
+                          Data="{DynamicResource Material_IconEdit}" />
+              </Button>
+            </theme:PickerDialogSurface.ModeToggle>
+            <theme:ModeSwitchPanel Name="PART_Modes"
+                                   MinWidth="{DynamicResource MaterialDatePickerWidth}"
+                                   Duration="{DynamicResource MotionDurationMedium2}"
+                                   Easing="{DynamicResource MotionEasingEmphasized}">
+              <theme:MaterialCalendar Name="PART_Calendar" />
+              <theme:DateInputField Name="PART_Input"
+                                    Label="{DynamicResource StringDateInputLabel}"
+                                    Margin="{DynamicResource MaterialDatePickerInputPadding}" />
+            </theme:ModeSwitchPanel>
+          </theme:PickerDialogSurface>
+        </ControlTemplate>
+      </Setter>
+
+      <Style Selector="^:input">
+        <Setter Property="Title" Value="{DynamicResource StringDateInputTitle}" />
+      </Style>
+      <Style Selector="^:input /template/ theme|ModeSwitchPanel#PART_Modes">
+        <Setter Property="IsSecondActive" Value="True" />
+      </Style>
+      <Style Selector="^:input /template/ Button#PART_ModeToggle">
+        <Setter Property="AutomationProperties.Name" Value="{DynamicResource StringDatePickerSwitchToCalendarMode}" />
+      </Style>
+      <Style Selector="^:input /template/ PathIcon#PART_ModeToggleIcon">
+        <Setter Property="Data" Value="{DynamicResource Material_IconDateRange}" />
+      </Style>
+    </ControlTheme>
+
+  </Styles.Resources>
+
+</Styles>

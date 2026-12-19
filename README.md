@@ -67,13 +67,16 @@ depends only on Avalonia core. **No `<FluentTheme/>` or other base theme is requ
 ```
 
 - **Buttons:** `Filled`, `FilledTonal`, `Elevated`, `Outlined`, `Text`, `Icon`, `Destructive`.
-- **Floating action button:** the `<theme:FloatingActionButton>` control — `Size` (`Small` / `Regular` / `Large`) and `Color` (`Primary` / `Secondary` / `Tertiary` / `Surface`) M3 mappings, with `Command` / `Click` inherited from `Button`.
+- **Floating action button:** the `<theme:MaterialFloatingActionButton>` control — `Size` (`Small` / `Regular` / `Large`) and `Color` (`Primary` / `Secondary` / `Tertiary` / `Surface`) M3 mappings, with `Command` / `Click` inherited from `Button`.
 - **Text fields:** `Outlined`, `Filled`.
-- **Cards:** the `<theme:Card>` control for interactive cards — `Elevated` / `Filled` / `Outlined` classes, M3 hover/press state layers, and `Command` / `Click` (clickable when a `Command` is set, or `IsClickable="True"`). For a static surface, a plain `Border` with `Card` + `Elevated` / `Filled` / `Outlined` still works.
-- **Divider:** the `<theme:Divider>` control — a thin M3 rule that separates content. An optional `Header` turns it into a leading section header (the label sits on the rule's axis with the hairline filling the width to its right); omit it for a plain full-width rule.
-- **Badge:** the `<theme:Badge>` control — an M3 badge for counts and status: a 6dp dot with no content, a 16dp pill with a label (e.g. `Content="3"`). Place it on an icon as the last child of `<theme:BadgedPanel>`, which pins it to the top-right corner. It uses `ErrorFill` / `OnErrorFill`; set `Background` / `Foreground` (a fill pair such as `PrimaryFill` / `OnPrimaryFill`) for another color.
+- **Cards:** the `<theme:MaterialCard>` control for interactive cards — `Elevated` / `Filled` / `Outlined` classes, M3 hover/press state layers, and `Command` / `Click` (clickable when a `Command` is set, or `IsClickable="True"`). For a static surface, a plain `Border` with `Card` + `Elevated` / `Filled` / `Outlined` still works.
+- **Calendar:** the `<theme:MaterialCalendar>` control — an inline M3 calendar with `DateOnly?` `SelectedDate`, `DisplayDate`, `MinDate` / `MaxDate`, `IsDateSelectable` / `IsYearSelectable` rules and `SelectedDateChanged`. `Layout="Modal"` (default) has a month-year button that opens a year grid; `Layout="Docked"` has month and year menus. Arrow keys, Home/End and PageUp/PageDown move through the days, and a swipe pages the month.
+- **Date picker:** the `<theme:MaterialDatePicker>` control — an M3 date field with `DateOnly?` `SelectedDate`: type the date in the culture's numeric pattern (digits only, delimiters added), or open the date picker with the calendar button or Alt+Down: the modal dialog, with calendar and text-input modes (`InputMode`), or with `Mode="Docked"` the docked calendar (month and year menus) in a popup below the field. OK is enabled only for a selectable date. Invalid text shows an error and keeps the date. Outlined by default, `Classes="Filled"` for the filled field. From code, `MaterialDatePickerDialog.ShowAsync(owner, options)` returns the date, or null when cancelled.
+- **Divider:** the `<theme:MaterialDivider>` control — a thin M3 rule that separates content. An optional `Header` turns it into a leading section header (the label sits on the rule's axis with the hairline filling the width to its right); omit it for a plain full-width rule.
+- **Badge:** the `<theme:MaterialBadge>` control — an M3 badge for counts and status: a 6dp dot with no content, a 16dp pill with a label (e.g. `Content="3"`). Place it on an icon as the last child of `<theme:MaterialBadgedPanel>`, which pins it to the top-right corner. It uses `ErrorFill` / `OnErrorFill`; set `Background` / `Foreground` (a fill pair such as `PrimaryFill` / `OnPrimaryFill`) for another color.
 - **Navigation:** a `DrawerPage` shell with a `ListBox Classes="NavigationDrawer"` of destinations, or `Classes="NavigationRail"` for the compact 80dp rail (the active destination gets the M3 indicator pill).
-- **Circular progress:** the `<theme:CircularProgressIndicator>` control — determinate (`Value` / `Minimum` / `Maximum`) or an `IsIndeterminate="True"` spinner; the ring counterpart to the linear `ProgressBar`.
+- **Circular progress:** the `<theme:MaterialCircularProgressIndicator>` control — determinate (`Value` / `Minimum` / `Maximum`) or an `IsIndeterminate="True"` spinner; the ring counterpart to the linear `ProgressBar`.
+- **Renamed controls:** the custom controls were renamed to `Material*` in 12.5. The old names (`Card`, `Divider`, `Badge`, `BadgedPanel`, `CircularProgressIndicator`, `FloatingActionButton`) still work, are obsolete (warning `CCSWEAM0001`), and will be removed when the library moves to Avalonia 13. They style as their replacements, so a `ControlTheme` or style that targets an old name (`{x:Type theme:Card}`, `theme|Card`) must switch to the new name; C# type checks are unaffected.
 - **Default-themed (no class needed):** `ToggleButton`, `AutoCompleteBox`,
   `NumericUpDown`, `CheckBox`, `RadioButton`, `ToggleSwitch`, `ListBox`, `TreeView`,
   `ComboBox`, `Menu`, `Expander`, `Slider`, `ProgressBar`, `TabControl`, `TabStrip`.
@@ -123,10 +126,15 @@ src/
     Motion.axaml               durations + easings
     Typography.axaml           M3 type-scale TextBlock classes
     Controls/*.axaml           M3 control themes (hand-authored)
-    *.cs                       custom control types (Card, Divider, ...; most controls theme stock Avalonia)
+    Strings.axaml              user-facing text (String* keys)
+    Badges/, Cards/, ...       custom Material* control types, by feature (most controls theme stock Avalonia)
+    Obsolete/                  obsolete pre-12.5 control names
     Base/*.axaml               interim control base (forked from Simple 12.0.4)
     Assets/Fonts/              embedded OFL TTFs (fetch-fonts.sh / .ps1)
-  CCSWE.Avalonia.Material.Demo/   gallery app — visual verification harness
+  CCSWE.Avalonia.Material.Demo/   gallery (shell + pages) shared by the heads — visual verification harness
+  CCSWE.Avalonia.Material.Demo.Desktop/  desktop head
+  CCSWE.Avalonia.Material.Demo.Android/  Android head
+  CCSWE.Avalonia.Material.Demo.Browser/  browser (WebAssembly) head
   CCSWE.Avalonia.Material.UnitTests/  headless NUnit tests
 docs/                          M3 conformance audit, GUI debugging, tasks
 docs/samples/                  App.axaml wiring sample
@@ -136,17 +144,20 @@ The token files (`Tokens.axaml` / `Typography.axaml` / `Motion.axaml` / `Fonts.a
 are **generated by the CCSWE design system** from the shared cross-platform tokens —
 never hand-edit them. The library **owns** everything else: the `MaterialTheme` entry,
 all `Controls/*` M3 themes, the `Base/*` infrastructure, the font bytes, the custom
-control types (e.g. `Card`), and packaging. See [`CLAUDE.md`](CLAUDE.md) for the full
+control types (e.g. `MaterialCard`), and packaging. See [`CLAUDE.md`](CLAUDE.md) for the full
 contract.
 
 ## Build & run
 
 ```bash
-# Build everything
+# Build everything (the Android and browser heads need `dotnet workload install android wasm-tools`)
 dotnet build src/CCSWE.Avalonia.Material.slnx -c Release
 
 # Run the gallery (theme, contrast and density toggles + every themed control)
-dotnet run --project src/CCSWE.Avalonia.Material.Demo
+dotnet run --project src/CCSWE.Avalonia.Material.Demo.Desktop
+
+# ...in a browser (URL in its Properties/launchSettings.json), or install the Android head's APK from its bin/Release/
+dotnet run --project src/CCSWE.Avalonia.Material.Demo.Browser -c Release
 
 # Pack the library
 dotnet pack src/CCSWE.Avalonia.Material/CCSWE.Avalonia.Material.csproj -c Release

@@ -52,4 +52,25 @@
   <!-- Page-shell tab header (TabbedPage defines its own base key locally; shadow it here) -->
   <x:Double x:Key="TabbedPageTabItemHeaderMinHeight">40</x:Double>
 
+  <!-- Picker dialogs -->
+  <Thickness x:Key="PickerDialogTitlePadding">24,12,12,0</Thickness>
+  <Thickness x:Key="PickerDialogHeadlinePadding">24,0,12,8</Thickness>
+  <Thickness x:Key="PickerDialogTogglePadding">0,0,12,8</Thickness>
+  <Thickness x:Key="PickerDialogActionsPadding">0,0,6,4</Thickness>
+
+  <!-- MaterialCalendar -->
+  <x:Double x:Key="MaterialCalendarCellSize">40</x:Double>
+  <Thickness x:Key="MaterialCalendarCellPadding">2</Thickness>
+  <x:Double x:Key="MaterialCalendarHeaderHeight">48</x:Double>
+  <x:Double x:Key="MaterialCalendarDockedHeaderHeight">56</x:Double>
+  <x:Double x:Key="MaterialCalendarChoicesWidth">280</x:Double>
+  <x:Double x:Key="MaterialCalendarChoicesHeight">279</x:Double>
+  <x:Double x:Key="MaterialCalendarYearCellHeight">32</x:Double>
+  <Thickness x:Key="MaterialCalendarYearCellMargin">0,4</Thickness>
+  <x:Double x:Key="MaterialCalendarMenuItemHeight">40</x:Double>
+
+  <!-- Modal date picker -->
+  <x:Double x:Key="MaterialDatePickerWidth">304</x:Double>
+  <Thickness x:Key="MaterialDatePickerInputPadding">24,6,24,0</Thickness>
+
 </ResourceDictionary>

@@ -48,4 +48,17 @@ public class NarrowDayNameConverterTests
         public void It_returns_empty_for_a_non_string() =>
             Assert.That(Convert(42, "en-US"), Is.EqualTo(string.Empty));
     }
+
+    public class When_Shortening_A_Week : NarrowDayNameConverterTests
+    {
+        [Test]
+        public void It_shortens_each_name() =>
+            Assert.That(NarrowDayNameConverter.Shorten(["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]),
+                Is.EqualTo(new[] { "M", "D", "M", "D", "F", "S", "S" }));
+
+        [Test]
+        public void It_keeps_names_whole_when_shortening_would_repeat_a_label() =>
+            Assert.That(NarrowDayNameConverter.Shorten(["CN", "T2", "T3", "T4", "T5", "T6", "T7"]),
+                Is.EqualTo(new[] { "CN", "T2", "T3", "T4", "T5", "T6", "T7" }));
+    }
 }

@@ -23,6 +23,7 @@ jobs:
     with:
       nuget-org: true
       path: src
+      workloads: android wasm-tools
       discover-dependents: |
         ccswe-apps
     secrets:

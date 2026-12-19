@@ -27,6 +27,9 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="CCSWE.Avalonia.Material.Demo/CCSWE.Avalonia.Material.Demo.csproj" />
+    <Project Path="CCSWE.Avalonia.Material.Demo.Android/CCSWE.Avalonia.Material.Demo.Android.csproj" />
+    <Project Path="CCSWE.Avalonia.Material.Demo.Browser/CCSWE.Avalonia.Material.Demo.Browser.csproj" />
+    <Project Path="CCSWE.Avalonia.Material.Demo.Desktop/CCSWE.Avalonia.Material.Demo.Desktop.csproj" />
     <Project Path="CCSWE.Avalonia.Material/CCSWE.Avalonia.Material.csproj" />
   </Folder>
   <Folder Name="/tests/">

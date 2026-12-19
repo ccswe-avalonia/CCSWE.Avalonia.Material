@@ -23,7 +23,7 @@ public class MaterialSymbolIconTests
     private static readonly string[] AllowedFiles =
     [
         "Base/WindowDrawnDecorations.axaml",
-        "Controls/CalendarDayButton.axaml",
+        "Controls/CalendarCells.axaml",
     ];
 
     private static readonly Regex IconElement =

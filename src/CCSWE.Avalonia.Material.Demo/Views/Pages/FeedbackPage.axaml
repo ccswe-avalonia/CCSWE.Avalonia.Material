@@ -4,7 +4,7 @@
              xmlns:views="using:CCSWE.Avalonia.Material.Demo.Views"
              xmlns:vm="using:CCSWE.Avalonia.Material.Demo.ViewModels"
              x:Class="CCSWE.Avalonia.Material.Demo.Views.Pages.FeedbackPage"
-             x:DataType="vm:MainWindowViewModel">
+             x:DataType="vm:MainViewModel">
         <StackPanel Spacing="24" Margin="32,24,32,48">
             <TextBlock Classes="HeadlineSmall" Text="Sliders &amp; progress" />
             <Border Classes="Card Outlined">
@@ -21,32 +21,32 @@
 
                     <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="CIRCULAR PROGRESS INDICATOR (determinate / indeterminate)" />
                     <WrapPanel>
-                        <theme:CircularProgressIndicator Minimum="0" Maximum="100" Value="60" Margin="0,0,24,0" />
-                        <theme:CircularProgressIndicator IsIndeterminate="True" />
+                        <theme:MaterialCircularProgressIndicator Minimum="0" Maximum="100" Value="60" Margin="0,0,24,0" />
+                        <theme:MaterialCircularProgressIndicator IsIndeterminate="True" />
                     </WrapPanel>
 
                     <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="BADGE" />
                     <WrapPanel>
-                        <theme:Badge Margin="8" />
-                        <theme:Badge Content="1" Margin="8" />
-                        <theme:Badge Content="999+" Margin="8" />
-                        <theme:Badge Content="New" Margin="8"
+                        <theme:MaterialBadge Margin="8" />
+                        <theme:MaterialBadge Content="1" Margin="8" />
+                        <theme:MaterialBadge Content="999+" Margin="8" />
+                        <theme:MaterialBadge Content="New" Margin="8"
                                      Background="{DynamicResource PrimaryFill}" Foreground="{DynamicResource OnPrimaryFill}" />
-                        <theme:BadgedPanel Margin="8">
+                        <theme:MaterialBadgedPanel Margin="8">
                             <PathIcon Theme="{DynamicResource Material_SymbolTheme}"
                                       Data="{DynamicResource Material_IconCalendarMonth}" />
-                            <theme:Badge />
-                        </theme:BadgedPanel>
-                        <theme:BadgedPanel Margin="8">
+                            <theme:MaterialBadge />
+                        </theme:MaterialBadgedPanel>
+                        <theme:MaterialBadgedPanel Margin="8">
                             <PathIcon Theme="{DynamicResource Material_SymbolTheme}"
                                       Data="{DynamicResource Material_IconCalendarMonth}" />
-                            <theme:Badge Content="1" />
-                        </theme:BadgedPanel>
-                        <theme:BadgedPanel Margin="8">
+                            <theme:MaterialBadge Content="1" />
+                        </theme:MaterialBadgedPanel>
+                        <theme:MaterialBadgedPanel Margin="8">
                             <PathIcon Theme="{DynamicResource Material_SymbolTheme}"
                                       Data="{DynamicResource Material_IconCalendarMonth}" />
-                            <theme:Badge Content="999+" />
-                        </theme:BadgedPanel>
+                            <theme:MaterialBadge Content="999+" />
+                        </theme:MaterialBadgedPanel>
                     </WrapPanel>
 
                     <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="TOOLTIP" />

@@ -3,7 +3,7 @@
 # Optimize a raw capture of the demo gallery tour into the README GIF. On Linux,
 # eng/record-demo-gif.sh records the tour and calls this script; elsewhere:
 #
-# Capture the tour with:  dotnet run --project src/CCSWE.Avalonia.Material.Demo -- --record --exit
+# Capture the tour with:  dotnet run --project src/CCSWE.Avalonia.Material.Demo.Desktop -- --record --exit
 # then run:               eng/optimize-demo-gif.sh <capture.gif> [output.gif]
 #
 # Output defaults to docs/images/demo.gif (the path the root README links). Tune size/quality with

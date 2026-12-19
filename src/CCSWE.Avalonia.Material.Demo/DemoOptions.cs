@@ -9,10 +9,10 @@ namespace CCSWE.Avalonia.Material.Demo;
 /// section, switch Dark→Light, repeat) used to capture the README GIF. Enabled with <c>--record</c>;
 /// the start delay gives time to begin recording. The tour prints <c>tour: start &lt;ms epoch&gt;</c> and
 /// <c>tour: end &lt;ms epoch&gt;</c> to stdout, and <c>--exit</c> quits after it; <c>eng/record-demo-gif.sh</c>
-/// uses both to record and trim the GIF. <c>--theme</c> picks the startup theme and
-/// <c>--overlay-popups</c> (read in <c>Program</c>) draws popups inside the window, for screenshots.
+/// uses both to record and trim the GIF. <c>--theme</c> picks the startup theme, <c>--page</c> the startup page, and
+/// <c>--overlay-popups</c> (read by the desktop head) draws popups inside the window, for screenshots.
 /// </summary>
-public sealed class DemoOptions
+public sealed record DemoOptions
 {
     /// <summary>Pause at the top/bottom of each section and after switching theme.</summary>
     public TimeSpan Dwell { get; init; } = TimeSpan.FromMilliseconds(500);
@@ -32,6 +32,9 @@ public sealed class DemoOptions
     /// <summary>Delay before the tour starts, so an external recorder can be armed first.</summary>
     public TimeSpan StartDelay { get; init; } = TimeSpan.FromSeconds(15);
 
+    /// <summary>Gallery page shown at startup (nav index) from <c>--page N</c>; <c>null</c> shows the first.</summary>
+    public int? StartPage { get; init; }
+
     /// <summary>Startup theme from <c>--theme dark|light|dark-hc|light-hc</c>; <c>null</c> keeps the default.</summary>
     public ThemeVariant? Theme { get; init; }
 
@@ -47,6 +50,7 @@ public sealed class DemoOptions
         var record = defaults.Record;
         var scrollSpeed = defaults.ScrollSpeed;
         var startDelay = defaults.StartDelay;
+        var startPage = defaults.StartPage;
         var theme = defaults.Theme;
 
         for (var i = 0; i < args.Length; i++)
@@ -71,6 +75,9 @@ public sealed class DemoOptions
                 case "--dwell" when TryNext(args, ref i, out var dw):
                     dwell = TimeSpan.FromMilliseconds(dw);
                     break;
+                case "--page" when TryNext(args, ref i, out var page) && page >= 0:
+                    startPage = (int)page;
+                    break;
                 case "--theme" when i + 1 < args.Length && ParseTheme(args[i + 1]) is { } t:
                     theme = t;
                     i++;
@@ -86,6 +93,7 @@ public sealed class DemoOptions
             Record = record,
             ScrollSpeed = scrollSpeed,
             StartDelay = startDelay,
+            StartPage = startPage,
             Theme = theme,
         };
     }

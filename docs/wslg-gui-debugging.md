@@ -1,6 +1,6 @@
 # Debugging / visually verifying the demo under WSLg (screenshot-driven)
 
-The Demo (`CCSWE.Avalonia.Material.Demo`) is the visual verification harness, and it runs under
+The Demo (`CCSWE.Avalonia.Material.Demo`, run through its desktop head `CCSWE.Avalonia.Material.Demo.Desktop`) is the visual verification harness, and it runs under
 **WSLg** (`DISPLAY=:0`), so a headless agent can launch it, **drive it with synthetic input**, and
 screenshot it. This is the only reliable way to catch **runtime layout/XAML bugs** — a clean
 `dotnet build` does *not* catch them:
@@ -55,9 +55,9 @@ cuts at the tour's start/end markers and writes `docs/images/demo.gif`. On other
 dotnet build src/CCSWE.Avalonia.Material.slnx -c Release -v q --nologo
 
 # Launch in the BACKGROUND (run_in_background) so the agent keeps control.
-# DEMO_PAGE jumps straight to a gallery page on startup (index order: see
+# --page jumps straight to a gallery page on startup (index order: see
 # src/CCSWE.Avalonia.Material.Demo/Converters/NavIndexToPageConverter.cs).
-DISPLAY=:0 DEMO_PAGE=1 dotnet run --project src/CCSWE.Avalonia.Material.Demo -c Release
+DISPLAY=:0 dotnet run --project src/CCSWE.Avalonia.Material.Demo.Desktop -c Release -- --page 1
 ```
 
 Demo arguments for screenshots (after `--` with `dotnet run`): `--theme dark|light|dark-hc|light-hc`
@@ -135,7 +135,7 @@ Use a high repeat count (200+) so you reach the true extent — that distinguish
 from "scrolling is stuck". A gap below the scrollbar thumb after a big scroll = a real bug. After a
 *manual* scroll, re-warp and re-issue the ticks; don't trust the prior position.
 
-(Prefer `DEMO_PAGE` to reach a page; use clicks for in-page interaction — toggles, theme switch
+(Prefer `--page` to reach a page; use clicks for in-page interaction — toggles, theme switch
 bottom-left, drawer↔rail collapse — and the wheel for below-the-fold content.)
 
 ---
@@ -170,6 +170,18 @@ frame!.Save("/tmp/shot.png");                       // then Read it
 
 Give the window an explicit size (headless windows are 0×0 otherwise); set
 `Application.Current.RequestedThemeVariant = ThemeVariant.Light` before capture to shoot Light.
+
+---
+
+## 7a. Other heads
+
+- **Browser:** `dotnet run --project src/CCSWE.Avalonia.Material.Demo.Browser -c Release` serves the
+  URL in its `Properties/launchSettings.json`. Screenshot it with Playwright and the system Chrome
+  (`chromium.launch({ channel: 'chrome' })`); pass options as query parameters
+  (`?arg=--page&arg=3`) and wait for `.avalonia-splash.splash-close`, which marks the first frame.
+- **Android:** `dotnet build src/CCSWE.Avalonia.Material.Demo.Android -c Release`, then
+  `adb install -r` the `-Signed.apk` from its `bin/Release/net10.0-android/` and capture with
+  `adb exec-out screencap -p` and `adb shell uiautomator dump`.
 
 ---
 

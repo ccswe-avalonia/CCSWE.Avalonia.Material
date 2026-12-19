@@ -12,3 +12,8 @@ avalonia_xaml_diagnostic.AVLN2204.severity = error
 avalonia_xaml_diagnostic.AVLN2208.severity = error
 # Obsolete
 avalonia_xaml_diagnostic.AVLN5001.severity = error
+
+# Library feature folders (Badges/, Cards/, Pickers/, ...) share the root namespace
+[src/CCSWE.Avalonia.Material/**.cs]
+dotnet_style_namespace_match_folder = false
+resharper_check_namespace_highlighting = none

@@ -11,7 +11,7 @@ namespace CCSWE.Avalonia.Material;
 /// <summary>
 /// The CCSWE Material 3 theme for Avalonia. It supplies the whole control surface itself
 /// (no base theme such as Fluent or Simple is required). Add it once to
-/// <see cref="Avalonia.Application.Styles"/>:
+/// <see cref="global::Avalonia.Application.Styles"/>:
 /// <code>
 /// &lt;Application xmlns:theme="using:CCSWE.Avalonia.Material"&gt;
 ///   &lt;Application.Styles&gt;

@@ -1,0 +1,8 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="CCSWE.Avalonia.Material.Demo.Desktop.MainWindow"
+        Width="1024" Height="768"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Surface}"
+        Icon="/Assets/ccswe-logo.ico"
+        Title="CCSWE.Avalonia.Material.Demo" />

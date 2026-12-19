@@ -26,18 +26,29 @@ public class MaterialThemeTests
         ("Button.Outlined", () => new Button { Content = "OK", Classes = { "Outlined" } }),
         ("Button.Destructive", () => new Button { Content = "Delete", Classes = { "Destructive" } }),
         ("HyperlinkButton", () => new HyperlinkButton { Content = "Docs" }),
-        ("FloatingActionButton.Regular.Primary", () => new FloatingActionButton { Content = "+" }),
-        ("FloatingActionButton.Small.Secondary", () => new FloatingActionButton { Content = "+", Size = FloatingActionButtonSize.Small, Color = FloatingActionButtonColor.Secondary }),
-        ("FloatingActionButton.Large.Tertiary", () => new FloatingActionButton { Content = "+", Size = FloatingActionButtonSize.Large, Color = FloatingActionButtonColor.Tertiary }),
-        ("FloatingActionButton.Regular.Surface", () => new FloatingActionButton { Content = "+", Color = FloatingActionButtonColor.Surface }),
-        ("CircularProgressIndicator.Determinate", () => new CircularProgressIndicator { Value = 60 }),
-        ("CircularProgressIndicator.Indeterminate", () => new CircularProgressIndicator { IsIndeterminate = true }),
-        ("Card", () => new Card { Content = "Card" }),
-        ("Badge.Dot", () => new Badge()),
-        ("Badge.Label", () => new Badge { Content = "1" }),
-        ("BadgedPanel", () => new BadgedPanel { Children = { new PathIcon(), new Badge { Content = "1" } } }),
-        ("Divider.Plain", () => new Divider()),
-        ("Divider.Header", () => new Divider { Header = "Section" }),
+        ("MaterialFloatingActionButton.Regular.Primary", () => new MaterialFloatingActionButton { Content = "+" }),
+        ("MaterialFloatingActionButton.Small.Secondary", () => new MaterialFloatingActionButton { Content = "+", Size = FloatingActionButtonSize.Small, Color = FloatingActionButtonColor.Secondary }),
+        ("MaterialFloatingActionButton.Large.Tertiary", () => new MaterialFloatingActionButton { Content = "+", Size = FloatingActionButtonSize.Large, Color = FloatingActionButtonColor.Tertiary }),
+        ("MaterialFloatingActionButton.Regular.Surface", () => new MaterialFloatingActionButton { Content = "+", Color = FloatingActionButtonColor.Surface }),
+        ("MaterialCircularProgressIndicator.Determinate", () => new MaterialCircularProgressIndicator { Value = 60 }),
+        ("MaterialCircularProgressIndicator.Indeterminate", () => new MaterialCircularProgressIndicator { IsIndeterminate = true }),
+        ("MaterialCard", () => new MaterialCard { Content = "Card" }),
+        ("MaterialBadge.Dot", () => new MaterialBadge()),
+        ("MaterialBadge.Label", () => new MaterialBadge { Content = "1" }),
+        ("MaterialBadgedPanel", () => new MaterialBadgedPanel { Children = { new PathIcon(), new MaterialBadge { Content = "1" } } }),
+        ("MaterialDivider.Plain", () => new MaterialDivider()),
+        ("MaterialDivider.Header", () => new MaterialDivider { Header = "Section" }),
+        ("MaterialCalendar", () => new MaterialCalendar()),
+        ("MaterialCalendar.Docked", () => new MaterialCalendar { Layout = MaterialCalendarLayout.Docked }),
+        ("MaterialCalendar.YearPicker", () => OpenedCalendar(c => c.SetYearPickerOpen(true))),
+        ("MaterialCalendar.YearMenu", () => OpenedCalendar(c => c.SetMenuOpen(MaterialCalendar.YearMenuPseudoClass), MaterialCalendarLayout.Docked)),
+        ("MaterialDatePicker", () => new MaterialDatePicker { SelectedDate = new DateOnly(2026, 12, 18) }),
+        ("MaterialDatePicker.Filled", () => new MaterialDatePicker { Classes = { "Filled" } }),
+        ("MaterialDatePicker.Error", () => new MaterialDatePicker { SelectedDate = new DateOnly(2026, 12, 18), MaxDate = new DateOnly(2026, 12, 1) }),
+        ("DatePickerContent.Calendar", () => new DatePickerContent(new MaterialDatePickerOptions { SelectedDate = new DateOnly(2026, 12, 18) })),
+        ("DatePickerContent.Input", () => new DatePickerContent(new MaterialDatePickerOptions { InputMode = MaterialDateInputMode.Input })),
+        ("PickerDialogSurface.Header", () => new PickerDialogSurface { Title = "Select date", Headline = "Dec 18", ModeToggle = new Button(), Content = new TextBlock() }),
+        ("PickerDialogSurface.Actions", () => new PickerDialogSurface { Title = "Select time", ModeToggle = new Button(), ModeTogglePlacement = PickerModeTogglePlacement.Actions, IsConfirmEnabled = false }),
         ("CheckBox", () => new CheckBox { Content = "Check" }),
         ("CheckBox.Checked", () => new CheckBox { Content = "Check", IsChecked = true }),
         ("CheckBox.Indeterminate", () => new CheckBox { Content = "Check", IsThreeState = true, IsChecked = null }),
@@ -68,6 +79,13 @@ public class MaterialThemeTests
         ("CommandBar", () => new CommandBar()),
         ("PipsPager", () => new PipsPager { NumberOfPages = 5, SelectedPageIndex = 1 }),
     ];
+
+    private static MaterialCalendar OpenedCalendar(Action<MaterialCalendar> open, MaterialCalendarLayout layout = MaterialCalendarLayout.Modal)
+    {
+        var calendar = new MaterialCalendar { Layout = layout };
+        open(calendar);
+        return calendar;
+    }
 
     private static readonly ThemeVariant[] Variants =
     [
