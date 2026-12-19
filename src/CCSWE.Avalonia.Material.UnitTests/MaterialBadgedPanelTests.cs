@@ -7,15 +7,15 @@ using NUnit.Framework;
 namespace CCSWE.Avalonia.Material.UnitTests;
 
 [SuppressMessage("ReSharper", "InconsistentNaming")]
-public class BadgedPanelTests
+public class MaterialBadgedPanelTests
 {
     // A 64x64 panel holding a Border and a badge of the given minimum size, measured and arranged.
     private static (Control Child, Control Badge) Construct(Size badgeSize)
     {
-        var panel = new BadgedPanel();
+        var panel = new MaterialBadgedPanel();
         var child = new Border();
         panel.Children.Add(child);
-        var badge = new Badge
+        var badge = new MaterialBadge
         {
             MinWidth = badgeSize.Width,
             MinHeight = badgeSize.Height
@@ -28,12 +28,12 @@ public class BadgedPanelTests
         return (child, badge);
     }
 
-    public class When_It_Has_Only_One_Child : BadgedPanelTests
+    public class When_It_Has_Only_One_Child : MaterialBadgedPanelTests
     {
         [AvaloniaTest]
         public void It_arranges_the_child_normally()
         {
-            var panel = new BadgedPanel();
+            var panel = new MaterialBadgedPanel();
             var child = new Border();
             panel.Children.Add(child);
 
@@ -44,7 +44,7 @@ public class BadgedPanelTests
         }
     }
 
-    public class When_It_Has_Two_Children : BadgedPanelTests
+    public class When_It_Has_Two_Children : MaterialBadgedPanelTests
     {
         [AvaloniaTest]
         public void It_arranges_the_first_child_normally()

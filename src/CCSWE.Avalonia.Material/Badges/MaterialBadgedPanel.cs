@@ -6,7 +6,7 @@ namespace CCSWE.Avalonia.Material;
 
 /// <summary>
 /// A panel that arranges its children like <see cref="Panel" />, except the last child (the "badge", usually a
-/// <see cref="Badge" />), which is positioned at the top-right corner instead.
+/// <see cref="MaterialBadge" />), which is positioned at the top-right corner instead.
 /// </summary>
 /// <remarks>
 /// <para>With a single child, it behaves like <see cref="Panel" />.</para>
@@ -14,11 +14,11 @@ namespace CCSWE.Avalonia.Material;
 /// <see cref="MaxBadgeInset" />), so an ancestor that clips its content (<c>ClipToBounds</c>) can cut it off.</para>
 /// </remarks>
 [PublicAPI]
-public sealed class BadgedPanel : Panel
+public class MaterialBadgedPanel : Panel
 {
     /// <summary>Defines the <see cref="MaxBadgeInset" /> property.</summary>
     public static readonly StyledProperty<Size> MaxBadgeInsetProperty =
-        AvaloniaProperty.Register<BadgedPanel, Size>(nameof(MaxBadgeInset), new Size(12, 14));
+        AvaloniaProperty.Register<MaterialBadgedPanel, Size>(nameof(MaxBadgeInset), new Size(12, 14));
 
     /// <summary>
     /// The maximum distance from the panel's top-right corner to the badge's bottom-left corner. Default 12×14.

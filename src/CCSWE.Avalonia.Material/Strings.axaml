@@ -1,0 +1,11 @@
+<!--
+  Library-owned user-facing strings (String* keys). Override a key in Application.Resources to
+  localize it. Base/Strings.axaml holds the strings of the Simple-forked controls.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    x:ClassModifier="internal">
+  <!-- Picker flyouts and dialogs -->
+  <x:String x:Key="StringPickerCancelText">Cancel</x:String>
+  <x:String x:Key="StringPickerOkText">OK</x:String>
+</ResourceDictionary>

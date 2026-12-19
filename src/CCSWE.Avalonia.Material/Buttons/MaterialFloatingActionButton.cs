@@ -12,13 +12,13 @@ namespace CCSWE.Avalonia.Material;
 /// via <c>[Size=…]</c> / <c>[Color=…]</c> selectors.
 /// </summary>
 [PublicAPI]
-public class FloatingActionButton : Button
+public class MaterialFloatingActionButton : Button
 {
     public static readonly StyledProperty<FloatingActionButtonColor> ColorProperty =
-        AvaloniaProperty.Register<FloatingActionButton, FloatingActionButtonColor>(nameof(Color));
+        AvaloniaProperty.Register<MaterialFloatingActionButton, FloatingActionButtonColor>(nameof(Color));
 
     public static readonly StyledProperty<FloatingActionButtonSize> SizeProperty =
-        AvaloniaProperty.Register<FloatingActionButton, FloatingActionButtonSize>(nameof(Size), FloatingActionButtonSize.Regular);
+        AvaloniaProperty.Register<MaterialFloatingActionButton, FloatingActionButtonSize>(nameof(Size), FloatingActionButtonSize.Regular);
 
     /// <summary>The M3 color mapping (container + on-color). Defaults to <see cref="FloatingActionButtonColor.Primary"/>.</summary>
     public FloatingActionButtonColor Color

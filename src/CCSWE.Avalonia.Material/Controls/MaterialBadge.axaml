@@ -1,15 +1,15 @@
 <!--
-  Material 3 Badge (custom control type, Badge.cs). Empty (no content, or an empty string): a 6dp dot. With
+  Material 3 badge (MaterialBadge, Badges/MaterialBadge.cs). Empty (no content, or an empty string): a 6dp dot. With
   content: a 16dp-high pill (16dp minimum width, 4dp horizontal padding) with a Label Small (Medium) label.
   Colors default to the error fill pair (ErrorFill / OnErrorFill); set Background / Foreground on a badge for
-  another color, using a fill pair (e.g. PrimaryFill / OnPrimaryFill). Place it on an icon with BadgedPanel.
+  another color, using a fill pair (e.g. PrimaryFill / OnPrimaryFill). Place it on an icon with MaterialBadgedPanel.
 -->
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:theme="using:CCSWE.Avalonia.Material">
 
   <Styles.Resources>
-    <ControlTheme x:Key="{x:Type theme:Badge}" TargetType="theme:Badge">
+    <ControlTheme x:Key="{x:Type theme:MaterialBadge}" TargetType="theme:MaterialBadge">
       <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusFull}" />
       <Setter Property="Height" Value="6" />
       <Setter Property="MinWidth" Value="6" />

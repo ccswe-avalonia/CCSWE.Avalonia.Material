@@ -1,10 +1,10 @@
 <!--
   Material 3 cards. Two ways to make one:
 
-  1. The `Card` control (interactive-capable) - shows hover/pressed state layers and
+  1. The `MaterialCard` control (interactive-capable) - shows hover/pressed state layers and
      raises Click / runs Command when clickable (Command set, or IsClickable="True"):
 
-       <theme:Card Classes="Elevated" Command="{Binding Open}"> ... </theme:Card>
+       <theme:MaterialCard Classes="Elevated" Command="{Binding Open}"> ... </theme:MaterialCard>
 
   2. The `Border.Card` class convention (cheap static surface, no state layer) - for
      section wrappers and other non-interactive containers:
@@ -25,7 +25,7 @@
 
     <!-- Base - template + shared metrics. State layer = neutral OnSurface over the variant's
          surface, painted at hover 0.08 / pressed 0.10, gated on :clickable so static cards stay inert. -->
-    <ControlTheme x:Key="M3CardBase" TargetType="theme:Card">
+    <ControlTheme x:Key="M3CardBase" TargetType="theme:MaterialCard">
       <Setter Property="ClipToBounds" Value="False" />
       <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusMedium}" />
       <Setter Property="Padding" Value="16" />
@@ -33,7 +33,7 @@
       <Setter Property="HorizontalContentAlignment" Value="Stretch" />
       <Setter Property="VerticalContentAlignment" Value="Stretch" />
       <Setter Property="Template">
-        <ControlTemplate TargetType="theme:Card">
+        <ControlTemplate TargetType="theme:MaterialCard">
           <Border x:Name="PART_Container"
                   Background="{TemplateBinding Background}"
                   BorderBrush="{TemplateBinding BorderBrush}"
@@ -81,7 +81,7 @@
          renders correctly because the control sets ClipToBounds=False (otherwise the template root's
          BoxShadow is clipped to bounds). In Dark the shadow is faint, so the shared state layer
          carries the hover feedback there. Snaps; BoxShadowsTransition is unreliable. -->
-    <ControlTheme x:Key="M3ElevatedCard" TargetType="theme:Card" BasedOn="{StaticResource M3CardBase}">
+    <ControlTheme x:Key="M3ElevatedCard" TargetType="theme:MaterialCard" BasedOn="{StaticResource M3CardBase}">
       <Setter Property="Background" Value="{DynamicResource SurfaceContainerLow}" />
       <Style Selector="^ /template/ Border#PART_Container">
         <Setter Property="BoxShadow" Value="0 1 2 0 #26000000, 0 1 3 1 #1A000000" />
@@ -92,30 +92,30 @@
     </ControlTheme>
 
     <!-- Filled - surfaceContainerHighest, no shadow. -->
-    <ControlTheme x:Key="M3FilledCard" TargetType="theme:Card" BasedOn="{StaticResource M3CardBase}">
+    <ControlTheme x:Key="M3FilledCard" TargetType="theme:MaterialCard" BasedOn="{StaticResource M3CardBase}">
       <Setter Property="Background" Value="{DynamicResource SurfaceContainerHighest}" />
     </ControlTheme>
 
     <!-- Outlined - surface + 1px OutlineVariant, no shadow. -->
-    <ControlTheme x:Key="M3OutlinedCard" TargetType="theme:Card" BasedOn="{StaticResource M3CardBase}">
+    <ControlTheme x:Key="M3OutlinedCard" TargetType="theme:MaterialCard" BasedOn="{StaticResource M3CardBase}">
       <Setter Property="Background" Value="{DynamicResource Surface}" />
       <Setter Property="BorderBrush" Value="{DynamicResource OutlineVariant}" />
       <Setter Property="BorderThickness" Value="1" />
     </ControlTheme>
 
-    <!-- Default {x:Type Card} (no class) = Elevated, matching the Border.Card default. -->
-    <ControlTheme x:Key="{x:Type theme:Card}" TargetType="theme:Card" BasedOn="{StaticResource M3ElevatedCard}" />
+    <!-- Default {x:Type MaterialCard} (no class) = Elevated, matching the Border.Card default. -->
+    <ControlTheme x:Key="{x:Type theme:MaterialCard}" TargetType="theme:MaterialCard" BasedOn="{StaticResource M3ElevatedCard}" />
 
   </Styles.Resources>
 
-  <!-- Card control - convenience variant class selectors -->
-  <Style Selector="theme|Card.Elevated">
+  <!-- MaterialCard - convenience variant class selectors (:is() so the obsolete Card subclass matches too) -->
+  <Style Selector=":is(theme|MaterialCard).Elevated">
     <Setter Property="Theme" Value="{StaticResource M3ElevatedCard}" />
   </Style>
-  <Style Selector="theme|Card.Filled">
+  <Style Selector=":is(theme|MaterialCard).Filled">
     <Setter Property="Theme" Value="{StaticResource M3FilledCard}" />
   </Style>
-  <Style Selector="theme|Card.Outlined">
+  <Style Selector=":is(theme|MaterialCard).Outlined">
     <Setter Property="Theme" Value="{StaticResource M3OutlinedCard}" />
   </Style>
 

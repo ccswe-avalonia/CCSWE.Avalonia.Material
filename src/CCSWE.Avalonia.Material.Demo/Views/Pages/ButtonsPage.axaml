@@ -106,33 +106,33 @@
                     <TextBlock Classes="TitleMedium" Text="Floating action button" />
                     <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="COLOR (Primary / Secondary / Tertiary / Surface)" />
                     <WrapPanel>
-                        <theme:FloatingActionButton Color="Primary" Margin="0,0,16,16" Command="{Binding FabClickedCommand}">
+                        <theme:MaterialFloatingActionButton Color="Primary" Margin="0,0,16,16" Command="{Binding FabClickedCommand}">
                             <PathIcon Theme="{DynamicResource Material_SymbolTheme}" Width="24" Height="24" Data="{StaticResource IconAdd}" />
-                        </theme:FloatingActionButton>
-                        <theme:FloatingActionButton Color="Secondary" Margin="0,0,16,16" Command="{Binding FabClickedCommand}">
+                        </theme:MaterialFloatingActionButton>
+                        <theme:MaterialFloatingActionButton Color="Secondary" Margin="0,0,16,16" Command="{Binding FabClickedCommand}">
                             <PathIcon Theme="{DynamicResource Material_SymbolTheme}" Width="24" Height="24" Data="{StaticResource IconAdd}" />
-                        </theme:FloatingActionButton>
-                        <theme:FloatingActionButton Color="Tertiary" Margin="0,0,16,16" Command="{Binding FabClickedCommand}">
+                        </theme:MaterialFloatingActionButton>
+                        <theme:MaterialFloatingActionButton Color="Tertiary" Margin="0,0,16,16" Command="{Binding FabClickedCommand}">
                             <PathIcon Theme="{DynamicResource Material_SymbolTheme}" Width="24" Height="24" Data="{StaticResource IconAdd}" />
-                        </theme:FloatingActionButton>
-                        <theme:FloatingActionButton Color="Surface" Margin="0,0,16,16" Command="{Binding FabClickedCommand}">
+                        </theme:MaterialFloatingActionButton>
+                        <theme:MaterialFloatingActionButton Color="Surface" Margin="0,0,16,16" Command="{Binding FabClickedCommand}">
                             <PathIcon Theme="{DynamicResource Material_SymbolTheme}" Width="24" Height="24" Data="{StaticResource IconAdd}" />
-                        </theme:FloatingActionButton>
+                        </theme:MaterialFloatingActionButton>
                     </WrapPanel>
                     <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="SIZE (Small / Regular / Large) &amp; DISABLED" />
                     <WrapPanel VerticalAlignment="Center">
-                        <theme:FloatingActionButton Size="Small" Margin="0,0,16,16" VerticalAlignment="Center" Command="{Binding FabClickedCommand}">
+                        <theme:MaterialFloatingActionButton Size="Small" Margin="0,0,16,16" VerticalAlignment="Center" Command="{Binding FabClickedCommand}">
                             <PathIcon Theme="{DynamicResource Material_SymbolTheme}" Width="24" Height="24" Data="{StaticResource IconAdd}" />
-                        </theme:FloatingActionButton>
-                        <theme:FloatingActionButton Size="Regular" Margin="0,0,16,16" VerticalAlignment="Center" Command="{Binding FabClickedCommand}">
+                        </theme:MaterialFloatingActionButton>
+                        <theme:MaterialFloatingActionButton Size="Regular" Margin="0,0,16,16" VerticalAlignment="Center" Command="{Binding FabClickedCommand}">
                             <PathIcon Theme="{DynamicResource Material_SymbolTheme}" Width="24" Height="24" Data="{StaticResource IconAdd}" />
-                        </theme:FloatingActionButton>
-                        <theme:FloatingActionButton Size="Large" Margin="0,0,16,16" VerticalAlignment="Center" Command="{Binding FabClickedCommand}">
+                        </theme:MaterialFloatingActionButton>
+                        <theme:MaterialFloatingActionButton Size="Large" Margin="0,0,16,16" VerticalAlignment="Center" Command="{Binding FabClickedCommand}">
                             <PathIcon Theme="{DynamicResource Material_SymbolTheme}" Width="36" Height="36" Data="{StaticResource IconAdd}" />
-                        </theme:FloatingActionButton>
-                        <theme:FloatingActionButton IsEnabled="False" Margin="0,0,16,16" VerticalAlignment="Center">
+                        </theme:MaterialFloatingActionButton>
+                        <theme:MaterialFloatingActionButton IsEnabled="False" Margin="0,0,16,16" VerticalAlignment="Center">
                             <PathIcon Theme="{DynamicResource Material_SymbolTheme}" Width="24" Height="24" Data="{StaticResource IconAdd}" />
-                        </theme:FloatingActionButton>
+                        </theme:MaterialFloatingActionButton>
                     </WrapPanel>
                     <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="{Binding FabClicks}" />
                 </StackPanel>

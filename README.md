@@ -67,13 +67,14 @@ depends only on Avalonia core. **No `<FluentTheme/>` or other base theme is requ
 ```
 
 - **Buttons:** `Filled`, `FilledTonal`, `Elevated`, `Outlined`, `Text`, `Icon`, `Destructive`.
-- **Floating action button:** the `<theme:FloatingActionButton>` control — `Size` (`Small` / `Regular` / `Large`) and `Color` (`Primary` / `Secondary` / `Tertiary` / `Surface`) M3 mappings, with `Command` / `Click` inherited from `Button`.
+- **Floating action button:** the `<theme:MaterialFloatingActionButton>` control — `Size` (`Small` / `Regular` / `Large`) and `Color` (`Primary` / `Secondary` / `Tertiary` / `Surface`) M3 mappings, with `Command` / `Click` inherited from `Button`.
 - **Text fields:** `Outlined`, `Filled`.
-- **Cards:** the `<theme:Card>` control for interactive cards — `Elevated` / `Filled` / `Outlined` classes, M3 hover/press state layers, and `Command` / `Click` (clickable when a `Command` is set, or `IsClickable="True"`). For a static surface, a plain `Border` with `Card` + `Elevated` / `Filled` / `Outlined` still works.
-- **Divider:** the `<theme:Divider>` control — a thin M3 rule that separates content. An optional `Header` turns it into a leading section header (the label sits on the rule's axis with the hairline filling the width to its right); omit it for a plain full-width rule.
-- **Badge:** the `<theme:Badge>` control — an M3 badge for counts and status: a 6dp dot with no content, a 16dp pill with a label (e.g. `Content="3"`). Place it on an icon as the last child of `<theme:BadgedPanel>`, which pins it to the top-right corner. It uses `ErrorFill` / `OnErrorFill`; set `Background` / `Foreground` (a fill pair such as `PrimaryFill` / `OnPrimaryFill`) for another color.
+- **Cards:** the `<theme:MaterialCard>` control for interactive cards — `Elevated` / `Filled` / `Outlined` classes, M3 hover/press state layers, and `Command` / `Click` (clickable when a `Command` is set, or `IsClickable="True"`). For a static surface, a plain `Border` with `Card` + `Elevated` / `Filled` / `Outlined` still works.
+- **Divider:** the `<theme:MaterialDivider>` control — a thin M3 rule that separates content. An optional `Header` turns it into a leading section header (the label sits on the rule's axis with the hairline filling the width to its right); omit it for a plain full-width rule.
+- **Badge:** the `<theme:MaterialBadge>` control — an M3 badge for counts and status: a 6dp dot with no content, a 16dp pill with a label (e.g. `Content="3"`). Place it on an icon as the last child of `<theme:MaterialBadgedPanel>`, which pins it to the top-right corner. It uses `ErrorFill` / `OnErrorFill`; set `Background` / `Foreground` (a fill pair such as `PrimaryFill` / `OnPrimaryFill`) for another color.
 - **Navigation:** a `DrawerPage` shell with a `ListBox Classes="NavigationDrawer"` of destinations, or `Classes="NavigationRail"` for the compact 80dp rail (the active destination gets the M3 indicator pill).
-- **Circular progress:** the `<theme:CircularProgressIndicator>` control — determinate (`Value` / `Minimum` / `Maximum`) or an `IsIndeterminate="True"` spinner; the ring counterpart to the linear `ProgressBar`.
+- **Circular progress:** the `<theme:MaterialCircularProgressIndicator>` control — determinate (`Value` / `Minimum` / `Maximum`) or an `IsIndeterminate="True"` spinner; the ring counterpart to the linear `ProgressBar`.
+- **Renamed controls:** the custom controls were renamed to `Material*` in 12.5. The old names (`Card`, `Divider`, `Badge`, `BadgedPanel`, `CircularProgressIndicator`, `FloatingActionButton`) still work, are obsolete (warning `CCSWEAM0001`), and will be removed in 13.0. Move a control's theme and style customizations to the new name together with the control: an old-name control is themed from the library's `Material*` theme, not an app override of it.
 - **Default-themed (no class needed):** `ToggleButton`, `AutoCompleteBox`,
   `NumericUpDown`, `CheckBox`, `RadioButton`, `ToggleSwitch`, `ListBox`, `TreeView`,
   `ComboBox`, `Menu`, `Expander`, `Slider`, `ProgressBar`, `TabControl`, `TabStrip`.
@@ -123,7 +124,9 @@ src/
     Motion.axaml               durations + easings
     Typography.axaml           M3 type-scale TextBlock classes
     Controls/*.axaml           M3 control themes (hand-authored)
-    *.cs                       custom control types (Card, Divider, ...; most controls theme stock Avalonia)
+    Strings.axaml              user-facing text (String* keys)
+    Badges/, Cards/, ...       custom Material* control types, by feature (most controls theme stock Avalonia)
+    Obsolete/                  obsolete pre-12.5 control names
     Base/*.axaml               interim control base (forked from Simple 12.0.4)
     Assets/Fonts/              embedded OFL TTFs (fetch-fonts.sh / .ps1)
   CCSWE.Avalonia.Material.Demo/   gallery app — visual verification harness
@@ -136,7 +139,7 @@ The token files (`Tokens.axaml` / `Typography.axaml` / `Motion.axaml` / `Fonts.a
 are **generated by the CCSWE design system** from the shared cross-platform tokens —
 never hand-edit them. The library **owns** everything else: the `MaterialTheme` entry,
 all `Controls/*` M3 themes, the `Base/*` infrastructure, the font bytes, the custom
-control types (e.g. `Card`), and packaging. See [`CLAUDE.md`](CLAUDE.md) for the full
+control types (e.g. `MaterialCard`), and packaging. See [`CLAUDE.md`](CLAUDE.md) for the full
 contract.
 
 ## Build & run

@@ -32,29 +32,29 @@
 
                     <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="INTERACTIVE CARDS (hover / press)" />
                     <Grid ColumnDefinitions="*,*,*" ColumnSpacing="16">
-                        <theme:Card Grid.Column="0" Classes="Elevated" Command="{Binding CardClickedCommand}">
+                        <theme:MaterialCard Grid.Column="0" Classes="Elevated" Command="{Binding CardClickedCommand}">
                             <StackPanel Spacing="4">
                                 <TextBlock Classes="TitleSmall" Text="Elevated" />
                                 <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}" Text="Clickable (Command)" />
                             </StackPanel>
-                        </theme:Card>
-                        <theme:Card Grid.Column="1" Classes="Filled" Command="{Binding CardClickedCommand}">
+                        </theme:MaterialCard>
+                        <theme:MaterialCard Grid.Column="1" Classes="Filled" Command="{Binding CardClickedCommand}">
                             <StackPanel Spacing="4">
                                 <TextBlock Classes="TitleSmall" Text="Filled" />
                                 <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}" Text="Clickable (Command)" />
                             </StackPanel>
-                        </theme:Card>
-                        <theme:Card Grid.Column="2" Classes="Outlined" IsClickable="True">
+                        </theme:MaterialCard>
+                        <theme:MaterialCard Grid.Column="2" Classes="Outlined" IsClickable="True">
                             <StackPanel Spacing="4">
                                 <TextBlock Classes="TitleSmall" Text="Outlined" />
                                 <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}" Text="Clickable (IsClickable)" />
                             </StackPanel>
-                        </theme:Card>
+                        </theme:MaterialCard>
                     </Grid>
                     <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}" Text="{Binding CardClicks}" />
-                    <theme:Card Classes="Filled">
+                    <theme:MaterialCard Classes="Filled">
                         <TextBlock Classes="BodySmall" Text="Static Card (no Command, not clickable) — no hover state" />
-                    </theme:Card>
+                    </theme:MaterialCard>
 
                     <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="GROUPBOX" />
                     <GroupBox Header="Connection">
@@ -67,15 +67,15 @@
                     <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="DIVIDER" />
                     <StackPanel Spacing="16">
                         <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}" Text="Plain rule (no header)" />
-                        <theme:Divider />
+                        <theme:MaterialDivider />
 
-                        <theme:Divider Header="Storage" />
+                        <theme:MaterialDivider Header="Storage" />
                         <Grid ColumnDefinitions="160,*" RowSpacing="8">
                             <TextBlock Grid.Column="0" Classes="BodyMedium" Text="Internal storage" VerticalAlignment="Center" />
                             <TextBox Grid.Column="1" Text="6 GB" />
                         </Grid>
 
-                        <theme:Divider Header="Emulated Performance" />
+                        <theme:MaterialDivider Header="Emulated Performance" />
                         <Grid ColumnDefinitions="160,*" RowSpacing="8">
                             <TextBlock Grid.Column="0" Classes="BodyMedium" Text="CPU cores" VerticalAlignment="Center" />
                             <ComboBox Grid.Column="1" SelectedIndex="2">

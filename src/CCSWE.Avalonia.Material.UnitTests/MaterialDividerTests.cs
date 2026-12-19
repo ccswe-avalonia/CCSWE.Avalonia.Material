@@ -10,24 +10,24 @@ using NUnit.Framework;
 namespace CCSWE.Avalonia.Material.UnitTests;
 
 [SuppressMessage("ReSharper", "InconsistentNaming")]
-public class DividerTests
+public class MaterialDividerTests
 {
-    private static ContentPresenter? GetHeaderPresenter(Divider divider) =>
+    private static ContentPresenter? GetHeaderPresenter(MaterialDivider divider) =>
         divider.GetVisualDescendants().OfType<ContentPresenter>().FirstOrDefault(c => c.Name == "PART_HeaderPresenter");
 
-    private static Divider Render(Divider divider)
+    private static MaterialDivider Render(MaterialDivider divider)
     {
         var window = new Window { Content = divider, Width = 400, Height = 50 };
         window.Show();
         return divider;
     }
 
-    public class When_No_Header_Is_Set : DividerTests
+    public class When_No_Header_Is_Set : MaterialDividerTests
     {
         [AvaloniaTest]
         public void It_defaults_header_to_null()
         {
-            var sut = new Divider();
+            var sut = new MaterialDivider();
 
             Assert.That(sut.Header, Is.Null);
         }
@@ -35,7 +35,7 @@ public class DividerTests
         [AvaloniaTest]
         public void It_collapses_the_header_presenter()
         {
-            var sut = Render(new Divider());
+            var sut = Render(new MaterialDivider());
 
             var presenter = GetHeaderPresenter(sut);
 
@@ -44,12 +44,12 @@ public class DividerTests
         }
     }
 
-    public class When_A_Header_Is_Set : DividerTests
+    public class When_A_Header_Is_Set : MaterialDividerTests
     {
         [AvaloniaTest]
         public void It_round_trips_the_header()
         {
-            var sut = new Divider { Header = "Storage" };
+            var sut = new MaterialDivider { Header = "Storage" };
 
             Assert.That(sut.Header, Is.EqualTo("Storage"));
         }
@@ -57,7 +57,7 @@ public class DividerTests
         [AvaloniaTest]
         public void It_shows_the_header_presenter()
         {
-            var sut = Render(new Divider { Header = "Storage" });
+            var sut = Render(new MaterialDivider { Header = "Storage" });
 
             var presenter = GetHeaderPresenter(sut);
 

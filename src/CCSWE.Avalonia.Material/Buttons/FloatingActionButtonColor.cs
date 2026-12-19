@@ -3,7 +3,7 @@ using JetBrains.Annotations;
 namespace CCSWE.Avalonia.Material;
 
 /// <summary>
-/// The Material 3 color mappings for a <see cref="FloatingActionButton"/>. M3 maps a FAB to one of
+/// The Material 3 color mappings for a <see cref="MaterialFloatingActionButton"/>. M3 maps a FAB to one of
 /// four container roles (it has no outlined variant); each pairs a container fill with its on-color.
 /// </summary>
 [PublicAPI]

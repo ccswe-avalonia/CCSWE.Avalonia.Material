@@ -17,23 +17,23 @@ namespace CCSWE.Avalonia.Material;
 /// </summary>
 [PseudoClasses(":indeterminate")]
 [PublicAPI]
-public class CircularProgressIndicator : RangeBase
+public class MaterialCircularProgressIndicator : RangeBase
 {
     public static readonly StyledProperty<bool> IsIndeterminateProperty =
-        AvaloniaProperty.Register<CircularProgressIndicator, bool>(nameof(IsIndeterminate));
+        AvaloniaProperty.Register<MaterialCircularProgressIndicator, bool>(nameof(IsIndeterminate));
 
-    public static readonly DirectProperty<CircularProgressIndicator, double> SweepAngleProperty =
-        AvaloniaProperty.RegisterDirect<CircularProgressIndicator, double>(nameof(SweepAngle), o => o.SweepAngle);
+    public static readonly DirectProperty<MaterialCircularProgressIndicator, double> SweepAngleProperty =
+        AvaloniaProperty.RegisterDirect<MaterialCircularProgressIndicator, double>(nameof(SweepAngle), o => o.SweepAngle);
 
     private double _sweepAngle;
 
-    static CircularProgressIndicator()
+    static MaterialCircularProgressIndicator()
     {
         // RangeBase defaults Maximum to 1.0; keep the friendly 0-100 convention ProgressBar uses.
-        MaximumProperty.OverrideDefaultValue<CircularProgressIndicator>(100d);
+        MaximumProperty.OverrideDefaultValue<MaterialCircularProgressIndicator>(100d);
     }
 
-    public CircularProgressIndicator()
+    public MaterialCircularProgressIndicator()
     {
         UpdateSweepAngle();
     }

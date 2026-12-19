@@ -14,13 +14,13 @@ namespace CCSWE.Avalonia.Material;
 /// the type itself is just the <see cref="Header"/> / <see cref="HeaderTemplate"/> surface.
 /// </summary>
 [PublicAPI]
-public class Divider : TemplatedControl
+public class MaterialDivider : TemplatedControl
 {
     public static readonly StyledProperty<object?> HeaderProperty =
-        AvaloniaProperty.Register<Divider, object?>(nameof(Header));
+        AvaloniaProperty.Register<MaterialDivider, object?>(nameof(Header));
 
     public static readonly StyledProperty<IDataTemplate?> HeaderTemplateProperty =
-        AvaloniaProperty.Register<Divider, IDataTemplate?>(nameof(HeaderTemplate));
+        AvaloniaProperty.Register<MaterialDivider, IDataTemplate?>(nameof(HeaderTemplate));
 
     /// <summary>The optional leading section-header label. When <see langword="null"/> the divider is a plain rule.</summary>
     public object? Header
