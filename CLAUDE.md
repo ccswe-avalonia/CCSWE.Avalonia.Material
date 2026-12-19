@@ -46,7 +46,9 @@ The token sources (core `tokens/tokens.json`, the Avalonia overlay), the generat
 Projects live under `src/`; the solution is `src/CCSWE.Avalonia.Material.slnx`.
 
 ```bash
-# Build everything (library + Demo + UnitTests)
+# Build everything (library + Demo heads + UnitTests). The Android and browser heads need the
+# `android` and `wasm-tools` workloads (`dotnet workload install android wasm-tools`). NETSDK1147
+# with the workload listed by `dotnet workload list`: run `dotnet workload repair`.
 dotnet build src/CCSWE.Avalonia.Material.slnx --configuration Release
 
 # Run the Demo gallery (visual verification harness — theme, contrast and density toggles)
@@ -54,6 +56,11 @@ dotnet build src/CCSWE.Avalonia.Material.slnx --configuration Release
 # capture with import) under WSLg or Xvfb for runtime/visual checks a `dotnet build` can't
 # catch, see docs/wslg-gui-debugging.md.
 dotnet run --project src/CCSWE.Avalonia.Material.Demo.Desktop
+
+# Other heads: install the APK from src/CCSWE.Avalonia.Material.Demo.Android/bin/Release/ on an
+# emulator or device; the browser head serves at its launchSettings.json URL (arguments as query
+# parameters: ?arg=--theme&arg=light&arg=--page&arg=3).
+dotnet run --project src/CCSWE.Avalonia.Material.Demo.Browser -c Release
 
 # Regenerate the README demo GIF (docs/images/demo.gif; Linux: Xvfb, xdotool, ffmpeg, gifsicle)
 eng/record-demo-gif.sh
@@ -98,7 +105,8 @@ Projects in `src/CCSWE.Avalonia.Material.slnx`:
   - `Assets/Fonts/` — the embedded OFL TTFs for the families `Fonts.axaml` references by name (`fetch-fonts.sh` / `.ps1` download them).
 - **`CCSWE.Avalonia.Material.UnitTests`** — NUnit + Avalonia headless tests (solution folder `/tests/`); see Testing.
 - **`CCSWE.Avalonia.Material.Demo`** — the gallery, shared by the platform heads: `App` (wires `<theme:MaterialTheme/>`), the `MainView` shell (navigation per M3 window size class; theme, contrast and density toggles; the record-mode tour) and the pages. It is the **visual verification harness**; keep it in sync when adding controls.
-- **`CCSWE.Avalonia.Material.Demo.Desktop`** — the desktop head: `Program` (`--overlay-popups`, `DEMO_PAGE`) and a `MainWindow` around `MainView`.
+- **`CCSWE.Avalonia.Material.Demo.Desktop`** — the desktop head: `Program` (`--overlay-popups`) and a `MainWindow` around `MainView`.
+- **`CCSWE.Avalonia.Material.Demo.Android`** / **`.Demo.Browser`** — the Android and WebAssembly heads: the single-view lifetime shows `MainView`. The browser head reads `DemoOptions` from the query string.
 
 Conventions when working on the theme (token-layer naming and generation: Master `platforms/avalonia/CONVENTIONS.md`):
 

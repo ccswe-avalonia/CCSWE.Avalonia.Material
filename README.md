@@ -131,6 +131,8 @@ src/
     Assets/Fonts/              embedded OFL TTFs (fetch-fonts.sh / .ps1)
   CCSWE.Avalonia.Material.Demo/   gallery (shell + pages) shared by the heads — visual verification harness
   CCSWE.Avalonia.Material.Demo.Desktop/  desktop head
+  CCSWE.Avalonia.Material.Demo.Android/  Android head
+  CCSWE.Avalonia.Material.Demo.Browser/  browser (WebAssembly) head
   CCSWE.Avalonia.Material.UnitTests/  headless NUnit tests
 docs/                          M3 conformance audit, GUI debugging, tasks
 docs/samples/                  App.axaml wiring sample
@@ -146,11 +148,14 @@ contract.
 ## Build & run
 
 ```bash
-# Build everything
+# Build everything (the Android and browser heads need `dotnet workload install android wasm-tools`)
 dotnet build src/CCSWE.Avalonia.Material.slnx -c Release
 
 # Run the gallery (theme, contrast and density toggles + every themed control)
 dotnet run --project src/CCSWE.Avalonia.Material.Demo.Desktop
+
+# ...in a browser (URL in its Properties/launchSettings.json), or install the Android head's APK from its bin/Release/
+dotnet run --project src/CCSWE.Avalonia.Material.Demo.Browser -c Release
 
 # Pack the library
 dotnet pack src/CCSWE.Avalonia.Material/CCSWE.Avalonia.Material.csproj -c Release

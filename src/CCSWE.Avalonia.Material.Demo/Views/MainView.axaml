@@ -96,6 +96,7 @@
             <Panel>
             <ListBox x:Name="NavList" Classes="NavigationDrawer" SelectedIndex="0"
                      SelectionChanged="OnNavSelectionChanged"
+                     Tapped="OnNavTapped"
                      IsVisible="{Binding !IsRail}">
                 <ListBoxItem>
                     <StackPanel Orientation="Horizontal" Spacing="12">

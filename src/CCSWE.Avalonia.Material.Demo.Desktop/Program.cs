@@ -16,12 +16,7 @@ internal sealed class Program
 
     private static AppBuilder BuildAvaloniaApp(string[] args)
     {
-        // VERIFY-ONLY: DEMO_PAGE opens a page on startup, so headless screenshots can capture each
-        // gallery page (synthetic input doesn't reach the window under WSLg).
-        var options = DemoOptions.Parse(args) with
-        {
-            StartPage = int.TryParse(Environment.GetEnvironmentVariable("DEMO_PAGE"), out var page) ? page : null,
-        };
+        var options = DemoOptions.Parse(args);
 
         // --overlay-popups draws popups inside the window, as on Android, so screenshots on a
         // display without a compositor keep their corners and shadows.
