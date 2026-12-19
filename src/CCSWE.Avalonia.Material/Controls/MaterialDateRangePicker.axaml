@@ -1,0 +1,54 @@
+<!--
+  MaterialDateRangePicker: typed start and end DateInputFields (TextBox themes: Outlined, or Filled with the Filled
+  class) side by side, End below Start when :stacked, with a trailing calendar button on the end field that opens the
+  date range picker. MaterialDateRangePicker.cs copies the Outlined, Filled and Compact classes onto the fields.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:theme="using:CCSWE.Avalonia.Material">
+
+  <Styles.Resources>
+
+    <ControlTheme x:Key="{x:Type theme:MaterialDateRangePicker}" TargetType="theme:MaterialDateRangePicker">
+      <Setter Property="StartLabel" Value="{DynamicResource StringDateRangePickerStartHeadline}" />
+      <Setter Property="EndLabel" Value="{DynamicResource StringDateRangePickerEndHeadline}" />
+      <Setter Property="Template">
+        <ControlTemplate TargetType="theme:MaterialDateRangePicker">
+          <Grid ColumnDefinitions="*,*"
+                RowDefinitions="Auto,Auto"
+                ColumnSpacing="{DynamicResource MaterialDateRangePickerFieldSpacing}">
+            <theme:DateInputField Name="PART_StartTextBox" Label="{TemplateBinding StartLabel}" />
+            <theme:DateInputField Name="PART_EndTextBox" Label="{TemplateBinding EndLabel}">
+              <theme:DateInputField.InnerRightContent>
+                <Button Name="PART_Button"
+                        Classes="Icon"
+                        Focusable="False"
+                        AutomationProperties.Name="{DynamicResource StringDateRangePickerTitle}">
+                  <PathIcon Theme="{DynamicResource Material_SymbolTheme}"
+                            Data="{DynamicResource Material_IconCalendarMonth}" />
+                </Button>
+              </theme:DateInputField.InnerRightContent>
+            </theme:DateInputField>
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+
+      <!-- Grid placement is styled, not set in the template, where it would outrank the :stacked styles. The fields
+           take TextBox's style key. -->
+      <Style Selector="^ /template/ TextBox#PART_EndTextBox">
+        <Setter Property="Grid.Column" Value="1" />
+      </Style>
+      <Style Selector="^:stacked /template/ TextBox#PART_StartTextBox">
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="^:stacked /template/ TextBox#PART_EndTextBox">
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+        <Setter Property="Margin" Value="{DynamicResource MaterialDateRangePickerStackedSpacing}" />
+      </Style>
+    </ControlTheme>
+
+  </Styles.Resources>
+
+</Styles>

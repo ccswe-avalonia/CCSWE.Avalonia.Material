@@ -18,6 +18,9 @@ internal sealed class DateInputField : TextBox
     public static readonly StyledProperty<string?> LabelProperty =
         AvaloniaProperty.Register<DateInputField, string?>(nameof(Label));
 
+    public static readonly StyledProperty<DateOnly?> NotBeforeProperty =
+        AvaloniaProperty.Register<DateInputField, DateOnly?>(nameof(NotBefore));
+
     private static readonly System.Buffers.SearchValues<char> Digits = System.Buffers.SearchValues.Create("0123456789");
 
     private DateOnly? _date;
@@ -77,6 +80,13 @@ internal sealed class DateInputField : TextBox
         }
     }
 
+    /// <summary>A range's start: an earlier date is a <see cref="DateInputError.InvalidRange"/> error.</summary>
+    public DateOnly? NotBefore
+    {
+        get => GetValue(NotBeforeProperty);
+        set => SetValue(NotBeforeProperty, value);
+    }
+
     protected override Type StyleKeyOverride => typeof(TextBox);
 
     /// <summary>The error text for <see cref="Error"/>, from the <c>StringDateInputInvalid*</c> keys.</summary>
@@ -85,6 +95,7 @@ internal sealed class DateInputField : TextBox
         DateInputError.Pattern => Format("StringDateInputInvalidForPattern", _model.InputFormat.Placeholder),
         DateInputError.YearRange => Format("StringDateInputInvalidYearRange", _model.MinYear, _model.MaxYear),
         DateInputError.NotAllowed => Format("StringDateInputInvalidNotAllowed", Text),
+        DateInputError.InvalidRange => Format("StringDateRangeInputInvalidRange"),
         _ => null,
     };
 
@@ -128,6 +139,10 @@ internal sealed class DateInputField : TextBox
         if (change.Property == LabelProperty)
         {
             UpdateLabel();
+        }
+        else if (change.Property == NotBeforeProperty)
+        {
+            Validate(raise: true);
         }
     }
 
@@ -234,7 +249,7 @@ internal sealed class DateInputField : TextBox
 
     private void Validate(bool raise)
     {
-        var (date, error) = _model.Validate(Text);
+        var (date, error) = _model.Validate(Text, NotBefore);
         var changed = date != _date || error != _error;
         _date = date;
         _error = error;

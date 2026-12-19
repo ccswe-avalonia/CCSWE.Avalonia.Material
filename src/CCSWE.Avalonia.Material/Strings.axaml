@@ -9,6 +9,8 @@
   <!-- Picker flyouts and dialogs -->
   <x:String x:Key="StringPickerCancelText">Cancel</x:String>
   <x:String x:Key="StringPickerOkText">OK</x:String>
+  <x:String x:Key="StringPickerSaveText">Save</x:String>
+  <x:String x:Key="StringPickerCloseText">Close</x:String>
 
   <!-- Date picker -->
   <x:String x:Key="StringDatePickerTitle">Select date</x:String>
@@ -44,6 +46,9 @@
   <x:String x:Key="StringDateRangePickerDayInRange">In range</x:String>
   <x:String x:Key="StringDateRangeInputTitle">Enter dates</x:String>
   <x:String x:Key="StringDateRangeInputInvalidRange">Invalid date range input</x:String>
+  <x:String x:Key="StringDateRangePickerHeadline">{0} – {1}</x:String>
+  <x:String x:Key="StringDateRangePickerHeadlineDescription">Current selection: {0} to {1}</x:String>
+  <x:String x:Key="StringDateRangeInputHeadlineDescription">Entered dates: {0} to {1}</x:String>
 
   <!-- Time picker -->
   <x:String x:Key="StringTimeInputLabel">Time</x:String>

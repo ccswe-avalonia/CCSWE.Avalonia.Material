@@ -146,6 +146,24 @@ public class DateInputFieldTests
         }
 
         [AvaloniaTest]
+        public void It_shows_the_invalid_range_error_before_NotBefore_and_rechecks_when_it_changes()
+        {
+            var (window, field) = Show();
+            field.NotBefore = new DateOnly(2026, 12, 18);
+
+            Type(window, "12172026");
+
+            Assert.That(field.Error, Is.EqualTo(DateInputError.InvalidRange));
+            Assert.That(field.Date, Is.Null);
+            Assert.That(Errors(field), Is.EqualTo(new[] { "Invalid date range input" }));
+
+            field.NotBefore = new DateOnly(2026, 12, 1);
+
+            Assert.That(field.Error, Is.EqualTo(DateInputError.None));
+            Assert.That(field.Date, Is.EqualTo(new DateOnly(2026, 12, 17)));
+        }
+
+        [AvaloniaTest]
         public void It_shows_no_error_for_incomplete_text_until_focus_leaves()
         {
             var (window, field) = Show();

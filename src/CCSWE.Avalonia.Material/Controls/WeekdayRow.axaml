@@ -1,0 +1,25 @@
+<!--
+  WeekdayRow (internal): the weekday labels above MaterialCalendar's month and the range picker's month list,
+  BodyLarge OnSurface (M3), one cell tall.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:theme="using:CCSWE.Avalonia.Material">
+
+  <Styles.Resources>
+
+    <ControlTheme x:Key="{x:Type theme:WeekdayRow}" TargetType="theme:WeekdayRow">
+      <Setter Property="Height" Value="{DynamicResource MaterialCalendarCellSize}" />
+    </ControlTheme>
+
+  </Styles.Resources>
+
+  <!-- A ControlTheme can't style its children, so the labels' style is a plain one. -->
+  <Style Selector="theme|WeekdayRow > TextBlock">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBodyLarge}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnSurface}" />
+  </Style>
+
+</Styles>

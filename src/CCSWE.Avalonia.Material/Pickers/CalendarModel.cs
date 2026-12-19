@@ -87,11 +87,11 @@ internal sealed class CalendarModel
         && (YearFilter?.Invoke(year) ?? true);
 
     /// <summary>
-    /// Validates typed input, checking the pattern, then the year range, then whether the date is selectable, as
-    /// Compose's <c>DateInputValidator</c> does. Input with fewer digits than the pattern is incomplete: no date and
-    /// no error.
+    /// Validates typed input, checking the pattern, then the year range, then whether the date is selectable, then
+    /// that it isn't before <paramref name="notBefore"/> (a range's start), as Compose's <c>DateInputValidator</c>
+    /// does. Input with fewer digits than the pattern is incomplete: no date and no error.
     /// </summary>
-    public DateInputResult Validate(ReadOnlySpan<char> text)
+    public DateInputResult Validate(ReadOnlySpan<char> text, DateOnly? notBefore = null)
     {
         Span<char> digits = stackalloc char[DateInputFormat.DigitCount];
         var count = DateInputFormat.ExtractDigits(text, digits);
@@ -115,9 +115,14 @@ internal sealed class CalendarModel
             return new DateInputResult(date, DateInputError.YearRange);
         }
 
-        return IsSelectable(date)
-            ? new DateInputResult(date, DateInputError.None)
-            : new DateInputResult(date, DateInputError.NotAllowed);
+        if (!IsSelectable(date))
+        {
+            return new DateInputResult(date, DateInputError.NotAllowed);
+        }
+
+        return date < notBefore
+            ? new DateInputResult(date, DateInputError.InvalidRange)
+            : new DateInputResult(date, DateInputError.None);
     }
 
     // .NET has no date skeletons, so yMMMd comes from the long date and yMMMM from the year-month pattern: drop the
@@ -269,6 +274,7 @@ internal enum DateInputError
     Pattern,
     YearRange,
     NotAllowed,
+    InvalidRange,
 }
 
 /// <param name="Date">The parsed date, or null when the input is incomplete or doesn't parse.</param>

@@ -57,10 +57,15 @@
   <Thickness x:Key="PickerDialogHeadlinePadding">24,0,12,8</Thickness>
   <Thickness x:Key="PickerDialogTogglePadding">0,0,12,8</Thickness>
   <Thickness x:Key="PickerDialogActionsPadding">0,0,6,4</Thickness>
+  <Thickness x:Key="PickerDialogRangeTitlePadding">64,12,12,0</Thickness>
+  <Thickness x:Key="PickerDialogRangeHeadlinePadding">64,0,12,8</Thickness>
+  <x:Double x:Key="PickerDialogTopBarHeight">56</x:Double>
+  <x:Double x:Key="PickerDialogLandscapeHeaderWidth">280</x:Double>
 
   <!-- MaterialCalendar -->
   <x:Double x:Key="MaterialCalendarCellSize">40</x:Double>
   <Thickness x:Key="MaterialCalendarCellPadding">2</Thickness>
+  <x:Double x:Key="MaterialCalendarDaySize">36</x:Double>
   <x:Double x:Key="MaterialCalendarHeaderHeight">48</x:Double>
   <x:Double x:Key="MaterialCalendarDockedHeaderHeight">56</x:Double>
   <x:Double x:Key="MaterialCalendarChoicesWidth">280</x:Double>
@@ -72,6 +77,9 @@
   <!-- Modal date picker -->
   <x:Double x:Key="MaterialDatePickerWidth">304</x:Double>
   <Thickness x:Key="MaterialDatePickerInputPadding">24,6,24,0</Thickness>
+  <x:Double x:Key="MaterialDateRangePickerWidth">360</x:Double>
+  <Thickness x:Key="MaterialDateRangePickerMonthTitlePadding">24,12,24,4</Thickness>
+  <x:Double x:Key="MaterialDateRangePickerListHeight">320</x:Double>
 
   <!-- Time picker -->
   <x:Double x:Key="MaterialTimePickerDialSize">224</x:Double>

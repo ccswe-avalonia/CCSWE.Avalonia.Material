@@ -5,7 +5,8 @@
   then Cancel and OK text buttons; OK takes Tab focus before Cancel, as in Compose. ModeToggle is one control:
   PickerDialogSurface.cs puts it in one presenter at a time. The content takes focus on open. Width comes from
   the content. The Docked class (docked date picker) drops the header and uses large corners; the Time class (time
-  picker) keeps only the title.
+  picker) keeps only the title; the FullScreen class (range picker in a compact window) swaps the actions for a top
+  bar, and with Landscape the header moves to a column left of the content.
 -->
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -27,8 +28,28 @@
                   Background="{TemplateBinding Background}"
                   CornerRadius="{TemplateBinding CornerRadius}"
                   BoxShadow="0 4 8 0 #33000000, 0 2 4 0 #1F000000">
-            <!-- Children in Tab order: header, content, then the actions with OK before Cancel. -->
-            <Grid RowDefinitions="Auto,Auto,Auto">
+            <!-- Children in Tab order: the full-screen top bar, header, content, then the actions with OK before
+                 Cancel. The content row takes the height left when the surface is sized (full-screen). Placement is
+                 styled below, not set here, where it would outrank the Landscape styles. -->
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,*,Auto">
+              <Grid Name="PART_TopBar"
+                    Grid.ColumnSpan="2"
+                    ColumnDefinitions="Auto,*,Auto"
+                    Margin="{DynamicResource PickerDialogTopBarPadding}"
+                    IsVisible="False">
+                <Button Name="PART_CloseButton"
+                        Classes="Icon"
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="{DynamicResource StringPickerCloseText}">
+                  <PathIcon Theme="{DynamicResource Material_SymbolTheme}" Data="{DynamicResource Material_IconClose}" />
+                </Button>
+                <Button Name="PART_SaveButton"
+                        Grid.Column="2"
+                        Theme="{StaticResource M3TextButton}"
+                        VerticalAlignment="Center"
+                        Content="{DynamicResource StringPickerSaveText}"
+                        IsEnabled="{TemplateBinding IsConfirmEnabled}" />
+              </Grid>
               <StackPanel Name="PART_Header">
                 <TextBlock Name="PART_Title"
                            Classes="LabelLarge"
@@ -52,13 +73,11 @@
                 <theme:MaterialDivider Name="PART_Divider" />
               </StackPanel>
               <ContentPresenter Name="PART_ContentPresenter"
-                                Grid.Row="1"
                                 theme:DialogHost.IsInitialFocusScope="True"
                                 Content="{TemplateBinding Content}"
                                 ContentTemplate="{TemplateBinding ContentTemplate}"
                                 Foreground="{DynamicResource OnSurface}" />
               <Grid Name="PART_Actions"
-                    Grid.Row="2"
                     ColumnDefinitions="Auto,*,Auto,Auto"
                     Margin="{DynamicResource PickerDialogActionsPadding}">
                 <ContentPresenter Name="PART_ActionsToggle" VerticalAlignment="Center" />
@@ -78,6 +97,19 @@
         </ControlTemplate>
       </Setter>
 
+      <Style Selector="^ /template/ StackPanel#PART_Header">
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Grid.Row" Value="2" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="^ /template/ Grid#PART_Actions">
+        <Setter Property="Grid.Row" Value="3" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+
       <!-- Docked date picker: no header, large corners (M3 docked tokens). -->
       <Style Selector="^.Docked">
         <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusLarge}" />
@@ -94,6 +126,50 @@
         <Setter Property="IsVisible" Value="False" />
       </Style>
 
+      <!-- Range picker: a TitleLarge headline (Compose RangeSelectionHeaderHeadlineFont); full-screen, the title and
+           headline indented past the close button (DateRangePickerTitlePadding / HeadlinePadding). -->
+      <Style Selector="^.Range /template/ ContentPresenter#PART_Headline">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeTitleLarge}" />
+      </Style>
+      <Style Selector="^.Range.FullScreen /template/ TextBlock#PART_Title">
+        <Setter Property="Margin" Value="{DynamicResource PickerDialogRangeTitlePadding}" />
+      </Style>
+      <Style Selector="^.Range.FullScreen /template/ ContentPresenter#PART_Headline">
+        <Setter Property="Margin" Value="{DynamicResource PickerDialogRangeHeadlinePadding}" />
+      </Style>
+
+      <!-- Full-screen (the range picker in a compact window): Close and Save in a top bar, no corners or shadow. -->
+      <Style Selector="^.FullScreen">
+        <Setter Property="CornerRadius" Value="0" />
+      </Style>
+      <Style Selector="^.FullScreen /template/ Border#PART_Container">
+        <Setter Property="BoxShadow" Value="none" />
+      </Style>
+      <Style Selector="^.FullScreen /template/ Grid#PART_TopBar">
+        <Setter Property="IsVisible" Value="True" />
+        <Setter Property="Height" Value="{DynamicResource PickerDialogTopBarHeight}" />
+      </Style>
+      <Style Selector="^.FullScreen /template/ Grid#PART_Actions">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+
+      <!-- Landscape (full-screen in a window wider than tall): the header in a column left of the content, below the
+           top bar, without the divider. -->
+      <Style Selector="^.Landscape /template/ StackPanel#PART_Header">
+        <Setter Property="Grid.RowSpan" Value="2" />
+        <Setter Property="Grid.ColumnSpan" Value="1" />
+        <Setter Property="Width" Value="{DynamicResource PickerDialogLandscapeHeaderWidth}" />
+      </Style>
+      <Style Selector="^.Landscape /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.RowSpan" Value="2" />
+        <Setter Property="Grid.Column" Value="1" />
+        <Setter Property="Grid.ColumnSpan" Value="1" />
+      </Style>
+      <Style Selector="^.Landscape /template/ theme|MaterialDivider#PART_Divider">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+
       <Style Selector="^.Compact /template/ TextBlock#PART_Title">
         <Setter Property="Margin" Value="{DynamicResource PickerDialogTitlePaddingCompact}" />
       </Style>
@@ -105,6 +181,18 @@
       </Style>
       <Style Selector="^.Compact /template/ Grid#PART_Actions">
         <Setter Property="Margin" Value="{DynamicResource PickerDialogActionsPaddingCompact}" />
+      </Style>
+      <Style Selector="^.Compact.Range.FullScreen /template/ TextBlock#PART_Title">
+        <Setter Property="Margin" Value="{DynamicResource PickerDialogRangeTitlePaddingCompact}" />
+      </Style>
+      <Style Selector="^.Compact.Range.FullScreen /template/ ContentPresenter#PART_Headline">
+        <Setter Property="Margin" Value="{DynamicResource PickerDialogRangeHeadlinePaddingCompact}" />
+      </Style>
+      <Style Selector="^.Compact.Landscape /template/ StackPanel#PART_Header">
+        <Setter Property="Width" Value="{DynamicResource PickerDialogLandscapeHeaderWidthCompact}" />
+      </Style>
+      <Style Selector="^.Compact.FullScreen /template/ Grid#PART_TopBar">
+        <Setter Property="Height" Value="{DynamicResource PickerDialogTopBarHeightCompact}" />
       </Style>
     </ControlTheme>
 

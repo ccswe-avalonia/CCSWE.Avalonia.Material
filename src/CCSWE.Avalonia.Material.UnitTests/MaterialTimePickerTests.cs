@@ -145,6 +145,7 @@ public class MaterialTimePickerTests
             var (window, picker) = Show(p => p.SelectedTime = Selected);
             var changed = 0;
             picker.SelectedTimeChanged += (_, _) => changed++;
+            picker.TextBox!.Focus();
 
             Click(Part<Button>(picker, MaterialTimePicker.ButtonPart));
             Dispatcher.UIThread.RunJobs();

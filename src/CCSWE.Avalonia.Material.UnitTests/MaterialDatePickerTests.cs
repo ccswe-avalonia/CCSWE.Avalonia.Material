@@ -166,6 +166,7 @@ public class MaterialDatePickerTests
         public void It_writes_back_on_OK_and_returns_focus_to_the_field()
         {
             var (window, picker) = Show(p => p.SelectedDate = Selected);
+            picker.TextBox!.Focus();
             picker.IsDropDownOpen = true;
             Dispatcher.UIThread.RunJobs();
             var dialog = Dialog(window)!;
@@ -175,7 +176,7 @@ public class MaterialDatePickerTests
             Dispatcher.UIThread.RunJobs();
 
             Assert.That(picker.SelectedDate, Is.EqualTo(new DateOnly(2026, 12, 24)));
-            Assert.That(picker.TextBox!.Text, Is.EqualTo("12/24/2026"));
+            Assert.That(picker.TextBox.Text, Is.EqualTo("12/24/2026"));
             Assert.That(picker.IsDropDownOpen, Is.False);
             Assert.That(Focused(window), Is.SameAs(picker.TextBox));
         }
@@ -322,7 +323,14 @@ public class MaterialDatePickerTests
         [AvaloniaTest]
         public void It_writes_back_on_OK_and_returns_focus_to_the_field()
         {
-            var (_, picker) = Open();
+            var (_, picker) = Show(p =>
+            {
+                p.Mode = MaterialDatePickerMode.Docked;
+                p.SelectedDate = Selected;
+            });
+            picker.TextBox!.Focus();
+            picker.IsDropDownOpen = true;
+            Dispatcher.UIThread.RunJobs();
 
             Pick(picker, new DateOnly(2026, 12, 24));
             Click(Part<Button>(Surface(picker), PickerDialogSurface.ConfirmButtonPart));
