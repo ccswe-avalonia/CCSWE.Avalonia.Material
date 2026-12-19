@@ -4,7 +4,8 @@
   and the mode toggle at its end, then a divider. Actions: the mode toggle at the start in Actions placement,
   then Cancel and OK text buttons; OK takes Tab focus before Cancel, as in Compose. ModeToggle is one control:
   PickerDialogSurface.cs puts it in one presenter at a time. The content takes focus on open. Width comes from
-  the content. The Docked class (docked date picker) drops the header and uses large corners.
+  the content. The Docked class (docked date picker) drops the header and uses large corners; the Time class (time
+  picker) keeps only the title.
 -->
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -34,7 +35,7 @@
                            Foreground="{TemplateBinding Foreground}"
                            Margin="{DynamicResource PickerDialogTitlePadding}"
                            Text="{TemplateBinding Title}" />
-                <Grid ColumnDefinitions="*,Auto">
+                <Grid Name="PART_HeadlineRow" ColumnDefinitions="*,Auto">
                   <ContentPresenter Name="PART_Headline"
                                     Content="{TemplateBinding Headline}"
                                     Foreground="{TemplateBinding Foreground}"
@@ -48,7 +49,7 @@
                                     Margin="{DynamicResource PickerDialogTogglePadding}"
                                     VerticalAlignment="Bottom" />
                 </Grid>
-                <theme:MaterialDivider />
+                <theme:MaterialDivider Name="PART_Divider" />
               </StackPanel>
               <ContentPresenter Name="PART_ContentPresenter"
                                 Grid.Row="1"
@@ -82,6 +83,14 @@
         <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusLarge}" />
       </Style>
       <Style Selector="^.Docked /template/ StackPanel#PART_Header">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+
+      <!-- Time picker: the title only (Compose TimePickerDialog). -->
+      <Style Selector="^.Time /template/ Grid#PART_HeadlineRow">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector="^.Time /template/ theme|MaterialDivider#PART_Divider">
         <Setter Property="IsVisible" Value="False" />
       </Style>
 

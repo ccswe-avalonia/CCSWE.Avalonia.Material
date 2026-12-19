@@ -69,7 +69,7 @@ A merge to master publishes to NuGet, and CI runs only on PRs that target master
 **Public API and docs**
 - Public types are `[PublicAPI]`, with XML docs on public members.
 - Turn on `GenerateDocumentationFile` so the package ships those docs. CS1591 (missing XML doc) stays suppressed for existing members; new public members get docs.
-- Template-part types stay internal until there is a reason to make them public: `MonthGrid`, `DateInputField`, `ClockDial`, `TimeInputFields`, `PickerDialogSurface`, `PickerFieldController`, `DialogHost`. Making one public later doesn't break anyone. The docs say the public controls can't be re-templated with those parts yet.
+- Template-part types stay internal until there is a reason to make them public: `MonthGrid`, `DateInputField`, `ClockDial`, `TimeInputFields`, `PeriodSelector`, `PickerDialogSurface`, `PickerFieldController`, `DialogHost`. Making one public later doesn't break anyone. The docs say the public controls can't be re-templated with those parts yet.
 
 **Shared logic (DRY)**
 - Each rule has one implementation, in an internal non-visual type that the field, dialog and inline forms all reuse.
@@ -107,7 +107,8 @@ A merge to master publishes to NuGet, and CI runs only on PRs that target master
 - `TimeModel`:
   - 12/24-hour mapping and AM/PM;
   - dial angle ↔ value: minutes snap to 5 on tap and to 1 on drag;
-  - typed-input rules: at most 2 digits, valid ranges, and moving to minutes automatically.
+  - typed-input rules: at most 2 digits, valid ranges, and moving to minutes automatically;
+  - keyboard steps that wrap (12-hour keeps AM/PM), and the field text: the culture's short time, or `HH:mm`/`h:mm tt` when `Is24Hour` overrides it.
 - `RangeSelection`: M3's tap logic (new start, end, or reset).
 
 **Internal visual parts**
@@ -118,14 +119,16 @@ A merge to master publishes to NuGet, and CI runs only on PRs that target master
 - `DateInputField` (task 4a): a `TextBox` styled by the TextBox themes (`StyleKeyOverride`), holding up to 8 digits with the pattern's delimiters inserted as the digits before them complete, and the model's error codes shown through `DataValidationErrors` (incomplete text only once focus leaves). Shows `Label` while empty and unfocused, the pattern while focused (no floating label), and is named "label, pattern". It is the editable field of `MaterialDatePicker` and the typed-input mode of the dialog, so typed input is built once.
 - `DatePickerContent` (task 4a): the modal dialog. Its template is a `PickerDialogSurface` with the mode toggle in the header and a `ModeSwitchPanel` holding the modal `MaterialCalendar` and a `DateInputField` that shares the calendar's `CalendarModel`. One selection for both modes; a typed date shows its month in the calendar; OK is enabled while the selection holds a date; Enter in the field confirms. The new mode's part takes focus after the next layout, since it was hidden.
 - `ModeSwitchPanel` (task 4a): Compose's `DatePickerDisplayModeAnimation` (the second child slides up from its height and fades in, the first fades and moves up 48; the height follows, clipped), driven by one `Progress` with a `DoubleTransition`. At rest only the active child is visible.
-- `ClockDial` (internal, like the other parts; `Control` + `Render`):
-  - 256 dial, rings at 101 (outer) and 69 (inner, 24-hour mode);
+- `ClockDial` (task 5; `Control` + `Render`):
+  - 256 dial (`MaterialTimePicker*` density keys), rings at 101/256 (outer) and 69/256 (inner, 24-hour mode);
   - 48 handle, 2 track, 8 center dot;
-  - the label under the handle redrawn in `OnPrimary`, clipped to the handle circle;
-  - tap and drag.
-- `TimeInputFields`:
-  - 96×72 hour and minute fields in `DisplayMedium`, with "Hour"/"Minute" supporting text;
-  - the 52×72 AM/PM selector, using the token styling: `Outline` border, `TertiaryContainer` when selected.
+  - the labels under the handle redrawn in `OnPrimary`, clipped to the handle circle;
+  - a tap snaps minutes to 5, a drag to 1; lifting the pointer on the hour dial raises `HourPicked`;
+  - keys: Up/Right +1, Down/Left −1, PageUp/PageDown ±5 minutes, Enter on hours raises `HourPicked`;
+  - its automation peer is a range value named "Select hour" or "Select minutes".
+- `PeriodSelector` (task 5): AM/PM toggle buttons, vertical (52 wide) or horizontal (landscape); `Outline` border, `TertiaryContainer` when selected.
+- `TimeInputFields` (task 5): 96×72 `TimeInputBox` hour and minute fields with "Hour"/"Minute" supporting text that shows the error while the entry is out of range (the time keeps its last valid value), and a `PeriodSelector` in 12-hour mode. `TimeInputBox` takes digits only; a digit typed into a full field replaces the digit at the caret, and focus that doesn't come from a pointer selects the text.
+- `TimePickerContent` (task 5): the time dialog. A `PickerDialogSurface` with the `Time` class (no headline row or divider) and the mode toggle in the action row, holding the hour and minute selectors, the `PeriodSelector` and the `ClockDial`, or `TimeInputFields` in text mode. One `TimeModel` for both modes; the new mode's part takes focus after the next layout; Enter in a field confirms. `:landscape` (dial on the right, period selector under the selectors) when the dialog host's viewport is wider than tall, shorter than `MaterialTimePickerLandscapeMaxHeight` and at least `MaterialTimePickerLandscapeMinWidth` wide. OK keeps the given time's seconds while its hour and minute are unchanged.
 - `PickerDialogSurface`: a templated control holding Title, Headline, a mode-toggle slot (in the header for date, in the action row for time), content, Cancel/OK, and `IsConfirmEnabled`. Controls set as `Headline` or `ModeToggle` are its logical children, so a template that sets them gets its `TemplateBinding`s and `/template/` styles.
   - Look: `SurfaceContainerHigh`, 28 corners, Level3 shadow.
   - Hosted by the date, time and range dialog templates.
@@ -144,7 +147,7 @@ Options types hold the settings once. They are init-only records:
 | `MaterialCalendar` | inline calendar | `SelectedDate`, `DisplayDate`, the date settings above, `Layout` (`MaterialCalendarLayout`: Modal = month-year button and year grid; Docked = month and year menus), `SelectedDateChanged`, `InvalidateSelectableDates()` |
 | `MaterialDatePicker` | editable field + picker | `SelectedDate`, `Mode` (Modal/Docked, Modal by default), `InputMode` (`MaterialDateInputMode`: Calendar/Input; modal only), the date settings above, `Label`, `IsDropDownOpen`, `SelectedDateChanged`; Outlined, or Filled with the `Filled` class; Alt+Down opens the picker |
 | `MaterialDatePickerDialog` | code API | `static Task<DateOnly?> ShowAsync(Visual owner, MaterialDatePickerOptions? options = null, CancellationToken ct = default)` |
-| `MaterialTimePicker` | field + dialog | `SelectedTime`, `Is24Hour` (`bool?`, null = culture), `InputMode` (Dial/Text), `Label`, `IsDropDownOpen`, `SelectedTimeChanged` |
+| `MaterialTimePicker` | read-only field + dialog | `SelectedTime`, `Is24Hour` (`bool?`, null = culture), `InputMode` (`MaterialTimeInputMode`: Dial/Text), `Label`, `IsDropDownOpen`, `SelectedTimeChanged`; no `Mode` (M3 has no docked time picker); a click, Enter, Space or Alt+Down opens the dialog |
 | `MaterialTimePickerDialog` | code API | `ShowAsync(owner, MaterialTimePickerOptions?, ct) → Task<TimeOnly?>` |
 | `MaterialDateRangePicker` | field + full-screen modal | `SelectedStartDate`, `SelectedEndDate`, the date settings, `SelectedRangeChanged` |
 | `MaterialDateRangePickerDialog` | code API | `ShowAsync → Task<MaterialDateRange?>`; `MaterialDateRange` is a `readonly record struct (DateOnly Start, DateOnly? End)` |
@@ -169,7 +172,7 @@ The public `OverlayLayer` (`OverlayLayer.GetOverlayLayer`) exists on every platf
 **Opening**
 - Resolves the owner's window (`PopupRoot.ParentTopLevel` from inside a native popup) and adds the host to its `OverlayLayer`.
 - Takes the owner's theme variant and `FlowDirection` (the overlay would otherwise take the window's), then closes open light-dismiss popups, flyouts and context menus, found by walking the tree: `TopLevel.OpenedPopups` arrived in Avalonia 12.1, and the library builds against 12.0. An owner inside one of them leaves the tree as it closes, so the dialog then doesn't watch the owner.
-- Focuses the first focusable element in the part marked `DialogHost.IsInitialFocusScope` (the surface's content), else in the dialog, else the host itself. On close, restores the previous focus, then removes the host; when the window closes under it, the host completes without removing itself from the detaching layer.
+- Focuses the innermost visible part marked `DialogHost.IsInitialFocusScope` that is focusable or holds a focusable element (the time dialog's dial or text fields inside the surface's content), else the first focusable element in the dialog, else the host itself. On close, restores the previous focus, then removes the host; when the window closes under it, the host completes without removing itself from the detaching layer.
 
 **Layout**
 - The scrim fills the layer, system bars and cutout included, and follows the layer's `Bounds`.

@@ -176,4 +176,45 @@ public class TimeModelTests
         public void It_rejects_text_that_is_not_two_digits() =>
             Assert.That(new TimeModel(1, 30, false).EnterMinute("100").Accepted, Is.False);
     }
+
+    public class When_Formatting : TimeModelTests
+    {
+        // Null expects the culture's short time, whose spacing differs between ICU versions.
+        [TestCase("en-US", null, null)]
+        [TestCase("en-US", true, "14:05")]
+        [TestCase("de-DE", null, null)]
+        [TestCase("de-DE", true, "14:05")]
+        [TestCase("de-DE", false, "2:05 PM")]
+        public void It_uses_the_culture_unless_overridden(string culture, bool? is24Hour, string? expected)
+        {
+            var info = CultureInfo.GetCultureInfo(culture);
+            var time = new TimeOnly(14, 5);
+
+            Assert.That(TimeModel.Format(time, is24Hour, info), Is.EqualTo(expected ?? time.ToString("t", info)));
+        }
+
+        [Test]
+        public void It_uses_12_hour_time_for_en_US() =>
+            Assert.That(TimeModel.Format(new TimeOnly(14, 5), null, CultureInfo.GetCultureInfo("en-US")), Does.StartWith("2:05").And.EndWith("PM"));
+    }
+
+    public class When_Stepping : TimeModelTests
+    {
+        [TestCase(23, 1, 0)]
+        [TestCase(0, -1, 23)]
+        public void It_wraps_24_hour_time(int hour, int delta, int expected) =>
+            Assert.That(new TimeModel(hour, 0, true).StepHour(delta).Hour, Is.EqualTo(expected));
+
+        [TestCase(11, 1, 0)]
+        [TestCase(12, -1, 23)]
+        [TestCase(23, 1, 12)]
+        [TestCase(0, -1, 11)]
+        public void It_keeps_the_period_of_12_hour_time(int hour, int delta, int expected) =>
+            Assert.That(new TimeModel(hour, 0, false).StepHour(delta).Hour, Is.EqualTo(expected));
+
+        [TestCase(59, 1, 0)]
+        [TestCase(2, -5, 57)]
+        public void It_wraps_minutes(int minute, int delta, int expected) =>
+            Assert.That(new TimeModel(9, minute, false).StepMinute(delta).Minute, Is.EqualTo(expected));
+    }
 }

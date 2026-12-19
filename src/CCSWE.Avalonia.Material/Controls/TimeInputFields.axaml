@@ -1,0 +1,122 @@
+<!--
+  TimeInputFields (internal): the time picker's text input mode (Compose TimeInputTokens). Hour and minute fields
+  (TimeInputBox: SurfaceContainerHighest, small corners, DisplayMedium centered; PrimaryContainer with a 2 px Primary
+  border while focused; Error border while invalid) with BodySmall supporting text below, a ":" between them, and the
+  vertical AM/PM selector at the field height (hidden in 24-hour mode).
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:theme="using:CCSWE.Avalonia.Material">
+
+  <Styles.Resources>
+
+    <ControlTheme x:Key="{x:Type theme:TimeInputBox}" TargetType="theme:TimeInputBox">
+      <Setter Property="Width" Value="{DynamicResource MaterialTimePickerInputWidth}" />
+      <Setter Property="Height" Value="{DynamicResource MaterialTimePickerInputHeight}" />
+      <Setter Property="Background" Value="{DynamicResource SurfaceContainerHighest}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnSurface}" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusSmall}" />
+      <Setter Property="FontFamily" Value="{DynamicResource BrandFontFamily}" />
+      <Setter Property="FontSize" Value="{DynamicResource MaterialTimePickerInputFontSize}" />
+      <Setter Property="TextAlignment" Value="Center" />
+      <Setter Property="CaretBrush" Value="{DynamicResource Primary}" />
+      <Setter Property="SelectionBrush" Value="{DynamicResource Primary}" />
+      <Setter Property="SelectionForegroundBrush" Value="{DynamicResource OnPrimary}" />
+      <Setter Property="FocusAdorner" Value="{x:Null}" />
+      <Setter Property="Template">
+        <ControlTemplate TargetType="theme:TimeInputBox">
+          <Border Name="PART_BorderElement"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}">
+            <TextPresenter Name="PART_TextPresenter"
+                           Text="{TemplateBinding Text, Mode=TwoWay}"
+                           CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"
+                           CaretBrush="{TemplateBinding CaretBrush}"
+                           CaretIndex="{TemplateBinding CaretIndex}"
+                           SelectionStart="{TemplateBinding SelectionStart}"
+                           SelectionEnd="{TemplateBinding SelectionEnd}"
+                           LineHeight="{TemplateBinding LineHeight}"
+                           LetterSpacing="{TemplateBinding LetterSpacing}"
+                           SelectionBrush="{TemplateBinding SelectionBrush}"
+                           SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                           TextAlignment="{TemplateBinding TextAlignment}"
+                           HorizontalAlignment="Stretch"
+                           VerticalAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:focus">
+        <Setter Property="Background" Value="{DynamicResource PrimaryContainer}" />
+        <Setter Property="Foreground" Value="{DynamicResource OnPrimaryContainer}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Primary}" />
+      </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type theme:TimeInputFields}" TargetType="theme:TimeInputFields">
+      <Setter Property="Template">
+        <ControlTemplate TargetType="theme:TimeInputFields">
+          <Grid ColumnDefinitions="Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto">
+            <theme:TimeInputBox Name="PART_Hour"
+                                AutomationProperties.Name="{DynamicResource StringTimePickerHour}" />
+            <TextBlock Name="PART_HourSupportingText"
+                       Grid.Row="1"
+                       Classes="BodySmall"
+                       Foreground="{DynamicResource OnSurfaceVariant}"
+                       Margin="0,4,0,0"
+                       MaxWidth="{DynamicResource MaterialTimePickerInputWidth}"
+                       TextWrapping="Wrap"
+                       Text="{TemplateBinding HourSupportingText}" />
+            <TextBlock Grid.Column="1"
+                       Width="{DynamicResource MaterialTimePickerSeparatorWidth}"
+                       Classes="DisplayLarge"
+                       FontSize="{DynamicResource MaterialTimePickerInputFontSize}"
+                       Foreground="{DynamicResource OnSurface}"
+                       Text=":"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       AutomationProperties.AccessibilityView="Raw" />
+            <theme:TimeInputBox Name="PART_Minute"
+                                Grid.Column="2"
+                                AutomationProperties.Name="{DynamicResource StringTimePickerMinute}" />
+            <TextBlock Name="PART_MinuteSupportingText"
+                       Grid.Row="1"
+                       Grid.Column="2"
+                       Classes="BodySmall"
+                       Foreground="{DynamicResource OnSurfaceVariant}"
+                       Margin="0,4,0,0"
+                       MaxWidth="{DynamicResource MaterialTimePickerInputWidth}"
+                       TextWrapping="Wrap"
+                       Text="{TemplateBinding MinuteSupportingText}" />
+            <theme:PeriodSelector Name="PART_Period"
+                                  Grid.Column="3"
+                                  Width="{DynamicResource MaterialTimePickerPeriodWidth}"
+                                  Height="{DynamicResource MaterialTimePickerInputHeight}"
+                                  Margin="{DynamicResource MaterialTimePickerPeriodMargin}" />
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+
+      <Style Selector="^:h24 /template/ theme|PeriodSelector#PART_Period">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector="^:hour-error /template/ theme|TimeInputBox#PART_Hour">
+        <Setter Property="BorderBrush" Value="{DynamicResource Error}" />
+      </Style>
+      <Style Selector="^:hour-error /template/ TextBlock#PART_HourSupportingText">
+        <Setter Property="Foreground" Value="{DynamicResource Error}" />
+      </Style>
+      <Style Selector="^:minute-error /template/ theme|TimeInputBox#PART_Minute">
+        <Setter Property="BorderBrush" Value="{DynamicResource Error}" />
+      </Style>
+      <Style Selector="^:minute-error /template/ TextBlock#PART_MinuteSupportingText">
+        <Setter Property="Foreground" Value="{DynamicResource Error}" />
+      </Style>
+    </ControlTheme>
+
+  </Styles.Resources>
+
+</Styles>

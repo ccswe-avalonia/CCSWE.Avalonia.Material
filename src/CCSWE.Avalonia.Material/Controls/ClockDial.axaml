@@ -1,0 +1,32 @@
+<!--
+  ClockDial (internal): the time picker's clock face (Compose TimePickerTokens ClockDial*). SurfaceContainerHighest face,
+  OnSurface BodyLarge numbers, Primary handle, track and center dot, OnPrimary number under the handle. ClockDial.cs
+  draws it; this theme sets the sizes and brushes and names the dial for accessibility.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:theme="using:CCSWE.Avalonia.Material">
+
+  <Styles.Resources>
+
+    <ControlTheme x:Key="{x:Type theme:ClockDial}" TargetType="theme:ClockDial">
+      <Setter Property="Width" Value="{DynamicResource MaterialTimePickerDialSize}" />
+      <Setter Property="Height" Value="{DynamicResource MaterialTimePickerDialSize}" />
+      <Setter Property="HandleSize" Value="{DynamicResource MaterialTimePickerDialHandleSize}" />
+      <Setter Property="TrackWidth" Value="{DynamicResource MaterialTimePickerDialTrackWidth}" />
+      <Setter Property="CenterSize" Value="{DynamicResource MaterialTimePickerDialCenterSize}" />
+      <Setter Property="LabelFontSize" Value="{DynamicResource FontSizeBodyLarge}" />
+      <Setter Property="TextElement.FontFamily" Value="{DynamicResource BodyFontFamily}" />
+      <Setter Property="FaceBrush" Value="{DynamicResource SurfaceContainerHighest}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnSurface}" />
+      <Setter Property="HandleBrush" Value="{DynamicResource Primary}" />
+      <Setter Property="HandleForeground" Value="{DynamicResource OnPrimary}" />
+      <Setter Property="AutomationProperties.Name" Value="{DynamicResource StringTimePickerHourSelection}" />
+      <Style Selector="^:minutes">
+        <Setter Property="AutomationProperties.Name" Value="{DynamicResource StringTimePickerMinuteSelection}" />
+      </Style>
+    </ControlTheme>
+
+  </Styles.Resources>
+
+</Styles>

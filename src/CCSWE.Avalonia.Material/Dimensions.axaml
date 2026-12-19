@@ -140,4 +140,46 @@
   <Thickness x:Key="MaterialDatePickerInputPadding">24,10,24,0</Thickness>
   <Thickness x:Key="MaterialDatePickerInputPaddingCompact">24,6,24,0</Thickness>
 
+  <!-- Time picker (Compose TimePickerTokens / TimeInputTokens). The dial's number rings sit at 101/256 and 69/256 of
+       its size (ClockDial.cs). Landscape: the dialog host's viewport is wider than tall and shorter than this. -->
+  <x:Double x:Key="MaterialTimePickerDialSize">256</x:Double>
+  <x:Double x:Key="MaterialTimePickerDialSizeCompact">224</x:Double>
+  <x:Double x:Key="MaterialTimePickerDialHandleSize">48</x:Double>
+  <x:Double x:Key="MaterialTimePickerDialHandleSizeCompact">40</x:Double>
+  <x:Double x:Key="MaterialTimePickerDialTrackWidth">2</x:Double>
+  <x:Double x:Key="MaterialTimePickerDialCenterSize">8</x:Double>
+  <x:Double x:Key="MaterialTimePickerSelectorWidth">96</x:Double>
+  <x:Double x:Key="MaterialTimePickerSelectorWidthCompact">80</x:Double>
+  <x:Double x:Key="MaterialTimePickerSelectorHeight">80</x:Double>
+  <x:Double x:Key="MaterialTimePickerSelectorHeightCompact">64</x:Double>
+  <x:Double x:Key="MaterialTimePickerSelectorFontSize">57</x:Double>
+  <x:Double x:Key="MaterialTimePickerSelectorFontSizeCompact">45</x:Double>
+  <x:Double x:Key="MaterialTimePickerInputWidth">96</x:Double>
+  <x:Double x:Key="MaterialTimePickerInputWidthCompact">80</x:Double>
+  <x:Double x:Key="MaterialTimePickerInputHeight">72</x:Double>
+  <x:Double x:Key="MaterialTimePickerInputHeightCompact">56</x:Double>
+  <x:Double x:Key="MaterialTimePickerInputFontSize">45</x:Double>
+  <x:Double x:Key="MaterialTimePickerInputFontSizeCompact">36</x:Double>
+  <x:Double x:Key="MaterialTimePickerPeriodWidth">52</x:Double>
+  <x:Double x:Key="MaterialTimePickerPeriodWidthCompact">48</x:Double>
+  <x:Double x:Key="MaterialTimePickerPeriodLandscapeWidth">216</x:Double>
+  <x:Double x:Key="MaterialTimePickerPeriodLandscapeWidthCompact">176</x:Double>
+  <x:Double x:Key="MaterialTimePickerPeriodLandscapeHeight">38</x:Double>
+  <x:Double x:Key="MaterialTimePickerPeriodLandscapeHeightCompact">32</x:Double>
+  <x:Double x:Key="MaterialTimePickerSeparatorWidth">24</x:Double>
+  <x:Double x:Key="MaterialTimePickerSeparatorWidthCompact">16</x:Double>
+  <Thickness x:Key="MaterialTimePickerPeriodMargin">12,0,0,0</Thickness>
+  <Thickness x:Key="MaterialTimePickerPeriodMarginCompact">8,0,0,0</Thickness>
+  <Thickness x:Key="MaterialTimePickerPeriodLandscapeMargin">0,12,0,0</Thickness>
+  <Thickness x:Key="MaterialTimePickerPeriodLandscapeMarginCompact">0,8,0,0</Thickness>
+  <Thickness x:Key="MaterialTimePickerLandscapeDialMargin">52,0,0,0</Thickness>
+  <Thickness x:Key="MaterialTimePickerLandscapeDialMarginCompact">32,0,0,0</Thickness>
+  <x:Double x:Key="MaterialTimePickerLandscapeMaxHeight">560</x:Double>
+  <x:Double x:Key="MaterialTimePickerLandscapeMinWidth">572</x:Double>
+  <x:Double x:Key="MaterialTimePickerLandscapeMinWidthCompact">480</x:Double>
+  <Thickness x:Key="MaterialTimePickerPadding">24,20,24,24</Thickness>
+  <Thickness x:Key="MaterialTimePickerPaddingCompact">24,12,24,12</Thickness>
+  <Thickness x:Key="MaterialTimePickerDialMargin">0,36,0,0</Thickness>
+  <Thickness x:Key="MaterialTimePickerDialMarginCompact">0,16,0,0</Thickness>
+
 </ResourceDictionary>

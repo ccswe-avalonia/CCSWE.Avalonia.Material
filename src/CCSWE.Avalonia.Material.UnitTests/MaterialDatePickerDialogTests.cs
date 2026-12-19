@@ -212,7 +212,7 @@ public class MaterialDatePickerDialogTests
 
             Assert.That(content.InputMode, Is.EqualTo(MaterialDateInputMode.Input));
             Assert.That(content.Input!.Text, Is.EqualTo("12/18/2026"));
-            Assert.That(content.Input.CaretIndex, Is.EqualTo(10));
+            Assert.That((content.Input.CaretIndex, content.Input.SelectionStart, content.Input.SelectionEnd), Is.EqualTo((10, 10, 10)));
             Assert.That(Focused(window), Is.SameAs(content.Input));
             Assert.That(AutomationProperties.GetName(toggle), Is.EqualTo("Switch to calendar input mode"));
             Assert.That(content.Headline, Is.EqualTo("Dec 18, 2026"));

@@ -1,0 +1,38 @@
+<!--
+  MaterialTimePicker: a read-only text field (TextBox themes: Outlined, or Filled with the Filled class; no soft
+  keyboard) showing the time, with a trailing clock button; the field and the button open the time picker.
+  MaterialTimePicker.cs copies the Outlined, Filled and Compact classes onto the text field.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:theme="using:CCSWE.Avalonia.Material">
+
+  <Styles.Resources>
+
+    <ControlTheme x:Key="{x:Type theme:MaterialTimePicker}" TargetType="theme:MaterialTimePicker">
+      <Setter Property="Label" Value="{DynamicResource StringTimeInputLabel}" />
+      <Setter Property="Template">
+        <ControlTemplate TargetType="theme:MaterialTimePicker">
+          <TextBox Name="PART_TextBox"
+                   IsReadOnly="True"
+                   InputMethod.IsInputMethodEnabled="False"
+                   CaretBrush="Transparent"
+                   PlaceholderText="{TemplateBinding Label}"
+                   AutomationProperties.Name="{TemplateBinding Label}">
+            <TextBox.InnerRightContent>
+              <Button Name="PART_Button"
+                      Classes="Icon"
+                      Focusable="False"
+                      AutomationProperties.Name="{DynamicResource StringTimePickerDialogTitle}">
+                <PathIcon Theme="{DynamicResource Material_SymbolTheme}"
+                          Data="{DynamicResource Material_IconSchedule}" />
+              </Button>
+            </TextBox.InnerRightContent>
+          </TextBox>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+
+  </Styles.Resources>
+
+</Styles>
