@@ -25,7 +25,7 @@ A merge to master publishes to NuGet, and CI runs only on PRs that target master
 - **Naming:** every custom control gets the `Material*` prefix. Existing ones are renamed, with the old names kept as obsolete subclasses.
 - **Value types:** `DateOnly?` / `TimeOnly?`. The range is a start and an end `DateOnly?`.
 - **Range picker:** ships, built last. It's the one part that can slip to a follow-up.
-- **Demo heads:** the Demo is split into shared code (pages, scaffolding, layouts) with thin desktop, Android and browser hosts. All heads are in the main solution, and CI builds them: the shared workflow gets a `workloads` input (task 0). Pickers are verified on all three. No iOS, since it needs a Mac.
+- **Demo heads:** the Demo is split into shared code (pages, scaffolding, layouts) with thin desktop, Android and browser hosts. All heads are in the main solution, and CI builds them: CI passes `workloads: android wasm-tools` (ccswe-apps/actions v1.8.0). Pickers are verified on all three. No iOS, since it needs a Mac.
 - **Dialog host:** internal for now, built so a later public `MaterialDialog` can sit on it. Avalonia has no dialog host of its own (see "Hosting").
 - **Conventions:** set the custom-control conventions now, as the first task.
 
@@ -237,4 +237,4 @@ Task 2b checks these on the Android emulator and in Chrome.
 
 ## Tasks
 
-Ordered task files: `m3-pickers-1a-*.md` through `m3-pickers-7-*.md` in this folder. Task 0 is in `ccswe-apps/actions`. Each task starts by merging master into this branch, is planned in its own session, and ends with a build, targeted tests, one review and a commit; delete its file when done. Delete this overview in the release task.
+Ordered task files: `m3-pickers-1a-*.md` through `m3-pickers-7-*.md` in this folder. Each task starts by merging master into this branch, is planned in its own session, and ends with a build, targeted tests, one review and a commit; delete its file when done. Delete this overview in the release task.
