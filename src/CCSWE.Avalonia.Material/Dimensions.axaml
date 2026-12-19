@@ -101,4 +101,15 @@
   <Thickness x:Key="SwitchLabelMargin">4,0,0,0</Thickness>
   <Thickness x:Key="SwitchLabelMarginCompact">5,0,0,0</Thickness>
 
+  <!-- Picker dialogs (PickerDialogSurface) -->
+  <Thickness x:Key="PickerDialogTitlePadding">24,16,12,0</Thickness>
+  <Thickness x:Key="PickerDialogTitlePaddingCompact">24,12,12,0</Thickness>
+  <Thickness x:Key="PickerDialogHeadlinePadding">24,0,12,12</Thickness>
+  <Thickness x:Key="PickerDialogHeadlinePaddingCompact">24,0,12,8</Thickness>
+  <Thickness x:Key="PickerDialogTogglePadding">0,0,12,12</Thickness>
+  <Thickness x:Key="PickerDialogTogglePaddingCompact">0,0,12,8</Thickness>
+  <Thickness x:Key="PickerDialogActionsPadding">0,0,6,8</Thickness>
+  <Thickness x:Key="PickerDialogActionsPaddingCompact">0,0,6,4</Thickness>
+  <Thickness x:Key="PickerDialogActionSpacing">8,0,0,0</Thickness>
+
 </ResourceDictionary>

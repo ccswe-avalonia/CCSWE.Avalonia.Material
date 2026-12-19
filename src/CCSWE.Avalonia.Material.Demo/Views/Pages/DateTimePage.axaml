@@ -6,42 +6,102 @@
              x:DataType="vm:MainViewModel">
         <StackPanel Spacing="24" Margin="32,24,32,48">
             <TextBlock Classes="HeadlineSmall" Text="Date &amp; time" />
-            <Border Classes="Card Outlined">
-                <StackPanel Spacing="16">
-                    <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}"
-                               TextWrapping="Wrap"
-                               Text="M3 Outlined fields with a trailing icon (density-aware). CalendarDatePicker opens an M3 docked date picker (type or pick a date); the DatePicker and TimePicker wheels follow M3 Expressive's scrolling time picker." />
+            <TabControl>
+                <TabItem Header="Material">
+                    <StackPanel Spacing="24" Margin="0,24,0,0">
+                    <Border Classes="Card Outlined">
+                        <StackPanel Spacing="16">
+                            <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="CALENDAR (MaterialCalendar)" />
+                            <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}" Text="Not built yet." />
+                        </StackPanel>
+                    </Border>
 
-                    <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="PICKERS (DatePicker / TimePicker / CalendarDatePicker)" />
-                    <WrapPanel ItemSpacing="12" LineSpacing="12">
-                        <DatePicker VerticalAlignment="Center" />
-                        <TimePicker VerticalAlignment="Center" />
-                        <CalendarDatePicker VerticalAlignment="Center" Width="220" />
-                    </WrapPanel>
+                    <Border Classes="Card Outlined">
+                        <StackPanel Spacing="16">
+                            <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="DATE (MaterialDatePicker)" />
+                            <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}" Text="Not built yet." />
+                        </StackPanel>
+                    </Border>
 
-                    <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="COMPACT (.Compact class)" />
-                    <WrapPanel ItemSpacing="12" LineSpacing="12">
-                        <DatePicker Classes="Compact" VerticalAlignment="Center" />
-                        <TimePicker Classes="Compact" VerticalAlignment="Center" />
-                    </WrapPanel>
+                    <Border Classes="Card Outlined">
+                        <StackPanel Spacing="16">
+                            <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="TIME (MaterialTimePicker)" />
+                            <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}" Text="Not built yet." />
+                        </StackPanel>
+                    </Border>
 
-                    <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="VARIANTS (24-hour / seconds / placeholder)" />
-                    <WrapPanel ItemSpacing="12" LineSpacing="12">
-                        <TimePicker ClockIdentifier="24HourClock" VerticalAlignment="Center" />
-                        <TimePicker UseSeconds="True" VerticalAlignment="Center" />
-                        <CalendarDatePicker PlaceholderText="Date" VerticalAlignment="Center" Width="220" />
-                    </WrapPanel>
+                    <Border Classes="Card Outlined">
+                        <StackPanel Spacing="16">
+                            <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="RANGE (MaterialDateRangePicker)" />
+                            <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}" Text="Not built yet." />
+                        </StackPanel>
+                    </Border>
 
-                    <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="DISABLED" />
-                    <WrapPanel ItemSpacing="12" LineSpacing="12">
-                        <DatePicker IsEnabled="False" VerticalAlignment="Center" />
-                        <TimePicker IsEnabled="False" VerticalAlignment="Center" />
-                        <CalendarDatePicker IsEnabled="False" VerticalAlignment="Center" Width="220" />
-                    </WrapPanel>
+                    <!-- Temporary: task 4a replaces this card with the date picker dialog. -->
+                    <Border Classes="Card Outlined">
+                        <StackPanel Spacing="16">
+                            <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="DIALOG HOST (temporary)" />
+                            <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}"
+                                       TextWrapping="Wrap"
+                                       Text="The modal host and picker dialog chrome the Material pickers share. Esc, Back and a scrim tap cancel." />
+                            <WrapPanel ItemSpacing="12" LineSpacing="12">
+                                <Button Classes="Outlined" Content="Toggle in header" Click="OnHeaderToggleClick" />
+                                <Button Classes="Outlined" Content="Toggle in actions" Click="OnActionsToggleClick" />
+                                <Button Classes="Outlined" Content="Popups inside" Click="OnPopupsClick" />
+                                <Button Classes="Outlined" Content="From a flyout">
+                                    <Button.Flyout>
+                                        <Flyout>
+                                            <Button Content="Open dialog" Click="OnHeaderToggleClick" />
+                                        </Flyout>
+                                    </Button.Flyout>
+                                </Button>
+                            </WrapPanel>
+                            <TextBlock x:Name="DialogResult" Classes="BodyMedium" Text="Result: none" />
+                        </StackPanel>
+                    </Border>
+                    </StackPanel>
+                </TabItem>
+                <TabItem Header="Stock">
+                    <StackPanel Spacing="24" Margin="0,24,0,0">
+                    <Border Classes="Card Outlined">
+                        <StackPanel Spacing="16">
+                            <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}"
+                                       TextWrapping="Wrap"
+                                       Text="M3 Outlined fields with a trailing icon (density-aware). CalendarDatePicker opens an M3 docked date picker (type or pick a date); the DatePicker and TimePicker wheels follow M3 Expressive's scrolling time picker." />
 
-                    <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="CALENDAR (inline)" />
-                    <Calendar HorizontalAlignment="Left" />
-                </StackPanel>
-            </Border>
+                            <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="PICKERS (DatePicker / TimePicker / CalendarDatePicker)" />
+                            <WrapPanel ItemSpacing="12" LineSpacing="12">
+                                <DatePicker VerticalAlignment="Center" />
+                                <TimePicker VerticalAlignment="Center" />
+                                <CalendarDatePicker VerticalAlignment="Center" Width="220" />
+                            </WrapPanel>
+
+                            <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="COMPACT (.Compact class)" />
+                            <WrapPanel ItemSpacing="12" LineSpacing="12">
+                                <DatePicker Classes="Compact" VerticalAlignment="Center" />
+                                <TimePicker Classes="Compact" VerticalAlignment="Center" />
+                            </WrapPanel>
+
+                            <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="VARIANTS (24-hour / seconds / placeholder)" />
+                            <WrapPanel ItemSpacing="12" LineSpacing="12">
+                                <TimePicker ClockIdentifier="24HourClock" VerticalAlignment="Center" />
+                                <TimePicker UseSeconds="True" VerticalAlignment="Center" />
+                                <CalendarDatePicker PlaceholderText="Date" VerticalAlignment="Center" Width="220" />
+                            </WrapPanel>
+
+                            <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="DISABLED" />
+                            <WrapPanel ItemSpacing="12" LineSpacing="12">
+                                <DatePicker IsEnabled="False" VerticalAlignment="Center" />
+                                <TimePicker IsEnabled="False" VerticalAlignment="Center" />
+                                <CalendarDatePicker IsEnabled="False" VerticalAlignment="Center" Width="220" />
+                            </WrapPanel>
+
+                            <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="CALENDAR (inline)" />
+                            <Calendar HorizontalAlignment="Left" />
+                        </StackPanel>
+                    </Border>
+                    </StackPanel>
+                </TabItem>
+            </TabControl>
         </StackPanel>
 </views:GalleryPage>

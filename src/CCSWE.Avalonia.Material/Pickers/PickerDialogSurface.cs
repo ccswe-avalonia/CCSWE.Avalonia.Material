@@ -1,0 +1,152 @@
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Controls.Metadata;
+using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
+using Avalonia.Interactivity;
+
+namespace CCSWE.Avalonia.Material;
+
+internal enum PickerModeTogglePlacement
+{
+    Header,
+    Actions,
+}
+
+/// <summary>
+/// The M3 picker dialog chrome shared by the date, time and range dialogs: title, headline, a mode toggle in the
+/// header (date) or the action row (time), the content, and Cancel/OK. OK and Cancel raise
+/// <see cref="DialogHost"/>'s confirm and cancel events.
+/// </summary>
+[TemplatePart(ActionsTogglePart, typeof(ContentPresenter))]
+[TemplatePart(CancelButtonPart, typeof(Button))]
+[TemplatePart(ConfirmButtonPart, typeof(Button))]
+[TemplatePart(HeaderTogglePart, typeof(ContentPresenter))]
+[PseudoClasses(ToggleInActionsPseudoClass)]
+internal sealed class PickerDialogSurface : ContentControl
+{
+    public const string ActionsTogglePart = "PART_ActionsToggle";
+    public const string CancelButtonPart = "PART_CancelButton";
+    public const string ConfirmButtonPart = "PART_ConfirmButton";
+    public const string HeaderTogglePart = "PART_HeaderToggle";
+    public const string ToggleInActionsPseudoClass = ":toggle-in-actions";
+
+    public static readonly StyledProperty<string?> CancelTextProperty =
+        AvaloniaProperty.Register<PickerDialogSurface, string?>(nameof(CancelText));
+
+    public static readonly StyledProperty<string?> ConfirmTextProperty =
+        AvaloniaProperty.Register<PickerDialogSurface, string?>(nameof(ConfirmText));
+
+    public static readonly StyledProperty<object?> HeadlineProperty =
+        AvaloniaProperty.Register<PickerDialogSurface, object?>(nameof(Headline));
+
+    public static readonly StyledProperty<bool> IsConfirmEnabledProperty =
+        AvaloniaProperty.Register<PickerDialogSurface, bool>(nameof(IsConfirmEnabled), true);
+
+    public static readonly StyledProperty<object?> ModeToggleProperty =
+        AvaloniaProperty.Register<PickerDialogSurface, object?>(nameof(ModeToggle));
+
+    public static readonly StyledProperty<PickerModeTogglePlacement> ModeTogglePlacementProperty =
+        AvaloniaProperty.Register<PickerDialogSurface, PickerModeTogglePlacement>(nameof(ModeTogglePlacement));
+
+    public static readonly StyledProperty<string?> TitleProperty =
+        AvaloniaProperty.Register<PickerDialogSurface, string?>(nameof(Title));
+
+    private ContentPresenter? _actionsToggle;
+    private Button? _cancelButton;
+    private Button? _confirmButton;
+    private ContentPresenter? _headerToggle;
+
+    static PickerDialogSurface()
+    {
+        TitleProperty.Changed.AddClassHandler<PickerDialogSurface>((surface, e) =>
+            AutomationProperties.SetName(surface, e.GetNewValue<string?>()));
+        ModeTogglePlacementProperty.Changed.AddClassHandler<PickerDialogSurface>((surface, _) =>
+            surface.UpdateModeToggle());
+        ModeToggleProperty.Changed.AddClassHandler<PickerDialogSurface>((surface, _) => surface.UpdateModeToggle());
+    }
+
+    public string? CancelText
+    {
+        get => GetValue(CancelTextProperty);
+        set => SetValue(CancelTextProperty, value);
+    }
+
+    public string? ConfirmText
+    {
+        get => GetValue(ConfirmTextProperty);
+        set => SetValue(ConfirmTextProperty, value);
+    }
+
+    public object? Headline
+    {
+        get => GetValue(HeadlineProperty);
+        set => SetValue(HeadlineProperty, value);
+    }
+
+    /// <summary>Whether OK is enabled; false while the content's input is invalid.</summary>
+    public bool IsConfirmEnabled
+    {
+        get => GetValue(IsConfirmEnabledProperty);
+        set => SetValue(IsConfirmEnabledProperty, value);
+    }
+
+    public object? ModeToggle
+    {
+        get => GetValue(ModeToggleProperty);
+        set => SetValue(ModeToggleProperty, value);
+    }
+
+    public PickerModeTogglePlacement ModeTogglePlacement
+    {
+        get => GetValue(ModeTogglePlacementProperty);
+        set => SetValue(ModeTogglePlacementProperty, value);
+    }
+
+    public string? Title
+    {
+        get => GetValue(TitleProperty);
+        set => SetValue(TitleProperty, value);
+    }
+
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+
+        _cancelButton?.Click -= OnCancelClick;
+        _confirmButton?.Click -= OnConfirmClick;
+
+        _cancelButton = e.NameScope.Find<Button>(CancelButtonPart);
+        _confirmButton = e.NameScope.Find<Button>(ConfirmButtonPart);
+        _headerToggle = e.NameScope.Find<ContentPresenter>(HeaderTogglePart);
+        _actionsToggle = e.NameScope.Find<ContentPresenter>(ActionsTogglePart);
+
+        _cancelButton?.Click += OnCancelClick;
+        _confirmButton?.Click += OnConfirmClick;
+
+        UpdateModeToggle();
+    }
+
+    private void OnCancelClick(object? sender, RoutedEventArgs e) =>
+        RaiseEvent(new RoutedEventArgs(DialogHost.CancelRequestedEvent));
+
+    private void OnConfirmClick(object? sender, RoutedEventArgs e)
+    {
+        if (IsConfirmEnabled)
+        {
+            RaiseEvent(new RoutedEventArgs(DialogHost.ConfirmRequestedEvent));
+        }
+    }
+
+    // One control can't sit in two presenters: empty the one losing it before filling the other.
+    private void UpdateModeToggle()
+    {
+        var inActions = ModeTogglePlacement == PickerModeTogglePlacement.Actions;
+        PseudoClasses.Set(ToggleInActionsPseudoClass, inActions);
+
+        var (from, to) = inActions ? (_headerToggle, _actionsToggle) : (_actionsToggle, _headerToggle);
+        from?.Content = null;
+        to?.Content = ModeToggle;
+    }
+}

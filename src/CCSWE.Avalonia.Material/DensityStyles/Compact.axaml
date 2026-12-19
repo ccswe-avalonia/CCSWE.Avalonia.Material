@@ -52,4 +52,10 @@
   <!-- Page-shell tab header (TabbedPage defines its own base key locally; shadow it here) -->
   <x:Double x:Key="TabbedPageTabItemHeaderMinHeight">40</x:Double>
 
+  <!-- Picker dialogs -->
+  <Thickness x:Key="PickerDialogTitlePadding">24,12,12,0</Thickness>
+  <Thickness x:Key="PickerDialogHeadlinePadding">24,0,12,8</Thickness>
+  <Thickness x:Key="PickerDialogTogglePadding">0,0,12,8</Thickness>
+  <Thickness x:Key="PickerDialogActionsPadding">0,0,6,4</Thickness>
+
 </ResourceDictionary>

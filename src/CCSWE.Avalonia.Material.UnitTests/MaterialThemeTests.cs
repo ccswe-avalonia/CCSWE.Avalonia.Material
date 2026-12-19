@@ -38,6 +38,8 @@ public class MaterialThemeTests
         ("MaterialBadgedPanel", () => new MaterialBadgedPanel { Children = { new PathIcon(), new MaterialBadge { Content = "1" } } }),
         ("MaterialDivider.Plain", () => new MaterialDivider()),
         ("MaterialDivider.Header", () => new MaterialDivider { Header = "Section" }),
+        ("PickerDialogSurface.Header", () => new PickerDialogSurface { Title = "Select date", Headline = "Dec 18", ModeToggle = new Button(), Content = new TextBlock() }),
+        ("PickerDialogSurface.Actions", () => new PickerDialogSurface { Title = "Select time", ModeToggle = new Button(), ModeTogglePlacement = PickerModeTogglePlacement.Actions, IsConfirmEnabled = false }),
         ("CheckBox", () => new CheckBox { Content = "Check" }),
         ("CheckBox.Checked", () => new CheckBox { Content = "Check", IsChecked = true }),
         ("CheckBox.Indeterminate", () => new CheckBox { Content = "Check", IsThreeState = true, IsChecked = null }),

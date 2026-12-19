@@ -1,0 +1,42 @@
+<!--
+  DialogHost (internal): a modal dialog in the window's overlay layer. The scrim fills the layer, system bars
+  and cutout included; the content is inset by the safe area and the open input pane (DialogHost.cs), and
+  scrolls when it doesn't fit (landscape with the keyboard); the viewer has no background, so presses
+  beside the content reach the scrim. The overlay inherits the window's theme variant,
+  so the template applies the owner's.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:theme="using:CCSWE.Avalonia.Material">
+
+  <Styles.Resources>
+
+    <ControlTheme x:Key="{x:Type theme:DialogHost}" TargetType="theme:DialogHost">
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="KeyboardNavigation.TabNavigation" Value="Cycle" />
+      <Setter Property="Template">
+        <ControlTemplate TargetType="theme:DialogHost">
+          <ThemeVariantScope RequestedThemeVariant="{TemplateBinding OwnerThemeVariant}">
+            <Panel>
+              <Border Name="PART_Scrim" Background="{DynamicResource Scrim32}" />
+              <ScrollViewer Name="PART_ScrollViewer"
+                            Margin="{TemplateBinding Padding}"
+                            Background="{x:Null}"
+                            HorizontalScrollBarVisibility="Disabled"
+                            VerticalScrollBarVisibility="Auto">
+                <ContentPresenter Name="PART_ContentPresenter"
+                                  Content="{TemplateBinding Content}"
+                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+              </ScrollViewer>
+            </Panel>
+          </ThemeVariantScope>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+
+  </Styles.Resources>
+
+</Styles>

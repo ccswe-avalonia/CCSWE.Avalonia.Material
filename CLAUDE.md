@@ -104,7 +104,7 @@ Projects in `src/CCSWE.Avalonia.Material.slnx`:
   - `Base/*.axaml` — the interim structural-infra forks (Window/popups/SplitView/overlay hosts, all M3-recolored) + the `BaseAliases`/`SimplePalette`/`Strings` shims. *[library-owned; shrinking — see `Base/README.md`]*
   - `Assets/Fonts/` — the embedded OFL TTFs for the families `Fonts.axaml` references by name (`fetch-fonts.sh` / `.ps1` download them).
 - **`CCSWE.Avalonia.Material.UnitTests`** — NUnit + Avalonia headless tests (solution folder `/tests/`); see Testing.
-- **`CCSWE.Avalonia.Material.Demo`** — the gallery, shared by the platform heads: `App` (wires `<theme:MaterialTheme/>`), the `MainView` shell (navigation per M3 window size class; theme, contrast and density toggles; the record-mode tour) and the pages. It is the **visual verification harness**; keep it in sync when adding controls.
+- **`CCSWE.Avalonia.Material.Demo`** — the gallery, shared by the platform heads: `App` (wires `<theme:MaterialTheme/>`), the `MainView` shell (navigation per M3 window size class; theme, contrast and density toggles; the record-mode tour) and the pages. It is the **visual verification harness**; keep it in sync when adding controls. Until the modal date picker lands, it sees the library's internals (`InternalsVisibleTo`) for a temporary dialog host card on `DateTimePage`.
 - **`CCSWE.Avalonia.Material.Demo.Desktop`** — the desktop head: `Program` (`--overlay-popups`) and a `MainWindow` around `MainView`.
 - **`CCSWE.Avalonia.Material.Demo.Android`** / **`.Demo.Browser`** — the Android and WebAssembly heads: the single-view lifetime shows `MainView`. The browser head reads `DemoOptions` from the query string.
 

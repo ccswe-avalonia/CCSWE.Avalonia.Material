@@ -80,6 +80,7 @@
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/ComboBox.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/CommandBar.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/ContentPage.axaml" />
+  <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/DialogHost.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/DrawerPage.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/DropDownButton.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/Expander.axaml" />
@@ -101,6 +102,7 @@
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/NavigationPage.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/NotificationCard.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/NumericUpDown.axaml" />
+  <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/PickerDialogSurface.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/PipsPager.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/ProgressBar.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/RadioButton.axaml" />
