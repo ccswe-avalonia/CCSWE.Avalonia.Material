@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -28,6 +29,7 @@ public partial class MainView : UserControl
     private WindowSizeClass? _sizeClass;
     private bool _railPreferred;
     private bool _tourStarted;
+    private TopLevel? _topLevel;
 
     public MainView() : this(null, null)
     {
@@ -190,14 +192,57 @@ public partial class MainView : UserControl
         }
     }
 
-    // The compact flyout drawer closes once a destination is picked. (Also raised while the XAML
-    // loads, before Shell is assigned.)
-    private void OnNavSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    // The compact flyout drawer closes once a destination is picked, the current one included
+    // (Tapped), and on Back. (SelectionChanged is also raised while the XAML loads, before Shell
+    // is assigned.) Android delivers Back as an Escape key-down before BackRequested; left alone,
+    // the SplitView closes the pane on that Escape and the unhandled BackRequested then leaves the
+    // app, so on Android the shell holds that Escape back and BackRequested closes the drawer.
+    private void OnNavSelectionChanged(object? sender, SelectionChangedEventArgs e) => CloseFlyout();
+
+    private void OnNavTapped(object? sender, TappedEventArgs e) => CloseFlyout();
+
+    private void OnBackRequested(object? sender, RoutedEventArgs e) => e.Handled |= CloseFlyout();
+
+    private void OnTopLevelKeyDown(object? sender, KeyEventArgs e)
     {
-        if (Shell is { DrawerBehavior: DrawerBehavior.Flyout } shell)
+        if (OperatingSystem.IsAndroid() && e.Key == Key.Escape && Shell is { DrawerBehavior: DrawerBehavior.Flyout, IsOpen: true })
         {
-            shell.IsOpen = false;
+            e.Handled = true;
         }
+    }
+
+    private bool CloseFlyout()
+    {
+        if (Shell is not { DrawerBehavior: DrawerBehavior.Flyout, IsOpen: true } shell)
+        {
+            return false;
+        }
+
+        shell.IsOpen = false;
+        return true;
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _topLevel = TopLevel.GetTopLevel(this);
+        if (_topLevel is not null)
+        {
+            _topLevel.BackRequested += OnBackRequested;
+            _topLevel.AddHandler(KeyDownEvent, OnTopLevelKeyDown, RoutingStrategies.Tunnel);
+        }
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        if (_topLevel is not null)
+        {
+            _topLevel.BackRequested -= OnBackRequested;
+            _topLevel.RemoveHandler(KeyDownEvent, OnTopLevelKeyDown);
+            _topLevel = null;
+        }
+
+        base.OnDetachedFromVisualTree(e);
     }
 
     // Show a full-view countdown during the start delay (so an external recorder can be armed),

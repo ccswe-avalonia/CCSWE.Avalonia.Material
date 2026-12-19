@@ -7,6 +7,7 @@
         contract: Content = the icon, Tag = the label string.
     B)  the {x:Type DrawerPage} ControlTheme - the full container template + M3 pane/
         header/footer surfaces, scrim, and M3 pane/rail widths.
+    The template's menu toggles wear M3IconButton (Button.axaml): M3 standard icon buttons.
   Both item themes are KEYED (applied via ItemContainerTheme), so they don't collide
   with the global {x:Type ListBoxItem}.
 -->
@@ -15,6 +16,10 @@
 
   <Styles.Resources>
     <x:Double x:Key="NavigationControlNavBarHeight">48</x:Double>
+    <ItemsPanelTemplate x:Key="M3NavigationItemsPanel">
+      <StackPanel />
+    </ItemsPanelTemplate>
+
 
 <!-- A) The M3 navigation-drawer destination. KEYED (not {x:Type ListBoxItem}). -->
     <ControlTheme x:Key="M3NavigationDrawerItem" TargetType="ListBoxItem">
@@ -191,14 +196,18 @@
             <SplitView.Pane>
               <DockPanel Background="{TemplateBinding DrawerBackground}">
                 <!-- Compact-mode toggle: visible only in CompactOverlay/CompactInline. -->
+                <!-- The rail-wide slot centers the 40dp toggle over the rail's destinations. -->
+                <Panel Name="PART_CompactPaneSlot"
+                       IsVisible="{Binding #PART_CompactPaneToggle.IsVisible}"
+                       DockPanel.Dock="Top"
+                       HorizontalAlignment="Left"
+                       Width="{TemplateBinding CompactDrawerLength}">
                 <ToggleButton Name="PART_CompactPaneToggle"
-                              DockPanel.Dock="Top"
+                              Theme="{StaticResource M3IconButton}"
                               IsChecked="{Binding #PART_SplitView.IsPaneOpen, Mode=TwoWay}"
-                              Background="Transparent"
                               IsVisible="False"
-                              HorizontalAlignment="Left"
-                              Width="{TemplateBinding CompactDrawerLength}"
-                              Height="{TemplateBinding CompactDrawerLength}"
+                              HorizontalAlignment="Center"
+                              Margin="0,8"
                               AutomationProperties.Name="Toggle navigation drawer"
                               ToolTip.Tip="Toggle navigation drawer">
                   <Panel>
@@ -217,6 +226,7 @@
                       VerticalAlignment="Center" />
                   </Panel>
                 </ToggleButton>
+                </Panel>
                 <ContentPresenter Name="PART_DrawerHeader"
                                   DockPanel.Dock="Top"
                                   Content="{TemplateBinding DrawerHeader}"
@@ -243,14 +253,14 @@
               <DockPanel Name="PART_ContentDock">
                 <Border
                   Name="PART_TopBar"
-                  Padding="5"
+                  Padding="4"
                   Height="{DynamicResource NavigationControlNavBarHeight}"
                   Background="{DynamicResource Surface}"
                   DockPanel.Dock="Top">
                   <DockPanel HorizontalAlignment="Stretch">
                     <ToggleButton x:Name="PART_PaneButton"
+                                  Theme="{StaticResource M3IconButton}"
                                   IsChecked="{Binding #PART_SplitView.IsPaneOpen, Mode=TwoWay}"
-                                  Background="Transparent"
                                   DockPanel.Dock="Left"
                                   AutomationProperties.Name="Toggle navigation drawer"
                                   ToolTip.Tip="Toggle navigation drawer">
@@ -284,15 +294,15 @@
                 </Border>
                 <Border
                   Name="PART_BottomBar"
-                  Padding="5"
+                  Padding="4"
                   Height="{DynamicResource NavigationControlNavBarHeight}"
                   Background="{DynamicResource Surface}"
                   DockPanel.Dock="Bottom"
                   IsVisible="False">
                   <DockPanel HorizontalAlignment="Stretch">
                     <ToggleButton x:Name="PART_BottomPaneButton"
+                                  Theme="{StaticResource M3IconButton}"
                                   IsChecked="{Binding #PART_SplitView.IsPaneOpen, Mode=TwoWay}"
-                                  Background="Transparent"
                                   DockPanel.Dock="Left"
                                   AutomationProperties.Name="Toggle navigation drawer"
                                   ToolTip.Tip="Toggle navigation drawer">
@@ -398,10 +408,10 @@
       </Style>
 
       <!-- Horizontal pane (Bottom/Top): compact toggle must dock Left so drawer content can fill the rest -->
-      <Style Selector="^:placement-bottom /template/ ToggleButton#PART_CompactPaneToggle">
+      <Style Selector="^:placement-bottom /template/ Panel#PART_CompactPaneSlot">
         <Setter Property="DockPanel.Dock" Value="Left" />
       </Style>
-      <Style Selector="^:placement-top /template/ ToggleButton#PART_CompactPaneToggle">
+      <Style Selector="^:placement-top /template/ Panel#PART_CompactPaneSlot">
         <Setter Property="DockPanel.Dock" Value="Left" />
       </Style>
 
@@ -444,8 +454,11 @@
     </ControlTheme>
   </Styles.Resources>
 
-  <!-- Host: ListBox Classes="NavigationDrawer" wears the destination treatment. -->
+  <!-- Host: ListBox Classes="NavigationDrawer" wears the destination treatment. Both nav hosts
+       stack their few destinations without virtualizing: on Android, a virtualizing list loses
+       its items when the single view moves to a new Activity (Back, then relaunch). -->
   <Style Selector="ListBox.NavigationDrawer">
+    <Setter Property="ItemsPanel" Value="{StaticResource M3NavigationItemsPanel}" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Padding" Value="0,8" />
@@ -456,6 +469,7 @@
        supplied by DrawerPage's CompactDrawerLength (80dp). Centering is owned by the item
        (ListBox is a SelectingItemsControl with no HorizontalContentAlignment). -->
   <Style Selector="ListBox.NavigationRail">
+    <Setter Property="ItemsPanel" Value="{StaticResource M3NavigationItemsPanel}" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Padding" Value="0,12" />
