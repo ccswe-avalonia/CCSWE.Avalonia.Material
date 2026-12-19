@@ -115,7 +115,9 @@ A merge to master publishes to NuGet, and CI runs only on PRs that target master
   - Keyboard (WAI-ARIA date grid): one Tab stop (the selected day, else today, else the first selectable day); arrows ±1 day and ±1 week, Home/End to the week's ends, PageUp/PageDown a month, with Shift a year; Enter/Space select. Moves skip unselectable days and raise `NavigateRequested` when they leave the month.
   - Cell looks: `M3DateCellTheme` and `M3YearCellTheme` (`Controls/CalendarCells.axaml`, Button-targeted, keyed on `:selected`/`:today`) are the base of both the stock `CalendarDayButton`/`CalendarButton` themes and the `MonthGridDay`/`YearCell` themes. They ship with them as one merged resource group so `BasedOn` resolves.
   - `MaterialCalendar` pages with a `TransitioningContentControl` (`PageSlide`, a new `MonthGrid` per month), the header arrows, PageUp/PageDown and a horizontal swipe (`SwipeGestureRecognizer`).
-- `DateInputField`: an outlined `TextBox` (reuses the TextBox theme) with the locale pattern placeholder, digit-only input, display separators, and error text from the model's codes. It is the editable field of `MaterialDatePicker` itself and the typed-input mode in the dialogs, so typed input is built once.
+- `DateInputField` (task 4a): a `TextBox` styled by the TextBox themes (`StyleKeyOverride`), holding up to 8 digits with the pattern's delimiters inserted as the digits before them complete, and the model's error codes shown through `DataValidationErrors` (incomplete text only once focus leaves). Shows `Label` while empty and unfocused, the pattern while focused (no floating label), and is named "label, pattern". It is the editable field of `MaterialDatePicker` and the typed-input mode of the dialog, so typed input is built once.
+- `DatePickerContent` (task 4a): the modal dialog. Its template is a `PickerDialogSurface` with the mode toggle in the header and a `ModeSwitchPanel` holding the modal `MaterialCalendar` and a `DateInputField` that shares the calendar's `CalendarModel`. One selection for both modes; a typed date shows its month in the calendar; OK is enabled while the selection holds a date; Enter in the field confirms. The new mode's part takes focus after the next layout, since it was hidden.
+- `ModeSwitchPanel` (task 4a): Compose's `DatePickerDisplayModeAnimation` (the second child slides up from its height and fades in, the first fades and moves up 48; the height follows, clipped), driven by one `Progress` with a `DoubleTransition`. At rest only the active child is visible.
 - `ClockDial` (internal, like the other parts; `Control` + `Render`):
   - 256 dial, rings at 101 (outer) and 69 (inner, 24-hour mode);
   - 48 handle, 2 track, 8 center dot;
@@ -124,10 +126,10 @@ A merge to master publishes to NuGet, and CI runs only on PRs that target master
 - `TimeInputFields`:
   - 96×72 hour and minute fields in `DisplayMedium`, with "Hour"/"Minute" supporting text;
   - the 52×72 AM/PM selector, using the token styling: `Outline` border, `TertiaryContainer` when selected.
-- `PickerDialogSurface`: a templated control holding Title, Headline, a mode-toggle slot (in the header for date, in the action row for time), content, Cancel/OK, and `IsConfirmEnabled`.
+- `PickerDialogSurface`: a templated control holding Title, Headline, a mode-toggle slot (in the header for date, in the action row for time), content, Cancel/OK, and `IsConfirmEnabled`. Controls set as `Headline` or `ModeToggle` are its logical children, so a template that sets them gets its `TemplateBinding`s and `/template/` styles.
   - Look: `SurfaceContainerHigh`, 28 corners, Level3 shadow.
   - Hosted by the date, time and range dialog templates.
-- `PickerFieldController`: the shared field behavior.
+- `PickerFieldController<T>` (task 4a): the shared field behavior. One picker at a time, the field's `IsDropDownOpen` kept in step, cancelled by `IsDropDownOpen = false` or the field leaving the tree, the result applied on OK, and focus back on the field's text box.
 - `DialogHost`: see Hosting.
 
 **Public API**
@@ -140,7 +142,7 @@ Options types hold the settings once. They are init-only records:
 | Type | Role | Key members |
 |---|---|---|
 | `MaterialCalendar` | inline calendar | `SelectedDate`, `DisplayDate`, the date settings above, `Layout` (`MaterialCalendarLayout`: Modal = month-year button and year grid; Docked = month and year menus), `SelectedDateChanged`, `InvalidateSelectableDates()` |
-| `MaterialDatePicker` | editable field + picker | `SelectedDate`, `Mode` (Docked/Modal), `InputMode`, the date settings above, `Label`, `PlaceholderText`, `IsDropDownOpen`, `SelectedDateChanged` |
+| `MaterialDatePicker` | editable field + picker | `SelectedDate`, `Mode` (Modal/Docked; Docked shows the modal dialog until task 4b), `InputMode` (`MaterialDateInputMode`: Calendar/Input), the date settings above, `Label`, `IsDropDownOpen`, `SelectedDateChanged`; Outlined, or Filled with the `Filled` class; Alt+Down opens the picker |
 | `MaterialDatePickerDialog` | code API | `static Task<DateOnly?> ShowAsync(Visual owner, MaterialDatePickerOptions? options = null, CancellationToken ct = default)` |
 | `MaterialTimePicker` | field + dialog | `SelectedTime`, `Is24Hour` (`bool?`, null = culture), `InputMode` (Dial/Text), `Label`, `IsDropDownOpen`, `SelectedTimeChanged` |
 | `MaterialTimePickerDialog` | code API | `ShowAsync(owner, MaterialTimePickerOptions?, ct) → Task<TimeOnly?>` |
@@ -175,7 +177,7 @@ The public `OverlayLayer` (`OverlayLayer.GetOverlayLayer`) exists on every platf
 
 **Keys and focus**: static class handlers on `TopLevel` act on the window's topmost dialog, never on a `PopupRoot` (events in a popup bubble through the `Popup` to the window, so a ComboBox sees its Esc first).
 - `GettingFocus` redirects focus outside the dialog's logical tree to its first focusable element (or the host). Popups the dialog opens are logical descendants, so they keep focus.
-- Unhandled `KeyDown` is swallowed, except Tab and the arrow keys, so keyboard and D-pad navigation still work. Esc cancels.
+- Unhandled `KeyDown` is swallowed, except Tab and the arrow keys, so keyboard and D-pad navigation still work, and keys with text (no Ctrl, Alt or Meta) sent by a `TextBox`: X11 and Windows attach a key's text to its key down, so a handled one types nothing. Esc cancels.
 - `KeyBindings` and `HotKeyManager` gestures run before `KeyDown`, walking up visual parents from the focused element. On open, the host adds a no-op binding to the window's `VisualLayerManager` for each gesture bound above it; walks from the dialog (`OverlayLayer`) and from its overlay popups (an internal popup layer) both reach it first. The shadow of a bound Esc does the dialog's Esc: it closes the dialog's topmost open popup, else the dialog.
 - A lone Alt key-up is swallowed, so the main menu doesn't open.
 

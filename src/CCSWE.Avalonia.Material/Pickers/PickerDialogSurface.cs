@@ -5,6 +5,7 @@ using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
 
 namespace CCSWE.Avalonia.Material;
 
@@ -64,7 +65,12 @@ internal sealed class PickerDialogSurface : ContentControl
             AutomationProperties.SetName(surface, e.GetNewValue<string?>()));
         ModeTogglePlacementProperty.Changed.AddClassHandler<PickerDialogSurface>((surface, _) =>
             surface.UpdateModeToggle());
-        ModeToggleProperty.Changed.AddClassHandler<PickerDialogSurface>((surface, _) => surface.UpdateModeToggle());
+        ModeToggleProperty.Changed.AddClassHandler<PickerDialogSurface>((surface, e) =>
+        {
+            surface.UpdateLogicalChild(e);
+            surface.UpdateModeToggle();
+        });
+        HeadlineProperty.Changed.AddClassHandler<PickerDialogSurface>((surface, e) => surface.UpdateLogicalChild(e));
     }
 
     public string? CancelText
@@ -136,6 +142,21 @@ internal sealed class PickerDialogSurface : ContentControl
         if (IsConfirmEnabled)
         {
             RaiseEvent(new RoutedEventArgs(DialogHost.ConfirmRequestedEvent));
+        }
+    }
+
+    // Controls set as the headline or mode toggle are logical children, as Content is, so they get their templated
+    // parent, styles and resources from the surface's owner.
+    private void UpdateLogicalChild(AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.OldValue is ILogical old)
+        {
+            LogicalChildren.Remove(old);
+        }
+
+        if (e.NewValue is ILogical child && child.LogicalParent is null)
+        {
+            LogicalChildren.Add(child);
         }
     }
 

@@ -122,6 +122,23 @@ public class DialogHostTests
         }
 
         [AvaloniaTest]
+        public void It_leaves_text_keys_typed_into_a_text_box_unhandled()
+        {
+            var (window, owner, _) = Show();
+            OpenSurface(owner, out var surface);
+            var textBox = (TextBox)surface.Content!;
+            textBox.Focus();
+            var handled = new List<bool>();
+            window.AddHandler(InputElement.KeyDownEvent, (_, e) => handled.Add(e.Handled), RoutingStrategies.Bubble, handledEventsToo: true);
+
+            // A handled key down produces no text input on X11 and Windows.
+            Press(window, Key.D1, symbol: "1");
+            Press(window, Key.A, RawInputModifiers.Control, "a");
+
+            Assert.That(handled, Is.EqualTo(new[] { false, true }));
+        }
+
+        [AvaloniaTest]
         public void It_leaves_Escape_to_an_open_popup_first()
         {
             var (window, owner, _) = Show();

@@ -83,6 +83,7 @@
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/ComboBox.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/CommandBar.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/ContentPage.axaml" />
+  <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/DatePickerContent.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/DialogHost.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/DrawerPage.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/DropDownButton.axaml" />
@@ -99,6 +100,7 @@
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/MaterialCalendar.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/MaterialCard.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/MaterialCircularProgressIndicator.axaml" />
+  <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/MaterialDatePicker.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/MaterialDivider.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/MaterialFloatingActionButton.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/MaterialSymbolIcon.axaml" />

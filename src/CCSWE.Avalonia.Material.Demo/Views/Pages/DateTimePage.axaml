@@ -34,7 +34,32 @@
                     <Border Classes="Card Outlined">
                         <StackPanel Spacing="16">
                             <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="DATE (MaterialDatePicker)" />
-                            <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}" Text="Not built yet." />
+                            <WrapPanel ItemSpacing="24" LineSpacing="24">
+                                <StackPanel Spacing="8" Width="280">
+                                    <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}" Text="Outlined" />
+                                    <material:MaterialDatePicker Name="OutlinedDatePicker" SelectedDateChanged="OnDatePickerSelectedDateChanged" />
+                                </StackPanel>
+                                <StackPanel Spacing="8" Width="280">
+                                    <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}" Text="Filled, opens in input mode" />
+                                    <material:MaterialDatePicker Name="FilledDatePicker" Classes="Filled" InputMode="Input" Label="Birthday" SelectedDateChanged="OnDatePickerSelectedDateChanged" />
+                                </StackPanel>
+                                <StackPanel Spacing="8" Width="280">
+                                    <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}" Text="This month and next, weekdays only" />
+                                    <material:MaterialDatePicker Name="ConstrainedDatePicker" SelectedDateChanged="OnDatePickerSelectedDateChanged" />
+                                </StackPanel>
+                            </WrapPanel>
+                            <WrapPanel ItemSpacing="12" LineSpacing="12">
+                                <Button Classes="Outlined" Content="Open dialog" Click="OnOpenDialogClick" />
+                                <Button Classes="Outlined" Content="Open in input mode" Click="OnOpenInputDialogClick" />
+                                <Button Classes="Outlined" Content="From a flyout">
+                                    <Button.Flyout>
+                                        <Flyout>
+                                            <Button Content="Open dialog" Click="OnOpenDialogClick" />
+                                        </Flyout>
+                                    </Button.Flyout>
+                                </Button>
+                            </WrapPanel>
+                            <TextBlock Name="DateResult" Classes="BodyMedium" Text="Selected: none" />
                         </StackPanel>
                     </Border>
 
@@ -52,28 +77,6 @@
                         </StackPanel>
                     </Border>
 
-                    <!-- Temporary: task 4a replaces this card with the date picker dialog. -->
-                    <Border Classes="Card Outlined">
-                        <StackPanel Spacing="16">
-                            <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="DIALOG HOST (temporary)" />
-                            <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}"
-                                       TextWrapping="Wrap"
-                                       Text="The modal host and picker dialog chrome the Material pickers share. Esc, Back and a scrim tap cancel." />
-                            <WrapPanel ItemSpacing="12" LineSpacing="12">
-                                <Button Classes="Outlined" Content="Toggle in header" Click="OnHeaderToggleClick" />
-                                <Button Classes="Outlined" Content="Toggle in actions" Click="OnActionsToggleClick" />
-                                <Button Classes="Outlined" Content="Popups inside" Click="OnPopupsClick" />
-                                <Button Classes="Outlined" Content="From a flyout">
-                                    <Button.Flyout>
-                                        <Flyout>
-                                            <Button Content="Open dialog" Click="OnHeaderToggleClick" />
-                                        </Flyout>
-                                    </Button.Flyout>
-                                </Button>
-                            </WrapPanel>
-                            <TextBlock x:Name="DialogResult" Classes="BodyMedium" Text="Result: none" />
-                        </StackPanel>
-                    </Border>
                     </StackPanel>
                 </TabItem>
                 <TabItem Header="Stock">

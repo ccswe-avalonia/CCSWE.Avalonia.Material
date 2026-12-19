@@ -69,4 +69,8 @@
   <Thickness x:Key="MaterialCalendarYearCellMargin">0,4</Thickness>
   <x:Double x:Key="MaterialCalendarMenuItemHeight">40</x:Double>
 
+  <!-- Modal date picker -->
+  <x:Double x:Key="MaterialDatePickerWidth">304</x:Double>
+  <Thickness x:Key="MaterialDatePickerInputPadding">24,6,24,0</Thickness>
+
 </ResourceDictionary>
