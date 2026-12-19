@@ -38,6 +38,10 @@ public class MaterialThemeTests
         ("MaterialBadgedPanel", () => new MaterialBadgedPanel { Children = { new PathIcon(), new MaterialBadge { Content = "1" } } }),
         ("MaterialDivider.Plain", () => new MaterialDivider()),
         ("MaterialDivider.Header", () => new MaterialDivider { Header = "Section" }),
+        ("MaterialCalendar", () => new MaterialCalendar()),
+        ("MaterialCalendar.Docked", () => new MaterialCalendar { Layout = MaterialCalendarLayout.Docked }),
+        ("MaterialCalendar.YearPicker", () => OpenedCalendar(c => c.SetYearPickerOpen(true))),
+        ("MaterialCalendar.YearMenu", () => OpenedCalendar(c => c.SetMenuOpen(MaterialCalendar.YearMenuPseudoClass), MaterialCalendarLayout.Docked)),
         ("PickerDialogSurface.Header", () => new PickerDialogSurface { Title = "Select date", Headline = "Dec 18", ModeToggle = new Button(), Content = new TextBlock() }),
         ("PickerDialogSurface.Actions", () => new PickerDialogSurface { Title = "Select time", ModeToggle = new Button(), ModeTogglePlacement = PickerModeTogglePlacement.Actions, IsConfirmEnabled = false }),
         ("CheckBox", () => new CheckBox { Content = "Check" }),
@@ -70,6 +74,13 @@ public class MaterialThemeTests
         ("CommandBar", () => new CommandBar()),
         ("PipsPager", () => new PipsPager { NumberOfPages = 5, SelectedPageIndex = 1 }),
     ];
+
+    private static MaterialCalendar OpenedCalendar(Action<MaterialCalendar> open, MaterialCalendarLayout layout = MaterialCalendarLayout.Modal)
+    {
+        var calendar = new MaterialCalendar { Layout = layout };
+        open(calendar);
+        return calendar;
+    }
 
     private static readonly ThemeVariant[] Variants =
     [

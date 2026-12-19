@@ -56,6 +56,11 @@
         <ResourceInclude Source="avares://CCSWE.Avalonia.Material/Controls/DateTimePickerShared.axaml" />
         <ResourceInclude Source="avares://CCSWE.Avalonia.Material/Controls/DatePicker.axaml" />
         <ResourceInclude Source="avares://CCSWE.Avalonia.Material/Controls/TimePicker.axaml" />
+        <!-- Controls/* calendar cells: the stock Calendar's and MaterialCalendar's cell themes are BasedOn the
+             base themes in CalendarCells.axaml via {StaticResource}, so they ship as one merged group. -->
+        <ResourceInclude Source="avares://CCSWE.Avalonia.Material/Controls/CalendarCells.axaml" />
+        <ResourceInclude Source="avares://CCSWE.Avalonia.Material/Controls/CalendarButton.axaml" />
+        <ResourceInclude Source="avares://CCSWE.Avalonia.Material/Controls/CalendarDayButton.axaml" />
       </ResourceDictionary.MergedDictionaries>
       <!-- Compact-density overrides. Kept OUT of MergedDictionaries (declared as a keyed
            resource) so the code-behind can GetAndRemove it and shadow the base dimension
@@ -70,9 +75,7 @@
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/AutoCompleteBox.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/Button.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/Calendar.axaml" />
-  <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/CalendarButton.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/CalendarDatePicker.axaml" />
-  <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/CalendarDayButton.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/CalendarItem.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/Carousel.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/CarouselPage.axaml" />
@@ -93,6 +96,7 @@
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/Label.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/ListBox.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/MaterialBadge.axaml" />
+  <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/MaterialCalendar.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/MaterialCard.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/MaterialCircularProgressIndicator.axaml" />
   <StyleInclude Source="avares://CCSWE.Avalonia.Material/Controls/MaterialDivider.axaml" />

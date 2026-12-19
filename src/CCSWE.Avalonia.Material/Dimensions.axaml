@@ -112,4 +112,25 @@
   <Thickness x:Key="PickerDialogActionsPaddingCompact">0,0,6,4</Thickness>
   <Thickness x:Key="PickerDialogActionSpacing">8,0,0,0</Thickness>
 
+  <!-- MaterialCalendar: day cell and its circle inset ((48 - 40) / 2), headers (modal 56, docked 64), the year
+       and menu choices that replace the weekday row and grid (7 cells less the divider), year pills, menu items. -->
+  <x:Double x:Key="MaterialCalendarCellSize">48</x:Double>
+  <x:Double x:Key="MaterialCalendarCellSizeCompact">40</x:Double>
+  <Thickness x:Key="MaterialCalendarCellPadding">4</Thickness>
+  <Thickness x:Key="MaterialCalendarCellPaddingCompact">2</Thickness>
+  <x:Double x:Key="MaterialCalendarHeaderHeight">56</x:Double>
+  <x:Double x:Key="MaterialCalendarHeaderHeightCompact">48</x:Double>
+  <x:Double x:Key="MaterialCalendarDockedHeaderHeight">64</x:Double>
+  <x:Double x:Key="MaterialCalendarDockedHeaderHeightCompact">56</x:Double>
+  <x:Double x:Key="MaterialCalendarChoicesWidth">336</x:Double>
+  <x:Double x:Key="MaterialCalendarChoicesWidthCompact">280</x:Double>
+  <x:Double x:Key="MaterialCalendarChoicesHeight">335</x:Double>
+  <x:Double x:Key="MaterialCalendarChoicesHeightCompact">279</x:Double>
+  <x:Double x:Key="MaterialCalendarYearCellHeight">36</x:Double>
+  <x:Double x:Key="MaterialCalendarYearCellHeightCompact">32</x:Double>
+  <Thickness x:Key="MaterialCalendarYearCellMargin">0,8</Thickness>
+  <Thickness x:Key="MaterialCalendarYearCellMarginCompact">0,4</Thickness>
+  <x:Double x:Key="MaterialCalendarMenuItemHeight">48</x:Double>
+  <x:Double x:Key="MaterialCalendarMenuItemHeightCompact">40</x:Double>
+
 </ResourceDictionary>

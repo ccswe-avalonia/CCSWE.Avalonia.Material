@@ -20,6 +20,9 @@
   <x:String x:Key="StringDatePickerSwitchToDaySelection">Activate to change month and date</x:String>
   <x:String x:Key="StringDatePickerSwitchToNextMonth">Change to next month</x:String>
   <x:String x:Key="StringDatePickerSwitchToPreviousMonth">Change to previous month</x:String>
+  <x:String x:Key="StringDatePickerSwitchToNextYear">Change to next year</x:String>
+  <x:String x:Key="StringDatePickerSwitchToPreviousYear">Change to previous year</x:String>
+  <x:String x:Key="StringDatePickerSwitchToMonthSelection">Activate to change the month</x:String>
   <x:String x:Key="StringDatePickerNavigateToYearDescription">Navigate to year {0}</x:String>
   <x:String x:Key="StringDatePickerSwitchToCalendarMode">Switch to calendar input mode</x:String>
   <x:String x:Key="StringDatePickerSwitchToInputMode">Switch to text input mode</x:String>

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using Avalonia.Data.Converters;
 using JetBrains.Annotations;
@@ -16,26 +17,28 @@ public sealed class NarrowDayNameConverter : IValueConverter
 {
     public static NarrowDayNameConverter Instance { get; } = new();
 
-    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is string { Length: > 0 } text
+            ? Shorten(text, CanShorten(CultureInfo.CurrentCulture.DateTimeFormat.ShortestDayNames))
+            : string.Empty;
+
+    /// <summary>Shortens each of a week's day names, under the same rule as <see cref="Convert"/>.</summary>
+    internal static string[] Shorten(IReadOnlyList<string> dayNames)
     {
-        if (value is not string { Length: > 0 } text)
+        var canShorten = CanShorten(dayNames);
+        var labels = new string[dayNames.Count];
+        for (var i = 0; i < labels.Length; i++)
         {
-            return string.Empty;
+            labels[i] = Shorten(dayNames[i], canShorten);
         }
 
-        var first = FirstTextElement(text);
-        if (first.Length == text.Length || !CanShorten(CultureInfo.CurrentCulture.DateTimeFormat.ShortestDayNames))
-        {
-            return text;
-        }
-
-        return new string(first);
+        return labels;
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         throw new NotSupportedException();
 
-    private static bool CanShorten(string[] dayNames)
+    private static bool CanShorten(IReadOnlyList<string> dayNames)
     {
         foreach (var name in dayNames)
         {
@@ -52,6 +55,17 @@ public sealed class NarrowDayNameConverter : IValueConverter
         }
 
         return true;
+    }
+
+    private static string Shorten(string text, bool canShorten)
+    {
+        if (text.Length == 0 || !canShorten)
+        {
+            return text;
+        }
+
+        var first = FirstTextElement(text);
+        return first.Length == text.Length ? text : new string(first);
     }
 
     private static ReadOnlySpan<char> FirstTextElement(string text) =>
