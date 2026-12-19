@@ -64,12 +64,28 @@ public class ObsoleteControlTests
         }
 
         [AvaloniaTest]
-        public void It_matches_a_style_for_its_own_type()
+        public void It_matches_a_style_for_its_replacement()
         {
-            var sut = Render(new Card(), window => window.Styles.Add(new Style(x => x.OfType<Card>())
+            var sut = Render(new Card(), window => window.Styles.Add(new Style(x => x.OfType<MaterialCard>())
             {
                 Setters = { new Setter(global::Avalonia.Visual.OpacityProperty, 0.5) },
             }));
+
+            Assert.That(sut.Opacity, Is.EqualTo(0.5));
+        }
+
+        [AvaloniaTest]
+        public void It_uses_an_app_theme_for_its_replacement()
+        {
+            var appTheme = new ControlTheme(typeof(MaterialCard))
+            {
+                Setters = { new Setter(global::Avalonia.Visual.OpacityProperty, 0.5) },
+            };
+
+            var sut = new Card();
+            var window = new Window { Resources = { [typeof(MaterialCard)] = appTheme } };
+            window.Content = sut;
+            window.Show();
 
             Assert.That(sut.Opacity, Is.EqualTo(0.5));
         }

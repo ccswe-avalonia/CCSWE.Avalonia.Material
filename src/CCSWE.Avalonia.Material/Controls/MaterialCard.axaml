@@ -108,14 +108,14 @@
 
   </Styles.Resources>
 
-  <!-- MaterialCard - convenience variant class selectors (:is() so the obsolete Card subclass matches too) -->
-  <Style Selector=":is(theme|MaterialCard).Elevated">
+  <!-- MaterialCard - convenience variant class selectors -->
+  <Style Selector="theme|MaterialCard.Elevated">
     <Setter Property="Theme" Value="{StaticResource M3ElevatedCard}" />
   </Style>
-  <Style Selector=":is(theme|MaterialCard).Filled">
+  <Style Selector="theme|MaterialCard.Filled">
     <Setter Property="Theme" Value="{StaticResource M3FilledCard}" />
   </Style>
-  <Style Selector=":is(theme|MaterialCard).Outlined">
+  <Style Selector="theme|MaterialCard.Outlined">
     <Setter Property="Theme" Value="{StaticResource M3OutlinedCard}" />
   </Style>
 
