@@ -488,7 +488,7 @@ public class DialogHostTests
         [AvaloniaTest]
         public void It_leaves_Back_after_an_Escape_that_closed_a_popup_on_Android()
         {
-            DialogHost.IsAndroid = () => true;
+            BackAfterEscape.IsAndroid = () => true;
             try
             {
                 var (window, owner, _) = Show();
@@ -507,14 +507,14 @@ public class DialogHostTests
             }
             finally
             {
-                DialogHost.IsAndroid = OperatingSystem.IsAndroid;
+                BackAfterEscape.IsAndroid = OperatingSystem.IsAndroid;
             }
         }
 
         [AvaloniaTest]
         public void It_consumes_the_Back_that_follows_an_Escape_on_Android()
         {
-            DialogHost.IsAndroid = () => true;
+            BackAfterEscape.IsAndroid = () => true;
             try
             {
                 var (window, owner, _) = Show();
@@ -531,7 +531,7 @@ public class DialogHostTests
             }
             finally
             {
-                DialogHost.IsAndroid = OperatingSystem.IsAndroid;
+                BackAfterEscape.IsAndroid = OperatingSystem.IsAndroid;
             }
         }
     }

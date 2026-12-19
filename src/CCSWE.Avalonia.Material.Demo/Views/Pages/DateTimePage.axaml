@@ -44,8 +44,12 @@
                                     <material:MaterialDatePicker Name="FilledDatePicker" Classes="Filled" InputMode="Input" Label="Birthday" SelectedDateChanged="OnDatePickerSelectedDateChanged" />
                                 </StackPanel>
                                 <StackPanel Spacing="8" Width="280">
-                                    <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}" Text="This month and next, weekdays only" />
-                                    <material:MaterialDatePicker Name="ConstrainedDatePicker" SelectedDateChanged="OnDatePickerSelectedDateChanged" />
+                                    <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}" Text="Docked" />
+                                    <material:MaterialDatePicker Name="DockedDatePicker" Mode="Docked" SelectedDateChanged="OnDatePickerSelectedDateChanged" />
+                                </StackPanel>
+                                <StackPanel Spacing="8" Width="280">
+                                    <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}" Text="Docked; this month and next, weekdays only" />
+                                    <material:MaterialDatePicker Name="ConstrainedDatePicker" Mode="Docked" SelectedDateChanged="OnDatePickerSelectedDateChanged" />
                                 </StackPanel>
                             </WrapPanel>
                             <WrapPanel ItemSpacing="12" LineSpacing="12">

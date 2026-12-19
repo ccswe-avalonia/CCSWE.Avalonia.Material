@@ -4,7 +4,7 @@
   and the mode toggle at its end, then a divider. Actions: the mode toggle at the start in Actions placement,
   then Cancel and OK text buttons; OK takes Tab focus before Cancel, as in Compose. ModeToggle is one control:
   PickerDialogSurface.cs puts it in one presenter at a time. The content takes focus on open. Width comes from
-  the content.
+  the content. The Docked class (docked date picker) drops the header and uses large corners.
 -->
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -76,6 +76,14 @@
           </Border>
         </ControlTemplate>
       </Setter>
+
+      <!-- Docked date picker: no header, large corners (M3 docked tokens). -->
+      <Style Selector="^.Docked">
+        <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusLarge}" />
+      </Style>
+      <Style Selector="^.Docked /template/ StackPanel#PART_Header">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
 
       <Style Selector="^.Compact /template/ TextBlock#PART_Title">
         <Setter Property="Margin" Value="{DynamicResource PickerDialogTitlePaddingCompact}" />
