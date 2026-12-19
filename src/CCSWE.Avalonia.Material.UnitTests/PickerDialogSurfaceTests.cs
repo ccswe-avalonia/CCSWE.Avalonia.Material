@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Avalonia.Automation;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
@@ -81,6 +82,58 @@ public class PickerDialogSurfaceTests
             confirm.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
             Assert.That((confirm.IsEnabled, raised), Is.EqualTo((false, false)));
+        }
+    }
+
+    public class When_Full_Screen : PickerDialogSurfaceTests
+    {
+        [AvaloniaTest]
+        public void It_shows_the_top_bar_instead_of_the_actions()
+        {
+            var surface = Show(new PickerDialogSurface { Classes = { "FullScreen" } });
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(Part<Grid>(surface, "PART_TopBar").IsVisible, Is.True);
+                Assert.That(Part<Grid>(surface, "PART_Actions").IsVisible, Is.False);
+                Assert.That(Part<Button>(surface, PickerDialogSurface.SaveButtonPart).Content, Is.EqualTo("Save"));
+                Assert.That(AutomationProperties.GetName(Part<Button>(surface, PickerDialogSurface.CloseButtonPart)), Is.EqualTo("Close"));
+            });
+        }
+
+        [AvaloniaTest]
+        public void It_puts_the_header_left_of_the_content_below_the_top_bar_in_landscape()
+        {
+            var surface = Show(new PickerDialogSurface { Classes = { "FullScreen", "Landscape" }, Title = "Select dates", Content = new Border { Height = 200 } });
+            var header = Part<StackPanel>(surface, "PART_Header");
+            var content = surface.Presenter!;
+            var topBar = Part<Grid>(surface, "PART_TopBar");
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(content.Bounds.Left, Is.EqualTo(header.Bounds.Right));
+                Assert.That(content.Bounds.Top, Is.EqualTo(header.Bounds.Top));
+                Assert.That(header.Bounds.Top, Is.EqualTo(topBar.Bounds.Bottom));
+                Assert.That(Part<MaterialDivider>(surface, "PART_Divider").IsVisible, Is.False);
+            });
+        }
+
+        [AvaloniaTest]
+        public void It_confirms_on_Save_while_enabled_and_cancels_on_Close()
+        {
+            var surface = Show(new PickerDialogSurface { Classes = { "FullScreen" }, IsConfirmEnabled = false });
+            int confirmed = 0, cancelled = 0;
+            surface.AddHandler(DialogHost.ConfirmRequestedEvent, (_, _) => confirmed++);
+            surface.AddHandler(DialogHost.CancelRequestedEvent, (_, _) => cancelled++);
+            var save = Part<Button>(surface, PickerDialogSurface.SaveButtonPart);
+
+            save.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            var disabled = (save.IsEnabled, confirmed);
+            surface.IsConfirmEnabled = true;
+            save.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Part<Button>(surface, PickerDialogSurface.CloseButtonPart).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            Assert.That((disabled, confirmed, cancelled), Is.EqualTo(((false, 0), 1, 1)));
         }
     }
 

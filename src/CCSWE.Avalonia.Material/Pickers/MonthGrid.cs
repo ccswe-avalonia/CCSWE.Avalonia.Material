@@ -99,6 +99,25 @@ internal sealed class MonthGrid : Panel
         UpdateTabStop(selectedDate);
     }
 
+    /// <summary>
+    /// Shows a range instead of a single date: its ends selected, the days between in range (with
+    /// <paramref name="inRangeDescription"/> as their help text), and the band ends of a range longer than a day.
+    /// </summary>
+    public void SetRange(RangeSelection range, string? inRangeDescription)
+    {
+        var band = range is { Start: { } first, End: { } last } && first < last;
+        foreach (var day in _days)
+        {
+            if (day.Date is { } date)
+            {
+                day.SetState(date == range.Start || date == range.End, date == _model.Today);
+                day.SetRangeState(range.IsBetween(date), band && date == range.Start, band && date == range.End, inRangeDescription);
+            }
+        }
+
+        UpdateTabStop(range.Start);
+    }
+
     protected override Size ArrangeOverride(Size finalSize)
     {
         var cell = new Size(finalSize.Width / CalendarMonth.Columns, finalSize.Height / CalendarMonth.Rows);

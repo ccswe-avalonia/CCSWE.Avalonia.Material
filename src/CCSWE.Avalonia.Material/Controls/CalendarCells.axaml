@@ -1,7 +1,8 @@
 <!--
   Base themes for M3 calendar cells, shared by the stock calendar (CalendarDayButton, CalendarButton) and
   MaterialCalendar (MonthGridDay, YearCell). Derived themes set the cell size and Focusable and add their own
-  states; the indicator fills the cell inside Padding.
+  states; the indicator fills the cell inside Padding. The date cell's range band (hidden unless a derived theme
+  shows it) spans the cell's width at the circle's height.
 -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -19,7 +20,14 @@
     <Setter Property="Template">
       <ControlTemplate>
         <Panel Background="Transparent">
-          <Panel Margin="{TemplateBinding Padding}">
+          <Grid Name="RangeBand"
+                ColumnDefinitions="*,*"
+                Height="{DynamicResource MaterialCalendarDaySize}"
+                VerticalAlignment="Center">
+            <Border Name="BandLeading" Background="{DynamicResource SecondaryContainer}" IsVisible="False" />
+            <Border Name="BandTrailing" Grid.Column="1" Background="{DynamicResource SecondaryContainer}" IsVisible="False" />
+          </Grid>
+          <Panel Name="Circle" Margin="{TemplateBinding Padding}">
             <Border Name="TodayRing"
                     CornerRadius="{DynamicResource CornerRadiusFull}"
                     BorderBrush="{DynamicResource Primary}"
@@ -192,6 +200,30 @@
     <Setter Property="Width" Value="{DynamicResource MaterialCalendarCellSize}" />
     <Setter Property="Height" Value="{DynamicResource MaterialCalendarCellSize}" />
     <Setter Property="Padding" Value="{DynamicResource MaterialCalendarCellPadding}" />
+
+    <!-- Range picker (Compose DateRangePicker): the day fills its share of the row so the SecondaryContainer band
+         is continuous, and the circle stays round and centered. The band runs between the ends, which carry its
+         halves; days inside it are OnSecondaryContainer. -->
+    <Style Selector="^:range">
+      <Setter Property="Width" Value="NaN" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="^:range /template/ Panel#Circle">
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="Width" Value="{DynamicResource MaterialCalendarDaySize}" />
+      <Setter Property="Height" Value="{DynamicResource MaterialCalendarDaySize}" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="^:in-range /template/ Border#BandLeading, ^:in-range /template/ Border#BandTrailing, ^:range-end /template/ Border#BandLeading, ^:range-start /template/ Border#BandTrailing">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="^:in-range /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource OnSecondaryContainer}" />
+    </Style>
+    <Style Selector="^:in-range:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource OnSurface38}" />
+    </Style>
   </ControlTheme>
 
   <ControlTheme x:Key="{x:Type theme:YearCell}"

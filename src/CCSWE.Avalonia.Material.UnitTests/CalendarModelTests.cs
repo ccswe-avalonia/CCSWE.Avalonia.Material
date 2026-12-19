@@ -214,5 +214,26 @@ public class CalendarModelTests
 
             Assert.That(model.Validate("12/18/2026"), Is.EqualTo(new DateInputResult(new DateOnly(2026, 12, 18), DateInputError.NotAllowed)));
         }
+
+        [Test]
+        public void It_reports_a_date_before_notBefore_as_an_invalid_range()
+        {
+            var notBefore = new DateOnly(2026, 12, 18);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(Model().Validate("12/17/2026", notBefore), Is.EqualTo(new DateInputResult(new DateOnly(2026, 12, 17), DateInputError.InvalidRange)));
+                Assert.That(Model().Validate("12/18/2026", notBefore), Is.EqualTo(new DateInputResult(new DateOnly(2026, 12, 18), DateInputError.None)));
+            });
+        }
+
+        [Test]
+        public void It_reports_a_date_that_is_not_allowed_before_an_invalid_range()
+        {
+            var model = Model();
+            model.MaxDate = new DateOnly(2026, 12, 10);
+
+            Assert.That(model.Validate("12/17/2026", new DateOnly(2026, 12, 18)).Error, Is.EqualTo(DateInputError.NotAllowed));
+        }
     }
 }

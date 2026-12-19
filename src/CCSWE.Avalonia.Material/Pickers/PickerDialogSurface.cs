@@ -17,20 +17,25 @@ internal enum PickerModeTogglePlacement
 
 /// <summary>
 /// The M3 picker dialog chrome shared by the date, time and range dialogs: title, headline, a mode toggle in the
-/// header (date) or the action row (time), the content, and Cancel/OK. OK and Cancel raise
-/// <see cref="DialogHost"/>'s confirm and cancel events.
+/// header (date) or the action row (time), the content, and Cancel/OK. With the <c>FullScreen</c> class a top bar
+/// with Close and Save replaces the action row. OK and Save raise <see cref="DialogHost"/>'s confirm event, Cancel
+/// and Close its cancel event.
 /// </summary>
 [TemplatePart(ActionsTogglePart, typeof(ContentPresenter))]
 [TemplatePart(CancelButtonPart, typeof(Button))]
+[TemplatePart(CloseButtonPart, typeof(Button))]
 [TemplatePart(ConfirmButtonPart, typeof(Button))]
 [TemplatePart(HeaderTogglePart, typeof(ContentPresenter))]
+[TemplatePart(SaveButtonPart, typeof(Button))]
 [PseudoClasses(ToggleInActionsPseudoClass)]
 internal sealed class PickerDialogSurface : ContentControl
 {
     public const string ActionsTogglePart = "PART_ActionsToggle";
     public const string CancelButtonPart = "PART_CancelButton";
+    public const string CloseButtonPart = "PART_CloseButton";
     public const string ConfirmButtonPart = "PART_ConfirmButton";
     public const string HeaderTogglePart = "PART_HeaderToggle";
+    public const string SaveButtonPart = "PART_SaveButton";
     public const string ToggleInActionsPseudoClass = ":toggle-in-actions";
 
     public static readonly StyledProperty<string?> CancelTextProperty =
@@ -56,8 +61,10 @@ internal sealed class PickerDialogSurface : ContentControl
 
     private ContentPresenter? _actionsToggle;
     private Button? _cancelButton;
+    private Button? _closeButton;
     private Button? _confirmButton;
     private ContentPresenter? _headerToggle;
+    private Button? _saveButton;
 
     static PickerDialogSurface()
     {
@@ -121,15 +128,21 @@ internal sealed class PickerDialogSurface : ContentControl
         base.OnApplyTemplate(e);
 
         _cancelButton?.Click -= OnCancelClick;
+        _closeButton?.Click -= OnCancelClick;
         _confirmButton?.Click -= OnConfirmClick;
+        _saveButton?.Click -= OnConfirmClick;
 
         _cancelButton = e.NameScope.Find<Button>(CancelButtonPart);
+        _closeButton = e.NameScope.Find<Button>(CloseButtonPart);
         _confirmButton = e.NameScope.Find<Button>(ConfirmButtonPart);
+        _saveButton = e.NameScope.Find<Button>(SaveButtonPart);
         _headerToggle = e.NameScope.Find<ContentPresenter>(HeaderTogglePart);
         _actionsToggle = e.NameScope.Find<ContentPresenter>(ActionsTogglePart);
 
         _cancelButton?.Click += OnCancelClick;
+        _closeButton?.Click += OnCancelClick;
         _confirmButton?.Click += OnConfirmClick;
+        _saveButton?.Click += OnConfirmClick;
 
         UpdateModeToggle();
     }

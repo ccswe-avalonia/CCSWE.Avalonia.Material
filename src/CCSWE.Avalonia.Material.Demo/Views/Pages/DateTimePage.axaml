@@ -95,7 +95,25 @@
                     <Border Classes="Card Outlined">
                         <StackPanel Spacing="16">
                             <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="RANGE (MaterialDateRangePicker)" />
-                            <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}" Text="Not built yet." />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" MaxWidth="440" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Spacing="8">
+                                    <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}" Text="Outlined; stacks when narrow" />
+                                    <material:MaterialDateRangePicker Name="OutlinedRangePicker" SelectedRangeChanged="OnRangePickerSelectedRangeChanged" />
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel Spacing="8" Width="280" HorizontalAlignment="Left">
+                                <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}" Text="Filled, opens in input mode" />
+                                <material:MaterialDateRangePicker Name="FilledRangePicker" Classes="Filled" InputMode="Input" SelectedRangeChanged="OnRangePickerSelectedRangeChanged" />
+                            </StackPanel>
+                            <WrapPanel ItemSpacing="12" LineSpacing="12">
+                                <Button Classes="Outlined" Content="Open dialog" Click="OnOpenRangeDialogClick" />
+                                <Button Classes="Outlined" Content="Open in input mode" Click="OnOpenRangeInputDialogClick" />
+                            </WrapPanel>
+                            <TextBlock Name="RangeResult" Classes="BodyMedium" Text="Selected: none" />
                         </StackPanel>
                     </Border>
 

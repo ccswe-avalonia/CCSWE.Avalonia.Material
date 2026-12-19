@@ -1,0 +1,91 @@
+<!--
+  DateRangePickerContent (internal): the date range picker. PickerDialogSurface chrome (Range class: indented title,
+  TitleLarge "Start date – End date" headline) with the mode toggle in the header, and a ModeSwitchPanel holding the
+  RangeCalendar month list and the start and end DateInputFields (Compose InputTextFieldPadding and TextFieldSpacing).
+  :input selects the text fields; :fullscreen adds the surface's FullScreen class (Close and Save in a top bar) and
+  lets the list fill the height the content is given.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:theme="using:CCSWE.Avalonia.Material">
+
+  <Styles.Resources>
+
+    <ControlTheme x:Key="{x:Type theme:DateRangePickerContent}" TargetType="theme:DateRangePickerContent">
+      <Setter Property="Title" Value="{DynamicResource StringDateRangePickerTitle}" />
+      <Setter Property="Width" Value="{DynamicResource MaterialDateRangePickerWidth}" />
+      <Setter Property="Template">
+        <ControlTemplate TargetType="theme:DateRangePickerContent">
+          <theme:PickerDialogSurface Name="PART_Surface"
+                                     Classes="Range"
+                                     Title="{TemplateBinding Title}"
+                                     IsConfirmEnabled="{TemplateBinding IsValid}">
+            <theme:PickerDialogSurface.Headline>
+              <!-- A TextBlock's peer is named by its text, so the description goes on a wrapper. -->
+              <Border Name="PART_Headline"
+                      AutomationProperties.Name="{TemplateBinding HeadlineDescription}"
+                      AutomationProperties.IsControlElementOverride="True"
+                      AutomationProperties.LiveSetting="Polite">
+                <TextBlock Text="{TemplateBinding Headline}"
+                           AutomationProperties.AccessibilityView="Raw"
+                           TextWrapping="Wrap" />
+              </Border>
+            </theme:PickerDialogSurface.Headline>
+            <theme:PickerDialogSurface.ModeToggle>
+              <Button Name="PART_ModeToggle"
+                      Classes="Icon"
+                      AutomationProperties.Name="{DynamicResource StringDatePickerSwitchToInputMode}">
+                <PathIcon Name="PART_ModeToggleIcon"
+                          Theme="{DynamicResource Material_SymbolTheme}"
+                          Data="{DynamicResource Material_IconEdit}" />
+              </Button>
+            </theme:PickerDialogSurface.ModeToggle>
+            <theme:ModeSwitchPanel Name="PART_Modes"
+                                   Duration="{DynamicResource MotionDurationMedium2}"
+                                   Easing="{DynamicResource MotionEasingEmphasized}">
+              <theme:RangeCalendar Name="PART_Calendar" />
+              <Grid Name="PART_Inputs"
+                    ColumnDefinitions="*,*"
+                    ColumnSpacing="{DynamicResource MaterialDateRangePickerFieldSpacing}"
+                    Margin="{DynamicResource MaterialDatePickerInputPadding}">
+                <theme:DateInputField Name="PART_StartInput" Label="{DynamicResource StringDateRangePickerStartHeadline}" />
+                <theme:DateInputField Name="PART_EndInput"
+                                      Grid.Column="1"
+                                      Label="{DynamicResource StringDateRangePickerEndHeadline}" />
+              </Grid>
+            </theme:ModeSwitchPanel>
+          </theme:PickerDialogSurface>
+        </ControlTemplate>
+      </Setter>
+
+      <Style Selector="^:input">
+        <Setter Property="Title" Value="{DynamicResource StringDateRangeInputTitle}" />
+      </Style>
+      <Style Selector="^:input /template/ theme|ModeSwitchPanel#PART_Modes">
+        <Setter Property="IsSecondActive" Value="True" />
+      </Style>
+      <Style Selector="^:input /template/ Button#PART_ModeToggle">
+        <Setter Property="AutomationProperties.Name" Value="{DynamicResource StringDatePickerSwitchToCalendarMode}" />
+      </Style>
+      <Style Selector="^:input /template/ PathIcon#PART_ModeToggleIcon">
+        <Setter Property="Data" Value="{DynamicResource Material_IconDateRange}" />
+      </Style>
+
+      <!-- The centered dialog has a fixed width (set above; a long headline wraps) and list height; full-screen, the
+           content is sized to the viewport in code. The list height is styled, not set in the template, where it would
+           outrank the :fullscreen style. -->
+      <Style Selector="^ /template/ theme|RangeCalendar#PART_Calendar">
+        <Setter Property="Height" Value="{DynamicResource MaterialDateRangePickerListHeight}" />
+      </Style>
+      <Style Selector="^:fullscreen /template/ theme|RangeCalendar#PART_Calendar">
+        <Setter Property="Height" Value="NaN" />
+        <Setter Property="MaxWidth" Value="{DynamicResource MaterialDateRangePickerListMaxWidth}" />
+      </Style>
+      <Style Selector="^:fullscreen /template/ Grid#PART_Inputs">
+        <Setter Property="MaxWidth" Value="{DynamicResource MaterialDateRangePickerListMaxWidth}" />
+      </Style>
+    </ControlTheme>
+
+  </Styles.Resources>
+
+</Styles>

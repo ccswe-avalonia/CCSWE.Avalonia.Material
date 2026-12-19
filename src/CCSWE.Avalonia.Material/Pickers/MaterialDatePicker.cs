@@ -294,7 +294,7 @@ public class MaterialDatePicker : TemplatedControl
         completion.TrySetResult(result);
     }
 
-    private void OnButtonClick(object? sender, RoutedEventArgs e) => _controller.Open();
+    private void OnButtonClick(object? sender, RoutedEventArgs e) => _controller.OpenFromButton();
 
     private void OnDockedBackRequested(object? sender, RoutedEventArgs e)
     {

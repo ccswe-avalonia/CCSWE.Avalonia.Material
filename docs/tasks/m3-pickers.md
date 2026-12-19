@@ -23,7 +23,7 @@ A merge to master publishes to NuGet, and CI runs only on PRs that target master
 - **API shape:** a field control with a `Mode` property, plus a dialog API callable from code, plus the inline calendar. All three share the same parts.
 - **Modal host:** an overlay drawn inside the app's TopLevel, with a scrim behind it.
 - **Naming:** every custom control gets the `Material*` prefix. Existing ones are renamed, with the old names kept as obsolete subclasses.
-- **Value types:** `DateOnly?` / `TimeOnly?`. The range is a start and an end `DateOnly?`.
+- **Value types:** `DateOnly?` / `TimeOnly?`. The range field's start and end are `DateOnly?`; the range dialog returns both dates or nothing.
 - **Range picker:** ships, built last. It's the one part that can slip to a follow-up.
 - **Demo heads:** the Demo is split into shared code (pages, scaffolding, layouts) with thin desktop, Android and browser hosts. All heads are in the main solution, and CI builds them: CI passes `workloads: android wasm-tools` (ccswe-apps/actions v1.8.0). Pickers are verified on all three. No iOS, since it needs a Mac.
 - **Dialog host:** internal for now, built so a later public `MaterialDialog` can sit on it. Avalonia has no dialog host of its own (see "Hosting").
@@ -102,20 +102,22 @@ A merge to master publishes to NuGet, and CI runs only on PRs that target master
   - year range, defaulting to 1900–2100 as Compose does;
   - selectable-date and selectable-year checks;
   - formats: the `yMMMd` headline, the `yMMMM` month title, and the input pattern from `ShortDatePattern` (digits only, placeholder like `MM/DD/YYYY`);
-  - validation in M3's order (pattern, then year range, then not allowed), returning error codes; `RangeSelection` checks range order;
-  - the weekday row shortens `WeekdayNames` with `NarrowDayNameConverter.Shorten`, the converter's rule applied to the model's culture.
+  - validation in M3's order (pattern, then year range, then not allowed, then a date before the given start as `InvalidRange`), returning error codes;
+  - the weekday row (`WeekdayRow`, shared by `MaterialCalendar` and the range list) shortens `WeekdayNames` with `NarrowDayNameConverter.Shorten`, the converter's rule applied to the model's culture.
 - `TimeModel`:
   - 12/24-hour mapping and AM/PM;
   - dial angle ↔ value: minutes snap to 5 on tap and to 1 on drag;
   - typed-input rules: at most 2 digits, valid ranges, and moving to minutes automatically;
   - keyboard steps that wrap (12-hour keeps AM/PM), and the field text: the culture's short time, or `HH:mm`/`h:mm tt` when `Is24Hour` overrides it.
-- `RangeSelection`: M3's tap logic (new start, end, or reset).
+- `RangeSelection`: M3's tap logic (new start, end, or reset) and range order.
 
 **Internal visual parts**
 - `MonthGrid` (task 3): one month of `MonthGridDay` cells on 6 rows of 7, blank outside the month; 48 cells with 40 circles (`MaterialCalendar*` density keys); today outlined. Used by `MaterialCalendar` and by the range picker's month list.
   - Keyboard (WAI-ARIA date grid): one Tab stop (the selected day, else today, else the first selectable day); arrows ±1 day and ±1 week, Home/End to the week's ends, PageUp/PageDown a month, with Shift a year; Enter/Space select. Moves skip unselectable days and raise `NavigateRequested` when they leave the month.
   - Cell looks: `M3DateCellTheme` and `M3YearCellTheme` (`Controls/CalendarCells.axaml`, Button-targeted, keyed on `:selected`/`:today`) are the base of both the stock `CalendarDayButton`/`CalendarButton` themes and the `MonthGridDay`/`YearCell` themes. They ship with them as one merged resource group so `BasedOn` resolves.
   - `MaterialCalendar` pages with a `TransitioningContentControl` (`PageSlide`, a new `MonthGrid` per month), the header arrows, PageUp/PageDown and a horizontal swipe (`SwipeGestureRecognizer`).
+  - Range states (task 6, `SetRange`): the ends are selected; a `SecondaryContainer` band the circle's height runs between them, through the days between (`:in-range`, named "In range") and the inner halves of the ends (`:range-start`/`:range-end`), only when the range spans more than one day. The days fill the row (`:range`) so the band is continuous.
+- `RangeCalendar` (task 6): the range picker's picker mode. A `WeekdayRow` above a virtualized list of `RangeMonth`s (month title + `MonthGrid`) from the model's first to last month. One Tab stop: the start, else the month at the top's Tab stop; arrows that leave a month scroll to the next.
 - `DateInputField` (task 4a): a `TextBox` styled by the TextBox themes (`StyleKeyOverride`), holding up to 8 digits with the pattern's delimiters inserted as the digits before them complete, and the model's error codes shown through `DataValidationErrors` (incomplete text only once focus leaves). Shows `Label` while empty and unfocused, the pattern while focused (no floating label), and is named "label, pattern". It is the editable field of `MaterialDatePicker` and the typed-input mode of the dialog, so typed input is built once.
 - `DatePickerContent` (task 4a): the modal dialog. Its template is a `PickerDialogSurface` with the mode toggle in the header and a `ModeSwitchPanel` holding the modal `MaterialCalendar` and a `DateInputField` that shares the calendar's `CalendarModel`. One selection for both modes; a typed date shows its month in the calendar; OK is enabled while the selection holds a date; Enter in the field confirms. The new mode's part takes focus after the next layout, since it was hidden.
 - `ModeSwitchPanel` (task 4a): Compose's `DatePickerDisplayModeAnimation` (the second child slides up from its height and fades in, the first fades and moves up 48; the height follows, clipped), driven by one `Progress` with a `DoubleTransition`. At rest only the active child is visible.
@@ -129,10 +131,12 @@ A merge to master publishes to NuGet, and CI runs only on PRs that target master
 - `PeriodSelector` (task 5): AM/PM toggle buttons, vertical (52 wide) or horizontal (landscape); `Outline` border, `TertiaryContainer` when selected.
 - `TimeInputFields` (task 5): 96×72 `TimeInputBox` hour and minute fields with "Hour"/"Minute" supporting text that shows the error while the entry is out of range (the time keeps its last valid value), and a `PeriodSelector` in 12-hour mode. `TimeInputBox` takes digits only; a digit typed into a full field replaces the digit at the caret, and focus that doesn't come from a pointer selects the text.
 - `TimePickerContent` (task 5): the time dialog. A `PickerDialogSurface` with the `Time` class (no headline row or divider) and the mode toggle in the action row, holding the hour and minute selectors, the `PeriodSelector` and the `ClockDial`, or `TimeInputFields` in text mode. One `TimeModel` for both modes; the new mode's part takes focus after the next layout; Enter in a field confirms. `:landscape` (dial on the right, period selector under the selectors) when the dialog host's viewport is wider than tall, shorter than `MaterialTimePickerLandscapeMaxHeight` and at least `MaterialTimePickerLandscapeMinWidth` wide. OK keeps the given time's seconds while its hour and minute are unchanged.
+- `DateRangePickerContent` (task 6): the range dialog. A `PickerDialogSurface` with the `Range` class (TitleLarge "Start date – End date" headline) and the mode toggle in the header, holding a `RangeCalendar` and start and end `DateInputField`s (end checked against the start) in a `ModeSwitchPanel`. One `RangeSelection` for both modes; OK needs both dates; Enter in a field confirms. `:fullscreen` when the window's client size is under `MaterialDateRangePickerFullScreenMaxWidth` wide or `MaxHeight` tall (not the dialog host's viewport, which the soft keyboard shrinks): the content fills the viewport and the surface gets the `FullScreen` class, plus `Landscape` (`:landscape`) when the window is wider than tall; otherwise a centered dialog with a fixed width and list height.
 - `PickerDialogSurface`: a templated control holding Title, Headline, a mode-toggle slot (in the header for date, in the action row for time), content, Cancel/OK, and `IsConfirmEnabled`. Controls set as `Headline` or `ModeToggle` are its logical children, so a template that sets them gets its `TemplateBinding`s and `/template/` styles.
   - Look: `SurfaceContainerHigh`, 28 corners, Level3 shadow.
+  - `FullScreen` class: a top bar with Close (cancels) and Save (confirms, follows `IsConfirmEnabled`) instead of Cancel/OK, no corners or shadow, the header indented past Close. With `Landscape`, the header is a `PickerDialogLandscapeHeaderWidth` column left of the content, without the divider.
   - Hosted by the date, time and range dialog templates.
-- `PickerFieldController<T>` (task 4a): the shared field behavior. One picker at a time, the field's `IsDropDownOpen` kept in step, cancelled by `IsDropDownOpen = false` or the field leaving the tree, the result applied on OK, and focus back on the field's text box.
+- `PickerFieldController<T>` (task 4a): the shared field behavior. One picker at a time, the field's `IsDropDownOpen` kept in step, cancelled by `IsDropDownOpen = false` or the field leaving the tree, the result applied on OK, and focus back on the field's text box if the field had it on opening. The calendar button clears focus first (pressing it focuses the text box around it, which would bring up the soft keyboard on close).
 - `DialogHost`: see Hosting.
 
 **Public API**
@@ -149,8 +153,8 @@ Options types hold the settings once. They are init-only records:
 | `MaterialDatePickerDialog` | code API | `static Task<DateOnly?> ShowAsync(Visual owner, MaterialDatePickerOptions? options = null, CancellationToken ct = default)` |
 | `MaterialTimePicker` | read-only field + dialog | `SelectedTime`, `Is24Hour` (`bool?`, null = culture), `InputMode` (`MaterialTimeInputMode`: Dial/Text), `Label`, `IsDropDownOpen`, `SelectedTimeChanged`; no `Mode` (M3 has no docked time picker); a click, Enter, Space or Alt+Down opens the dialog |
 | `MaterialTimePickerDialog` | code API | `ShowAsync(owner, MaterialTimePickerOptions?, ct) → Task<TimeOnly?>` |
-| `MaterialDateRangePicker` | field + full-screen modal | `SelectedStartDate`, `SelectedEndDate`, the date settings, `SelectedRangeChanged` |
-| `MaterialDateRangePickerDialog` | code API | `ShowAsync → Task<MaterialDateRange?>`; `MaterialDateRange` is a `readonly record struct (DateOnly Start, DateOnly? End)` |
+| `MaterialDateRangePicker` | two editable fields + picker | `SelectedStartDate`, `SelectedEndDate` (`DateOnly?`), `DisplayDate`, `MinDate`/`MaxDate`, `IsDateSelectable`, `InputMode`, `StartLabel`/`EndLabel`, `IsDropDownOpen`, `SelectedRangeChanged` (once when the picker sets both); the fields stack under `MaterialDateRangePickerStackWidth`; the calendar button or Alt+Down opens the picker |
+| `MaterialDateRangePickerDialog` | code API | `ShowAsync(owner, MaterialDateRangePickerOptions?, ct) → Task<MaterialDateRange?>`; `MaterialDateRange` is a `readonly record struct (DateOnly Start, DateOnly End)`; full-screen in a compact window |
 
 **Results:** null means cancelled: Cancel, Esc, Back, a scrim tap, the token cancelling, or the owner leaving the visual tree.
 
@@ -236,6 +240,7 @@ The public `OverlayLayer` (`OverlayLayer.GetOverlayLayer`) exists on every platf
   - safe-area insets.
   - Accessibility tree via `adb shell uiautomator dump`. TalkBack listening only if a device with TalkBack is available.
   - Whether TalkBack can reach the page behind an open dialog (its nodes stay in the tree).
+  - The weekday labels (`WeekdayRow`) appear in the uiautomator dump by their narrow text ("S", "M"), not the full day names set as their automation names.
 - **Browser head** in Chrome via Playwright:
   - each picker renders;
   - keyboard and focus trap;

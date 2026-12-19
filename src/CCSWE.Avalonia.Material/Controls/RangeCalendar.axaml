@@ -1,0 +1,44 @@
+<!--
+  RangeCalendar (internal): the range picker's picker mode (Compose DateRangePicker). The weekday row above a
+  virtualized month list, its scroll bar hidden as in Compose (a bar would narrow the days under the weekday row); each RangeMonth is a TitleSmall OnSurfaceVariant month subhead (Compose
+  CalendarMonthSubheadPadding) above its MonthGrid, whose days take the range styles in CalendarCells.axaml.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:theme="using:CCSWE.Avalonia.Material">
+
+  <Styles.Resources>
+
+    <ControlTheme x:Key="{x:Type theme:RangeCalendar}" TargetType="theme:RangeCalendar">
+      <Setter Property="Padding" Value="{DynamicResource MaterialDateRangePickerListPadding}" />
+      <Setter Property="Template">
+        <ControlTemplate TargetType="theme:RangeCalendar">
+          <DockPanel>
+            <theme:WeekdayRow Name="PART_WeekdayRow" DockPanel.Dock="Top" Margin="{TemplateBinding Padding}" />
+            <ScrollViewer Name="PART_Scroller"
+                          HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Hidden">
+              <ItemsControl Name="PART_Months"
+                            Padding="{TemplateBinding Padding}"
+                            KeyboardNavigation.TabNavigation="Once">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <VirtualizingStackPanel />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+              </ItemsControl>
+            </ScrollViewer>
+          </DockPanel>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+
+  </Styles.Resources>
+
+  <!-- A ControlTheme can't style its children, so the month title's style is a plain one. -->
+  <Style Selector="theme|RangeMonth > TextBlock">
+    <Setter Property="Margin" Value="{DynamicResource MaterialDateRangePickerMonthTitlePadding}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnSurfaceVariant}" />
+  </Style>
+
+</Styles>

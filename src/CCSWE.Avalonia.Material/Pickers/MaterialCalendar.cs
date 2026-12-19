@@ -31,7 +31,7 @@ namespace CCSWE.Avalonia.Material;
 [TemplatePart(PreviousButtonPart, typeof(Button))]
 [TemplatePart(PreviousMonthButtonPart, typeof(Button))]
 [TemplatePart(PreviousYearButtonPart, typeof(Button))]
-[TemplatePart(WeekdayRowPart, typeof(Panel))]
+[TemplatePart(WeekdayRowPart, typeof(WeekdayRow))]
 [TemplatePart(YearButtonPart, typeof(Button))]
 [TemplatePart(YearScrollerPart, typeof(ScrollViewer))]
 [PseudoClasses(DockedPseudoClass, ModalPseudoClass, MonthMenuPseudoClass, YearMenuPseudoClass, YearPickerPseudoClass)]
@@ -111,7 +111,7 @@ public class MaterialCalendar : TemplatedControl
     private DateOnly? _selectedDate;
     private int _swipeId;
     private double _swipeDistance;
-    private Panel? _weekdayRow;
+    private WeekdayRow? _weekdayRow;
     private Button? _yearButton;
     private ScrollViewer? _yearScroller;
 
@@ -333,7 +333,7 @@ public class MaterialCalendar : TemplatedControl
         _previousButton = e.NameScope.Find<Button>(PreviousButtonPart);
         _previousMonthButton = e.NameScope.Find<Button>(PreviousMonthButtonPart);
         _previousYearButton = e.NameScope.Find<Button>(PreviousYearButtonPart);
-        _weekdayRow = e.NameScope.Find<Panel>(WeekdayRowPart);
+        _weekdayRow = e.NameScope.Find<WeekdayRow>(WeekdayRowPart);
         _yearButton = e.NameScope.Find<Button>(YearButtonPart);
         _yearScroller = e.NameScope.Find<ScrollViewer>(YearScrollerPart);
 
@@ -357,7 +357,7 @@ public class MaterialCalendar : TemplatedControl
             _pages.AddHandler(InputElement.SwipeGestureEndedEvent, OnSwipeEnded);
         }
 
-        FillWeekdayRow();
+        _weekdayRow?.Fill(_model);
         ShowGrid(forward: null, focus: null);
         if (PseudoClasses.Contains(YearPickerPseudoClass))
         {
@@ -501,23 +501,6 @@ public class MaterialCalendar : TemplatedControl
         MenuItems = items;
         FocusChoice(_menuScroller, selected ?? items.FirstOrDefault(item => item.IsEnabled));
         _menuScroller.Content = panel;
-    }
-
-    private void FillWeekdayRow()
-    {
-        if (_weekdayRow is null)
-        {
-            return;
-        }
-
-        _weekdayRow.Children.Clear();
-        var labels = NarrowDayNameConverter.Shorten(_model.WeekdayNames);
-        for (var i = 0; i < labels.Length; i++)
-        {
-            var label = new TextBlock { Text = labels[i] };
-            AutomationProperties.SetName(label, _model.Format.DayNames[((int)_model.FirstDayOfWeek + i) % 7]);
-            _weekdayRow.Children.Add(label);
-        }
     }
 
     private void FillYearPicker()
