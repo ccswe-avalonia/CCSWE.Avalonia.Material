@@ -81,7 +81,7 @@ A merge to master publishes to NuGet, and CI runs only on PRs that target master
 - User-facing text: `String*` keys in a new library-owned root `Strings.axaml`. `Base/Strings.axaml` is the shrinking Simple fork.
 - Move `StringPickerOkText` and `StringPickerCancelText` there, keeping the same keys.
 - Icons: the existing `Material_Icon*` rule.
-- Sizes: `Dimensions.axaml` keys with `*Compact` twins, shadowed in `DensityStyles/Compact.axaml`.
+- Sizes: `Dimensions.axaml` keys with `*Compact` twins, shadowed in `DensityStyles/Compact.axaml`, added by the task that builds the part using them.
 
 **Accessibility**
 - An `AutomationPeer` for each interactive custom control.
@@ -96,12 +96,13 @@ A merge to master publishes to NuGet, and CI runs only on PRs that target master
 
 **Non-visual models** (internal, in `Pickers/`)
 - `CalendarModel`:
+  - Gregorian dates whatever the culture's default calendar (th-TH shows 2026, not 2569), with the culture's names and patterns;
   - first day of the week from the culture;
   - month grid layout: always 6 rows;
   - year range, defaulting to 1900–2100 as Compose does;
   - selectable-date and selectable-year checks;
   - formats: the `yMMMd` headline, the `yMMMM` month title, and the input pattern from `ShortDatePattern` (digits only, placeholder like `MM/DD/YYYY`);
-  - validation in M3's order (pattern, then year range, then not allowed, then range order), returning error codes;
+  - validation in M3's order (pattern, then year range, then not allowed), returning error codes; `RangeSelection` checks range order;
   - the weekday row reuses `NarrowDayNameConverter`.
 - `TimeModel`:
   - 12/24-hour mapping and AM/PM;
@@ -149,7 +150,7 @@ Options types hold the settings once. They are init-only records:
 
 ### Avalonia has no dialog host
 
-Avalonia 12.1.6 has no ContentDialog or DialogHost. What it does have:
+Avalonia 12.2.1 has no ContentDialog or DialogHost. What it does have:
 - `Window.ShowDialog`, which is desktop-only.
 - `NavigationPage.PushModalAsync`, which works only if the app is built on NavigationPage.
 - `Avalonia.Dialogs`, which holds only a file chooser and the About dialog.
@@ -179,8 +180,9 @@ Its theme lives in `Controls/DialogHost.axaml`.
 - It saves the focused element on open and restores it on close if it's still attached.
 
 **Back and Esc**
-- Esc is handled on the host.
+- On Android, Back arrives as an `Escape` key-down first, then `TopLevel.BackRequested`, whether or not the Escape is handled. A dialog that closed on that Escape would leave the request with nothing open, and the app would exit. So Esc is handled on the host on desktop and browser; on Android the host leaves Esc to Back (as the Demo shell does, `Views/MainView.axaml.cs`). The docked popup does the same.
 - One static class handler on `TopLevel.BackRequestedEvent` checks the dialog stack for that TopLevel. The stack is kept in a `ConditionalWeakTable`, so a closed TopLevel isn't kept alive. Class handlers run before `PageNavigationHost`'s instance handler, so Back closes the dialog rather than popping a page.
+- `DrawerPage` closes on Back only under a `PageNavigationHost` (`PageNavigationSystemBackButtonPressedEvent`); without one, the app handles Back itself.
 
 **Automation:** a peer with `AutomationControlType.Window` and a name. Avalonia 12 has no IsModal or IsDialog flag.
 
