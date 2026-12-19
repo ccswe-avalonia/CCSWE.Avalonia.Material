@@ -1,7 +1,5 @@
 using System;
 using System.Linq;
-using System.Net.Mime;
-using System.Numerics;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
@@ -15,25 +13,36 @@ using Vector = Avalonia.Vector;
 
 namespace CCSWE.Avalonia.Material.Demo.Views;
 
-public partial class MainWindow : Window
+/// <summary>
+/// The gallery shell: a <see cref="DrawerPage"/> of destinations, the theme, contrast and density
+/// toggles, and the record-mode tour. Each platform head hosts it (in a window or as the single view).
+/// </summary>
+public partial class MainView : UserControl
 {
+    // M3 window size classes: compact < 600 <= medium < 840 <= expanded.
+    private const double CompactMaxWidth = 600;
+    private const double MediumMaxWidth = 840;
+
+    private readonly Action? _exit;
     private readonly DemoOptions? _options;
+    private WindowSizeClass? _sizeClass;
+    private bool _railPreferred;
     private bool _tourStarted;
 
-    public MainWindow() : this(null)
+    public MainView() : this(null, null)
     {
     }
 
-    public MainWindow(DemoOptions? options)
+    /// <param name="options">Startup options; <c>null</c> uses the defaults.</param>
+    /// <param name="exit">Called when the tour finishes with <see cref="DemoOptions.Exit"/> set.</param>
+    public MainView(DemoOptions? options, Action? exit)
     {
         InitializeComponent();
 
         _options = options;
+        _exit = exit;
 
-        // VERIFY-ONLY: jump to a page on startup when DEMO_PAGE is set, so headless
-        // screenshots can capture each gallery page (synthetic input doesn't reach the
-        // window under WSLg). No effect when the variable is unset.
-        if (int.TryParse(Environment.GetEnvironmentVariable("DEMO_PAGE"), out var page))
+        if (options?.StartPage is { } page)
         {
             NavList.SelectedIndex = page;
         }
@@ -47,6 +56,13 @@ public partial class MainWindow : Window
         {
             Loaded += OnRecordLoaded;
         }
+    }
+
+    private enum WindowSizeClass
+    {
+        Compact,
+        Medium,
+        Expanded,
     }
 
     private static ThemeVariant CurrentVariant => Application.Current?.RequestedThemeVariant ?? ThemeVariant.Dark;
@@ -107,24 +123,84 @@ public partial class MainWindow : Window
             : DensityStyle.Compact;
     }
 
-    // Collapse the labeled drawer (360dp) to the icon rail (80dp) and back. IsRail drives
-    // the list/brand/toggle visibility via bindings; here we set the pane width, flip the
-    // chevron so it points the way it will move, and center the toggle in the narrow rail
-    // (it's right-aligned beside the theme toggle in the expanded drawer).
+    // Collapse the labeled drawer to the icon rail and back. At the expanded size the choice is kept
+    // for when the window grows back from medium.
     private void OnToggleRail(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is MainWindowViewModel vm)
+        var rail = !(DataContext as MainViewModel)?.IsRail ?? false;
+        if (_sizeClass == WindowSizeClass.Expanded)
         {
-            vm.IsRail = !vm.IsRail;
-            Shell.DrawerLength = vm.IsRail ? 80 : 360;
-            CollapseChevron.RenderTransform = new RotateTransform(vm.IsRail ? 180 : 0);
-            RailToggleBtn.HorizontalAlignment = vm.IsRail
-                ? HorizontalAlignment.Center
-                : HorizontalAlignment.Right;
+            _railPreferred = rail;
+        }
+
+        ApplyRail(rail);
+    }
+
+    // IsRail drives the list/brand/toggle visibility via bindings; here we set the pane width, flip the
+    // chevron so it points the way it will move, and center the toggle in the narrow rail (it's
+    // right-aligned beside the theme toggle in the expanded drawer).
+    private void ApplyRail(bool rail)
+    {
+        if (DataContext is not MainViewModel vm)
+        {
+            return;
+        }
+
+        vm.IsRail = rail;
+        Shell.DrawerLength = rail ? 80 : 360;
+        CollapseChevron.RenderTransform = new RotateTransform(rail ? 180 : 0);
+        RailToggleBtn.HorizontalAlignment = rail ? HorizontalAlignment.Center : HorizontalAlignment.Right;
+    }
+
+    // M3 navigation per window size class: a flyout drawer opened from the top bar (compact), the rail
+    // (medium) and the docked drawer (expanded).
+    protected override void OnSizeChanged(SizeChangedEventArgs e)
+    {
+        base.OnSizeChanged(e);
+
+        var sizeClass = e.NewSize.Width switch
+        {
+            < CompactMaxWidth => WindowSizeClass.Compact,
+            < MediumMaxWidth => WindowSizeClass.Medium,
+            _ => WindowSizeClass.Expanded,
+        };
+
+        if (sizeClass != _sizeClass)
+        {
+            _sizeClass = sizeClass;
+            RailToggleBtn.IsVisible = sizeClass != WindowSizeClass.Compact;
+
+            if (sizeClass == WindowSizeClass.Compact)
+            {
+                Shell.DrawerBehavior = DrawerBehavior.Flyout;
+                Shell.IsOpen = false;
+                ApplyRail(false);
+            }
+            else
+            {
+                Shell.DrawerBehavior = DrawerBehavior.Locked;
+                ApplyRail(sizeClass == WindowSizeClass.Medium || _railPreferred);
+            }
+        }
+
+        if (sizeClass == WindowSizeClass.Compact)
+        {
+            // M3 modal drawer: at most 360 wide, leaving at least 56 of scrim to tap.
+            Shell.DrawerLength = Math.Min(360, Math.Max(0, e.NewSize.Width - 56));
         }
     }
 
-    // Show a full-window countdown during the start delay (so an external recorder can be armed),
+    // The compact flyout drawer closes once a destination is picked. (Also raised while the XAML
+    // loads, before Shell is assigned.)
+    private void OnNavSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (Shell is { DrawerBehavior: DrawerBehavior.Flyout } shell)
+        {
+            shell.IsOpen = false;
+        }
+    }
+
+    // Show a full-view countdown during the start delay (so an external recorder can be armed),
     // then hide it once two seconds remain so the overlay isn't captured in the recording.
     private async Task CountdownAsync(TimeSpan delay)
     {
@@ -179,10 +255,9 @@ public partial class MainWindow : Window
 
         if (options.Exit)
         {
-            // Hold the last page so the recording's final frames show it, then close the only window;
-            // the default ShutdownMode (OnLastWindowClose) exits with code 0.
+            // Hold the last page so the recording's final frames show it, then let the head exit.
             await Task.Delay(TimeSpan.FromSeconds(1));
-            Close();
+            _exit?.Invoke();
             return;
         }
 

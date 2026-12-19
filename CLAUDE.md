@@ -53,7 +53,7 @@ dotnet build src/CCSWE.Avalonia.Material.slnx --configuration Release
 # To drive + screenshot the running demo (agent-driven: launch, click/scroll via xdotool,
 # capture with import) under WSLg or Xvfb for runtime/visual checks a `dotnet build` can't
 # catch, see docs/wslg-gui-debugging.md.
-dotnet run --project src/CCSWE.Avalonia.Material.Demo
+dotnet run --project src/CCSWE.Avalonia.Material.Demo.Desktop
 
 # Regenerate the README demo GIF (docs/images/demo.gif; Linux: Xvfb, xdotool, ffmpeg, gifsicle)
 eng/record-demo-gif.sh
@@ -97,7 +97,8 @@ Projects in `src/CCSWE.Avalonia.Material.slnx`:
   - `Base/*.axaml` — the interim structural-infra forks (Window/popups/SplitView/overlay hosts, all M3-recolored) + the `BaseAliases`/`SimplePalette`/`Strings` shims. *[library-owned; shrinking — see `Base/README.md`]*
   - `Assets/Fonts/` — the embedded OFL TTFs for the families `Fonts.axaml` references by name (`fetch-fonts.sh` / `.ps1` download them).
 - **`CCSWE.Avalonia.Material.UnitTests`** — NUnit + Avalonia headless tests (solution folder `/tests/`); see Testing.
-- **`CCSWE.Avalonia.Material.Demo`** — an Avalonia desktop app that wires the theme (`<theme:MaterialTheme/>`) and renders a control gallery with theme, contrast and density toggles. It is the **visual verification harness**; keep it in sync when adding controls.
+- **`CCSWE.Avalonia.Material.Demo`** — the gallery, shared by the platform heads: `App` (wires `<theme:MaterialTheme/>`), the `MainView` shell (navigation per M3 window size class; theme, contrast and density toggles; the record-mode tour) and the pages. It is the **visual verification harness**; keep it in sync when adding controls.
+- **`CCSWE.Avalonia.Material.Demo.Desktop`** — the desktop head: `Program` (`--overlay-popups`, `DEMO_PAGE`) and a `MainWindow` around `MainView`.
 
 Conventions when working on the theme (token-layer naming and generation: Master `platforms/avalonia/CONVENTIONS.md`):
 
@@ -119,7 +120,7 @@ Conventions when working on the theme (token-layer naming and generation: Master
 
 A custom type is added only where Avalonia ships no stock control or where the stock control can't reach M3 (Avalonia's types can't be replaced or marked obsolete).
 
-- **Naming:** every public custom type is `Material*`: controls and new enums and value types alike (Avalonia already has names like `CalendarMode`). Older supporting types keep their names (`FloatingActionButtonSize`/`Color`, `DensityStyle`, `NarrowDayNameConverter`).
+- **Naming:** every public custom type is `Material*`: controls and new enums and value types alike (Avalonia already has names like `CalendarMode`, and adds controls upstream: FluentAvalonia prefixed every type in v3 for the same reason, and a later clash couldn't be renamed before the Avalonia 13 move). Older supporting types keep their names (`FloatingActionButtonSize`/`Color`, `DensityStyle`, `NarrowDayNameConverter`).
 - **Files:** a feature folder per control family (`Cards/`, `Pickers/`, …), all in the root namespace so consumers need one xmlns. The theme is `Controls/<Type>.axaml`.
 - **Renamed types:** the old name stays as an empty subclass in `Obsolete/ObsoleteControls.cs`, `[Obsolete("Use Material<Name>. Removed when the library moves to Avalonia 13.", DiagnosticId = "CCSWEAM0001")]`, with `StyleKeyOverride` set to the replacement so the replacement's themes and styles (an app's included) apply to it. XAML can't name it (`AVLN5001` is an error); C# tests use it under `#pragma warning disable CCSWEAM0001`.
 - **Base class:** `TemplatedControl` for composite controls, `Control` with `Render` for custom drawing, `ContentControl` for containers (**not** `Button`). Hand-roll interactivity (`Command`/`Click`, `:clickable`/`:pressed`) ported from the matching Avalonia control.

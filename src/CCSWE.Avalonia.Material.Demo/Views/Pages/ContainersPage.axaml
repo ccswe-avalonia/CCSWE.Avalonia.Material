@@ -4,7 +4,7 @@
              xmlns:theme="using:CCSWE.Avalonia.Material"
              xmlns:vm="using:CCSWE.Avalonia.Material.Demo.ViewModels"
              x:Class="CCSWE.Avalonia.Material.Demo.Views.Pages.ContainersPage"
-             x:DataType="vm:MainWindowViewModel">
+             x:DataType="vm:MainViewModel">
         <StackPanel Spacing="24" Margin="32,24,32,48">
             <TextBlock Classes="HeadlineSmall" Text="Containers" />
             <Border Classes="Card Outlined">

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Desktop head (Windows, Linux, macOS) for the shared gallery in CCSWE.Avalonia.Material.Demo. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <IsPackable>false</IsPackable>
+    <ApplicationIcon>Assets\ccswe-logo.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**"/>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Versions are centrally managed in src/Directory.Packages.props (CPM);
+         a Version= attribute here errors with NU1008. -->
+    <PackageReference Include="Avalonia.Desktop"/>
+    <PackageReference Include="AvaloniaUI.DiagnosticsSupport">
+      <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
+      <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CCSWE.Avalonia.Material.Demo\CCSWE.Avalonia.Material.Demo.csproj" />
+  </ItemGroup>
+</Project>

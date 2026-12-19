@@ -1,6 +1,6 @@
 # Debugging / visually verifying the demo under WSLg (screenshot-driven)
 
-The Demo (`CCSWE.Avalonia.Material.Demo`) is the visual verification harness, and it runs under
+The Demo (`CCSWE.Avalonia.Material.Demo`, run through its desktop head `CCSWE.Avalonia.Material.Demo.Desktop`) is the visual verification harness, and it runs under
 **WSLg** (`DISPLAY=:0`), so a headless agent can launch it, **drive it with synthetic input**, and
 screenshot it. This is the only reliable way to catch **runtime layout/XAML bugs** — a clean
 `dotnet build` does *not* catch them:
@@ -57,7 +57,7 @@ dotnet build src/CCSWE.Avalonia.Material.slnx -c Release -v q --nologo
 # Launch in the BACKGROUND (run_in_background) so the agent keeps control.
 # DEMO_PAGE jumps straight to a gallery page on startup (index order: see
 # src/CCSWE.Avalonia.Material.Demo/Converters/NavIndexToPageConverter.cs).
-DISPLAY=:0 DEMO_PAGE=1 dotnet run --project src/CCSWE.Avalonia.Material.Demo -c Release
+DISPLAY=:0 DEMO_PAGE=1 dotnet run --project src/CCSWE.Avalonia.Material.Demo.Desktop -c Release
 ```
 
 Demo arguments for screenshots (after `--` with `dotnet run`): `--theme dark|light|dark-hc|light-hc`

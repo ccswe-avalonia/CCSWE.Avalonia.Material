@@ -1,23 +1,19 @@
-<Window xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:CCSWE.Avalonia.Material.Demo.ViewModels"
         xmlns:conv="using:CCSWE.Avalonia.Material.Demo.Converters"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="760"
-        x:Class="CCSWE.Avalonia.Material.Demo.Views.MainWindow"
-        x:DataType="vm:MainWindowViewModel"
-        Width="1024" Height="768"
-        WindowStartupLocation="CenterScreen"
-        Background="{DynamicResource Surface}"
-        Icon="/Assets/ccswe-logo.ico"
-        Title="CCSWE.Avalonia.Material.Demo">
+        x:Class="CCSWE.Avalonia.Material.Demo.Views.MainView"
+        x:DataType="vm:MainViewModel"
+        Background="{DynamicResource Surface}">
 
     <Design.DataContext>
-        <vm:MainWindowViewModel/>
+        <vm:MainViewModel/>
     </Design.DataContext>
 
-    <Window.Resources>
+    <UserControl.Resources>
         <!-- Nav + chrome glyphs: Google Material Symbols (Outlined), sourced as path data.
              Rendered with Material_SymbolTheme (full 960 frame), whose Path.Fill=Foreground lets
              M3NavigationDrawerItem recolor them on :selected. IconButtons uses a 24-unit frame,
@@ -41,14 +37,15 @@
         <StreamGeometry x:Key="IconContrast">M480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm40-83q119-15 199.5-104.5T800-480q0-123-80.5-212.5T520-797v634Z</StreamGeometry>
         <StreamGeometry x:Key="IconColors">M480-80q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 32.5-156t88-127Q256-817 330-848.5T488-880q80 0 151 27.5t124.5 76q53.5 48.5 85 115T880-518q0 115-70 176.5T640-280h-74q-9 0-12.5 5t-3.5 11q0 12 15 34.5t15 51.5q0 50-27.5 74T480-80Zm0-400Zm-220 40q26 0 43-17t17-43q0-26-17-43t-43-17q-26 0-43 17t-17 43q0 26 17 43t43 17Zm120-160q26 0 43-17t17-43q0-26-17-43t-43-17q-26 0-43 17t-17 43q0 26 17 43t43 17Zm200 0q26 0 43-17t17-43q0-26-17-43t-43-17q-26 0-43 17t-17 43q0 26 17 43t43 17Zm120 160q26 0 43-17t17-43q0-26-17-43t-43-17q-26 0-43 17t-17 43q0 26 17 43t43 17ZM480-160q9 0 14.5-5t5.5-13q0-14-15-33t-15-57q0-42 29-67t71-25h70q66 0 113-38.5T800-518q0-121-92.5-201.5T488-800q-136 0-232 93t-96 227q0 133 93.5 226.5T480-160Z</StreamGeometry>
         <conv:NavIndexToPageConverter x:Key="NavIndexToPage" />
-    </Window.Resources>
+    </UserControl.Resources>
 
-    <!-- The demo shell IS a DrawerPage: a locked (always-open, docked) navigation
-         drawer drives the gallery. DrawerHeader = brand, Drawer = destinations,
+    <!-- The demo shell IS a DrawerPage: a navigation drawer drives the gallery. MainView sets its
+         layout per M3 window size class: a docked drawer (expanded), the rail (medium) or a
+         flyout drawer opened from the top bar (compact). DrawerHeader = brand, Drawer = destinations,
          DrawerFooter = theme toggle, Content = a TransitioningContentControl (PageHost)
          that shows one page per nav index (NavIndexToPageConverter). XAML-only. -->
     <Panel>
-    <DrawerPage x:Name="Shell" DrawerBehavior="Locked" IsOpen="True">
+    <DrawerPage x:Name="Shell" DrawerBehavior="Locked" IsOpen="True" Header="MaterialTheme">
 
         <!-- Brand header -->
         <DrawerPage.DrawerHeader>
@@ -98,6 +95,7 @@
         <DrawerPage.Drawer>
             <Panel>
             <ListBox x:Name="NavList" Classes="NavigationDrawer" SelectedIndex="0"
+                     SelectionChanged="OnNavSelectionChanged"
                      IsVisible="{Binding !IsRail}">
                 <ListBoxItem>
                     <StackPanel Orientation="Horizontal" Spacing="12">
@@ -221,7 +219,7 @@
              DrawerPage's main-content slot does NOT inherit the window DataContext (its
              DrawerHeader/Footer slots do). So set it explicitly here; PageHost and every
              hosted page then bind against the VM. -->
-        <Border DataContext="{Binding $parent[Window].DataContext}">
+        <Border DataContext="{Binding $parent[UserControl].DataContext}">
             <TransitioningContentControl x:Name="PageHost"
                                          Content="{Binding #NavList.SelectedIndex, Converter={StaticResource NavIndexToPage}}">
                 <TransitioningContentControl.PageTransition>
@@ -246,4 +244,4 @@
 
     </Panel>
 
-</Window>
+</UserControl>

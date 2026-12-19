@@ -48,9 +48,9 @@ fail() {
 }
 
 echo "Building the Demo..."
-dotnet build "$REPO_ROOT/src/CCSWE.Avalonia.Material.Demo" -c Release -v q --nologo > "$tmp/build.log" 2>&1 ||
+dotnet build "$REPO_ROOT/src/CCSWE.Avalonia.Material.Demo.Desktop" -c Release -v q --nologo > "$tmp/build.log" 2>&1 ||
   { cat "$tmp/build.log" >&2; exit 1; }
-dll="$(find "$REPO_ROOT/src/CCSWE.Avalonia.Material.Demo/bin/Release" -name CCSWE.Avalonia.Material.Demo.dll | head -n 1)"
+dll="$(find "$REPO_ROOT/src/CCSWE.Avalonia.Material.Demo.Desktop/bin/Release" -name CCSWE.Avalonia.Material.Demo.Desktop.dll | head -n 1)"
 [ -n "$dll" ] || fail "Demo build output not found"
 
 # A private display: Xvfb picks a free number and writes it to fd 3 once it accepts connections.

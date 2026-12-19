@@ -4,7 +4,7 @@
              xmlns:views="using:CCSWE.Avalonia.Material.Demo.Views"
              xmlns:vm="using:CCSWE.Avalonia.Material.Demo.ViewModels"
              x:Class="CCSWE.Avalonia.Material.Demo.Views.Pages.ButtonsPage"
-             x:DataType="vm:MainWindowViewModel">
+             x:DataType="vm:MainViewModel">
         <views:GalleryPage.Resources>
             <!-- Demo-only icons: Google Material Symbols (Outlined), inlined as path data
                  (not part of the theme's Material_Icon* set). -->
