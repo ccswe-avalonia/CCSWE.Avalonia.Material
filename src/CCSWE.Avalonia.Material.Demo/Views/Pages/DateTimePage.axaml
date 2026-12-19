@@ -1,6 +1,7 @@
 <views:GalleryPage xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:views="using:CCSWE.Avalonia.Material.Demo.Views"
+             xmlns:material="using:CCSWE.Avalonia.Material"
              xmlns:vm="using:CCSWE.Avalonia.Material.Demo.ViewModels"
              x:Class="CCSWE.Avalonia.Material.Demo.Views.Pages.DateTimePage"
              x:DataType="vm:MainViewModel">
@@ -12,7 +13,21 @@
                     <Border Classes="Card Outlined">
                         <StackPanel Spacing="16">
                             <TextBlock Classes="LabelMedium" Foreground="{DynamicResource OnSurfaceVariant}" Text="CALENDAR (MaterialCalendar)" />
-                            <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}" Text="Not built yet." />
+                            <WrapPanel ItemSpacing="24" LineSpacing="24">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}" Text="Modal" />
+                                    <material:MaterialCalendar Name="ModalCalendar" SelectedDateChanged="OnCalendarSelectedDateChanged" />
+                                </StackPanel>
+                                <StackPanel Spacing="8">
+                                    <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}" Text="Docked" />
+                                    <material:MaterialCalendar Name="DockedCalendar" Layout="Docked" SelectedDateChanged="OnCalendarSelectedDateChanged" />
+                                </StackPanel>
+                                <StackPanel Spacing="8">
+                                    <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariant}" Text="This month and next, weekdays only" />
+                                    <material:MaterialCalendar Name="ConstrainedCalendar" SelectedDateChanged="OnCalendarSelectedDateChanged" />
+                                </StackPanel>
+                            </WrapPanel>
+                            <TextBlock Name="CalendarResult" Classes="BodyMedium" Text="Selected: none" />
                         </StackPanel>
                     </Border>
 

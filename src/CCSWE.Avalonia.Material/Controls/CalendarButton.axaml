@@ -1,73 +1,20 @@
-<Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- M3 year item (base: M3YearCellTheme, Controls/CalendarCells.axaml), used for the month and year cells
+       (Calendar year / decade views): a 72 x 36 pill. Outside the decade (inactive) = OnSurface38. -->
+  <ControlTheme x:Key="{x:Type CalendarButton}"
+                TargetType="CalendarButton"
+                BasedOn="{StaticResource M3YearCellTheme}">
+    <Setter Property="Width" Value="72" />
+    <Setter Property="Height" Value="36" />
+    <Setter Property="Focusable" Value="False" />
 
-  <Styles.Resources>
-    <!-- M3 year item, used for the month and year cells (Calendar year / decade views): a
-         72 x 36 pill. Unselected = OnSurfaceVariant label + state layer; selected = PrimaryFill
-         + OnPrimaryFill; outside the decade (inactive) and disabled = OnSurface38. -->
-    <ControlTheme x:Key="{x:Type CalendarButton}" TargetType="CalendarButton">
-      <Setter Property="Foreground" Value="{DynamicResource OnSurfaceVariant}" />
-      <Setter Property="FontFamily" Value="{DynamicResource BodyFontFamily}" />
-      <Setter Property="FontSize" Value="{DynamicResource FontSizeBodyLarge}" />
-      <Setter Property="HorizontalContentAlignment" Value="Center" />
-      <Setter Property="VerticalContentAlignment" Value="Center" />
-      <Setter Property="Width" Value="72" />
-      <Setter Property="Height" Value="36" />
-      <Setter Property="Focusable" Value="False" />
-      <Setter Property="Template">
-        <ControlTemplate>
-          <Panel Background="Transparent">
-            <Border Name="SelectedBackground"
-                    CornerRadius="{DynamicResource CornerRadiusFull}"
-                    Background="{DynamicResource PrimaryFill}"
-                    IsVisible="False" />
-            <Border Name="StateLayer"
-                    CornerRadius="{DynamicResource CornerRadiusFull}"
-                    Background="{DynamicResource OnSurfaceVariant}"
-                    Opacity="0">
-              <Border.Transitions>
-                <Transitions><DoubleTransition Property="Opacity" Duration="{DynamicResource MotionDurationShort2}" /></Transitions>
-              </Border.Transitions>
-            </Border>
-            <ContentPresenter Name="PART_ContentPresenter"
-                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                              Content="{TemplateBinding Content}"
-                              ContentTemplate="{TemplateBinding ContentTemplate}"
-                              FontSize="{TemplateBinding FontSize}"
-                              TextElement.Foreground="{TemplateBinding Foreground}" />
-          </Panel>
-        </ControlTemplate>
-      </Setter>
+    <Style Selector="^:btnfocused /template/ Border#StateLayer">
+      <Setter Property="Opacity" Value="0.10" />
+    </Style>
+    <Style Selector="^:inactive:not(:selected) /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource OnSurface38}" />
+    </Style>
+  </ControlTheme>
 
-      <Style Selector="^:pointerover /template/ Border#StateLayer">
-        <Setter Property="Opacity" Value="0.08" />
-      </Style>
-      <Style Selector="^:btnfocused /template/ Border#StateLayer">
-        <Setter Property="Opacity" Value="0.10" />
-      </Style>
-      <Style Selector="^:pressed /template/ Border#StateLayer">
-        <Setter Property="Opacity" Value="0.10" />
-      </Style>
-
-      <Style Selector="^:inactive:not(:selected) /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="TextElement.Foreground" Value="{DynamicResource OnSurface38}" />
-      </Style>
-
-      <Style Selector="^:selected /template/ Border#SelectedBackground">
-        <Setter Property="IsVisible" Value="True" />
-      </Style>
-      <Style Selector="^:selected /template/ Border#StateLayer">
-        <Setter Property="Background" Value="{DynamicResource OnPrimaryFill}" />
-      </Style>
-      <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="TextElement.Foreground" Value="{DynamicResource OnPrimaryFill}" />
-      </Style>
-
-      <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="TextElement.Foreground" Value="{DynamicResource OnSurface38}" />
-      </Style>
-    </ControlTheme>
-  </Styles.Resources>
-
-</Styles>
+</ResourceDictionary>

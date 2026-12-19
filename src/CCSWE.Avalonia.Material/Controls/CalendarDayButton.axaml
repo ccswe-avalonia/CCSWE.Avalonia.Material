@@ -1,120 +1,27 @@
-<Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- M3 date cell (base: M3DateCellTheme, Controls/CalendarCells.axaml): a 40 circle in a 48 cell.
+       Adjacent-month (inactive) days read OnSurface38. Avalonia sets the button's Opacity in code (0 hides
+       out-of-range days), so states dim template parts. -->
+  <ControlTheme x:Key="{x:Type CalendarDayButton}"
+                TargetType="CalendarDayButton"
+                BasedOn="{StaticResource M3DateCellTheme}">
+    <Setter Property="MinWidth" Value="48" />
+    <Setter Property="MinHeight" Value="48" />
+    <Setter Property="Focusable" Value="False" />
 
-  <Styles.Resources>
-    <!-- M3 date cell: a 40 circle in a 48 cell. Default transparent / OnSurface; selected =
-         PrimaryFill disc + OnPrimaryFill; today = 1dp Primary ring + Primary label (when
-         unselected); adjacent-month (inactive) and disabled = OnSurface38. State layer:
-         OnSurfaceVariant, OnPrimaryFill when selected, Primary for today. Avalonia sets the
-         button's Opacity in code (0 hides out-of-range days), so states dim template parts. -->
-    <ControlTheme x:Key="{x:Type CalendarDayButton}" TargetType="CalendarDayButton">
-      <Setter Property="Foreground" Value="{DynamicResource OnSurface}" />
-      <Setter Property="FontFamily" Value="{DynamicResource BodyFontFamily}" />
-      <Setter Property="FontSize" Value="{DynamicResource FontSizeBodyLarge}" />
-      <Setter Property="HorizontalContentAlignment" Value="Center" />
-      <Setter Property="VerticalContentAlignment" Value="Center" />
-      <Setter Property="MinWidth" Value="48" />
-      <Setter Property="MinHeight" Value="48" />
-      <Setter Property="Focusable" Value="False" />
-      <Setter Property="Template">
-        <ControlTemplate>
-          <Panel Background="Transparent">
-            <Panel Width="40" Height="40">
-              <!-- Today: 1dp Primary ring (hidden when the cell is selected). -->
-              <Border Name="TodayRing"
-                      CornerRadius="{DynamicResource CornerRadiusFull}"
-                      BorderBrush="{DynamicResource Primary}"
-                      BorderThickness="1"
-                      IsVisible="False" />
-              <Border Name="SelectedBackground"
-                      CornerRadius="{DynamicResource CornerRadiusFull}"
-                      Background="{DynamicResource PrimaryFill}"
-                      IsVisible="False" />
-              <Border Name="StateLayer"
-                      CornerRadius="{DynamicResource CornerRadiusFull}"
-                      Background="{DynamicResource OnSurfaceVariant}"
-                      Opacity="0">
-                <Border.Transitions>
-                  <Transitions><DoubleTransition Property="Opacity" Duration="{DynamicResource MotionDurationShort2}" /></Transitions>
-                </Border.Transitions>
-              </Border>
-            </Panel>
-            <ContentPresenter Name="PART_ContentPresenter"
-                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                              Content="{TemplateBinding Content}"
-                              ContentTemplate="{TemplateBinding ContentTemplate}"
-                              FontSize="{TemplateBinding FontSize}"
-                              TextElement.Foreground="{TemplateBinding Foreground}" />
-            <Path Name="BlackoutVisual"
-                  Width="28" Height="28"
-                  Data="{DynamicResource Material_IconClose}"
-                  Fill="{DynamicResource OnSurface38}"
-                  IsVisible="False"
-                  Stretch="Uniform" />
-          </Panel>
-        </ControlTemplate>
-      </Setter>
+    <Style Selector="^:dayfocused /template/ Border#StateLayer">
+      <Setter Property="Opacity" Value="0.10" />
+    </Style>
+    <Style Selector="^:inactive:not(:selected) /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource OnSurface38}" />
+    </Style>
+    <Style Selector="^:blackout /template/ Path#BlackoutVisual">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="^:blackout /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+  </ControlTheme>
 
-      <Style Selector="^:pointerover /template/ Border#StateLayer">
-        <Setter Property="Opacity" Value="0.08" />
-      </Style>
-      <Style Selector="^:dayfocused /template/ Border#StateLayer">
-        <Setter Property="Opacity" Value="0.10" />
-      </Style>
-      <Style Selector="^:pressed /template/ Border#StateLayer">
-        <Setter Property="Opacity" Value="0.10" />
-      </Style>
-
-      <!-- Today -->
-      <Style Selector="^:today /template/ Border#TodayRing">
-        <Setter Property="IsVisible" Value="True" />
-      </Style>
-      <Style Selector="^:today /template/ Border#StateLayer">
-        <Setter Property="Background" Value="{DynamicResource Primary}" />
-      </Style>
-      <Style Selector="^:today /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="TextElement.Foreground" Value="{DynamicResource Primary}" />
-      </Style>
-
-      <!-- Adjacent month -->
-      <Style Selector="^:inactive:not(:selected) /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="TextElement.Foreground" Value="{DynamicResource OnSurface38}" />
-      </Style>
-
-      <!-- Selected (after today / inactive so the disc's label and state layer win) -->
-      <Style Selector="^:selected /template/ Border#SelectedBackground">
-        <Setter Property="IsVisible" Value="True" />
-      </Style>
-      <Style Selector="^:selected /template/ Border#TodayRing">
-        <Setter Property="IsVisible" Value="False" />
-      </Style>
-      <Style Selector="^:selected /template/ Border#StateLayer">
-        <Setter Property="Background" Value="{DynamicResource OnPrimaryFill}" />
-      </Style>
-      <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="TextElement.Foreground" Value="{DynamicResource OnPrimaryFill}" />
-      </Style>
-
-      <!-- Disabled; a selected day keeps its disc and label at 38% -->
-      <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="TextElement.Foreground" Value="{DynamicResource OnSurface38}" />
-      </Style>
-      <Style Selector="^:disabled:selected /template/ Border#SelectedBackground">
-        <Setter Property="Opacity" Value="0.38" />
-      </Style>
-      <Style Selector="^:disabled:selected /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="TextElement.Foreground" Value="{DynamicResource OnPrimaryFill}" />
-        <Setter Property="Opacity" Value="0.38" />
-      </Style>
-
-      <Style Selector="^:blackout /template/ Path#BlackoutVisual">
-        <Setter Property="IsVisible" Value="True" />
-      </Style>
-      <Style Selector="^:blackout /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="IsVisible" Value="False" />
-      </Style>
-    </ControlTheme>
-  </Styles.Resources>
-
-</Styles>
+</ResourceDictionary>

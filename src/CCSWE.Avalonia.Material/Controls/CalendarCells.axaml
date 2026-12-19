@@ -1,0 +1,265 @@
+<!--
+  Base themes for M3 calendar cells, shared by the stock calendar (CalendarDayButton, CalendarButton) and
+  MaterialCalendar (MonthGridDay, YearCell). Derived themes set the cell size and Focusable and add their own
+  states; the indicator fills the cell inside Padding.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:theme="using:CCSWE.Avalonia.Material">
+  <!-- Date: a circle. Default transparent / OnSurface; selected = PrimaryFill disc + OnPrimaryFill; today =
+       1dp Primary ring + Primary label (when unselected); disabled = OnSurface38. State layer: OnSurfaceVariant,
+       OnPrimaryFill when selected, Primary for today. -->
+  <ControlTheme x:Key="M3DateCellTheme" TargetType="Button">
+    <Setter Property="Foreground" Value="{DynamicResource OnSurface}" />
+    <Setter Property="FontFamily" Value="{DynamicResource BodyFontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBodyLarge}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Padding" Value="4" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel Background="Transparent">
+          <Panel Margin="{TemplateBinding Padding}">
+            <Border Name="TodayRing"
+                    CornerRadius="{DynamicResource CornerRadiusFull}"
+                    BorderBrush="{DynamicResource Primary}"
+                    BorderThickness="1"
+                    IsVisible="False" />
+            <Border Name="SelectedBackground"
+                    CornerRadius="{DynamicResource CornerRadiusFull}"
+                    Background="{DynamicResource PrimaryFill}"
+                    IsVisible="False" />
+            <Border Name="StateLayer"
+                    CornerRadius="{DynamicResource CornerRadiusFull}"
+                    Background="{DynamicResource OnSurfaceVariant}"
+                    Opacity="0">
+              <Border.Transitions>
+                <Transitions><DoubleTransition Property="Opacity" Duration="{DynamicResource MotionDurationShort2}" /></Transitions>
+              </Border.Transitions>
+            </Border>
+          </Panel>
+          <ContentPresenter Name="PART_ContentPresenter"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            FontSize="{TemplateBinding FontSize}"
+                            TextElement.Foreground="{TemplateBinding Foreground}" />
+          <!-- The stock calendar's blackout dates (CalendarDayButton :blackout). -->
+          <Path Name="BlackoutVisual"
+                Width="28" Height="28"
+                Data="{DynamicResource Material_IconClose}"
+                Fill="{DynamicResource OnSurface38}"
+                IsVisible="False"
+                Stretch="Uniform" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^:pointerover /template/ Border#StateLayer">
+      <Setter Property="Opacity" Value="0.08" />
+    </Style>
+    <Style Selector="^:focus-visible /template/ Border#StateLayer">
+      <Setter Property="Opacity" Value="0.10" />
+    </Style>
+    <Style Selector="^:pressed /template/ Border#StateLayer">
+      <Setter Property="Opacity" Value="0.10" />
+    </Style>
+
+    <!-- Today -->
+    <Style Selector="^:today /template/ Border#TodayRing">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="^:today /template/ Border#StateLayer">
+      <Setter Property="Background" Value="{DynamicResource Primary}" />
+    </Style>
+    <Style Selector="^:today /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource Primary}" />
+    </Style>
+
+    <!-- Selected (after today so the disc's label and state layer win) -->
+    <Style Selector="^:selected /template/ Border#SelectedBackground">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="^:selected /template/ Border#TodayRing">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="^:selected /template/ Border#StateLayer">
+      <Setter Property="Background" Value="{DynamicResource OnPrimaryFill}" />
+    </Style>
+    <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource OnPrimaryFill}" />
+    </Style>
+
+    <!-- Disabled; a selected day keeps its disc and label at 38% -->
+    <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource OnSurface38}" />
+    </Style>
+    <Style Selector="^:disabled:selected /template/ Border#SelectedBackground">
+      <Setter Property="Opacity" Value="0.38" />
+    </Style>
+    <Style Selector="^:disabled:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource OnPrimaryFill}" />
+      <Setter Property="Opacity" Value="0.38" />
+    </Style>
+  </ControlTheme>
+
+  <!-- Year (and the stock calendar's month): a pill. Unselected = OnSurfaceVariant label + state layer;
+       selected = PrimaryFill + OnPrimaryFill; current year = 1dp Primary ring + Primary label (when unselected);
+       disabled = OnSurface38. -->
+  <ControlTheme x:Key="M3YearCellTheme" TargetType="Button">
+    <Setter Property="Foreground" Value="{DynamicResource OnSurfaceVariant}" />
+    <Setter Property="FontFamily" Value="{DynamicResource BodyFontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBodyLarge}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel Background="Transparent">
+          <Panel Margin="{TemplateBinding Padding}">
+            <Border Name="TodayRing"
+                    CornerRadius="{DynamicResource CornerRadiusFull}"
+                    BorderBrush="{DynamicResource Primary}"
+                    BorderThickness="1"
+                    IsVisible="False" />
+            <Border Name="SelectedBackground"
+                    CornerRadius="{DynamicResource CornerRadiusFull}"
+                    Background="{DynamicResource PrimaryFill}"
+                    IsVisible="False" />
+            <Border Name="StateLayer"
+                    CornerRadius="{DynamicResource CornerRadiusFull}"
+                    Background="{DynamicResource OnSurfaceVariant}"
+                    Opacity="0">
+              <Border.Transitions>
+                <Transitions><DoubleTransition Property="Opacity" Duration="{DynamicResource MotionDurationShort2}" /></Transitions>
+              </Border.Transitions>
+            </Border>
+          </Panel>
+          <ContentPresenter Name="PART_ContentPresenter"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            FontSize="{TemplateBinding FontSize}"
+                            TextElement.Foreground="{TemplateBinding Foreground}" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^:pointerover /template/ Border#StateLayer">
+      <Setter Property="Opacity" Value="0.08" />
+    </Style>
+    <Style Selector="^:focus-visible /template/ Border#StateLayer">
+      <Setter Property="Opacity" Value="0.10" />
+    </Style>
+    <Style Selector="^:pressed /template/ Border#StateLayer">
+      <Setter Property="Opacity" Value="0.10" />
+    </Style>
+
+    <Style Selector="^:today /template/ Border#TodayRing">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="^:today /template/ Border#StateLayer">
+      <Setter Property="Background" Value="{DynamicResource Primary}" />
+    </Style>
+    <Style Selector="^:today /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource Primary}" />
+    </Style>
+
+    <Style Selector="^:selected /template/ Border#SelectedBackground">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="^:selected /template/ Border#TodayRing">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="^:selected /template/ Border#StateLayer">
+      <Setter Property="Background" Value="{DynamicResource OnPrimaryFill}" />
+    </Style>
+    <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource OnPrimaryFill}" />
+    </Style>
+
+    <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource OnSurface38}" />
+    </Style>
+  </ControlTheme>
+
+  <!-- MaterialCalendar's cells. Sizes are density keys; .Compact styles are in MaterialCalendar.axaml. -->
+  <ControlTheme x:Key="{x:Type theme:MonthGridDay}"
+                TargetType="theme:MonthGridDay"
+                BasedOn="{StaticResource M3DateCellTheme}">
+    <Setter Property="Width" Value="{DynamicResource MaterialCalendarCellSize}" />
+    <Setter Property="Height" Value="{DynamicResource MaterialCalendarCellSize}" />
+    <Setter Property="Padding" Value="{DynamicResource MaterialCalendarCellPadding}" />
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type theme:YearCell}"
+                TargetType="theme:YearCell"
+                BasedOn="{StaticResource M3YearCellTheme}">
+    <Setter Property="Width" Value="72" />
+    <Setter Property="Height" Value="{DynamicResource MaterialCalendarYearCellHeight}" />
+    <Setter Property="Margin" Value="{DynamicResource MaterialCalendarYearCellMargin}" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+  </ControlTheme>
+
+  <!-- Docked menu item: BodyLarge OnSurface, 48 tall; the selected item has a SurfaceVariant container and a
+       leading check (M3 docked date picker menu.list-item tokens). -->
+  <ControlTheme x:Key="{x:Type theme:CalendarMenuItem}" TargetType="theme:CalendarMenuItem">
+    <Setter Property="Foreground" Value="{DynamicResource OnSurface}" />
+    <Setter Property="FontFamily" Value="{DynamicResource BodyFontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBodyLarge}" />
+    <Setter Property="Height" Value="{DynamicResource MaterialCalendarMenuItemHeight}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel Background="Transparent">
+          <Border Name="SelectedBackground" Background="{DynamicResource SurfaceVariant}" IsVisible="False" />
+          <Border Name="StateLayer" Background="{DynamicResource OnSurface}" Opacity="0">
+            <Border.Transitions>
+              <Transitions><DoubleTransition Property="Opacity" Duration="{DynamicResource MotionDurationShort2}" /></Transitions>
+            </Border.Transitions>
+          </Border>
+          <StackPanel Margin="{TemplateBinding Padding}" Orientation="Horizontal" Spacing="12">
+            <PathIcon Name="Check"
+                      Theme="{DynamicResource Material_SymbolTheme}"
+                      Width="24" Height="24"
+                      VerticalAlignment="Center"
+                      Foreground="{DynamicResource OnSurface}"
+                      Data="{DynamicResource Material_IconCheck}"
+                      Opacity="0" />
+            <ContentPresenter Name="PART_ContentPresenter"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                              Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              FontSize="{TemplateBinding FontSize}"
+                              TextElement.Foreground="{TemplateBinding Foreground}" />
+          </StackPanel>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^:pointerover /template/ Border#StateLayer">
+      <Setter Property="Opacity" Value="0.08" />
+    </Style>
+    <Style Selector="^:focus-visible /template/ Border#StateLayer">
+      <Setter Property="Opacity" Value="0.10" />
+    </Style>
+    <Style Selector="^:pressed /template/ Border#StateLayer">
+      <Setter Property="Opacity" Value="0.10" />
+    </Style>
+    <Style Selector="^:selected /template/ Border#SelectedBackground">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="^:selected /template/ PathIcon#Check">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource OnSurface38}" />
+    </Style>
+  </ControlTheme>
+
+</ResourceDictionary>

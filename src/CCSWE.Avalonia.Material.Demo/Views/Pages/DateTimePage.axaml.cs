@@ -12,7 +12,18 @@ public partial class DateTimePage : GalleryPage
     public DateTimePage()
     {
         InitializeComponent();
+
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var first = new DateOnly(today.Year, today.Month, 1);
+        ConstrainedCalendar.MinDate = first;
+        ConstrainedCalendar.MaxDate = first.AddMonths(2).AddDays(-1);
+        ConstrainedCalendar.IsDateSelectable = date => date.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday);
     }
+
+    private void OnCalendarSelectedDateChanged(object? sender, RoutedEventArgs e) =>
+        CalendarResult.Text = sender is MaterialCalendar { SelectedDate: { } date }
+            ? $"Selected: {date:D}"
+            : "Selected: none";
 
     // Temporary dialog host samples; task 4a replaces them with the date picker dialog.
     private static Button ModeToggle(string icon, string name)

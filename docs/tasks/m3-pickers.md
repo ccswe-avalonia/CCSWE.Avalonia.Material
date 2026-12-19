@@ -103,7 +103,7 @@ A merge to master publishes to NuGet, and CI runs only on PRs that target master
   - selectable-date and selectable-year checks;
   - formats: the `yMMMd` headline, the `yMMMM` month title, and the input pattern from `ShortDatePattern` (digits only, placeholder like `MM/DD/YYYY`);
   - validation in M3's order (pattern, then year range, then not allowed), returning error codes; `RangeSelection` checks range order;
-  - the weekday row reuses `NarrowDayNameConverter`.
+  - the weekday row shortens `WeekdayNames` with `NarrowDayNameConverter.Shorten`, the converter's rule applied to the model's culture.
 - `TimeModel`:
   - 12/24-hour mapping and AM/PM;
   - dial angle ↔ value: minutes snap to 5 on tap and to 1 on drag;
@@ -111,7 +111,10 @@ A merge to master publishes to NuGet, and CI runs only on PRs that target master
 - `RangeSelection`: M3's tap logic (new start, end, or reset).
 
 **Internal visual parts**
-- `MonthGrid`: 6 rows; 48 cells with 40 circles; today outlined; days from other months blank or at 38%. Used by `MaterialCalendar` and by the range picker's month list.
+- `MonthGrid` (task 3): one month of `MonthGridDay` cells on 6 rows of 7, blank outside the month; 48 cells with 40 circles (`MaterialCalendar*` density keys); today outlined. Used by `MaterialCalendar` and by the range picker's month list.
+  - Keyboard (WAI-ARIA date grid): one Tab stop (the selected day, else today, else the first selectable day); arrows ±1 day and ±1 week, Home/End to the week's ends, PageUp/PageDown a month, with Shift a year; Enter/Space select. Moves skip unselectable days and raise `NavigateRequested` when they leave the month.
+  - Cell looks: `M3DateCellTheme` and `M3YearCellTheme` (`Controls/CalendarCells.axaml`, Button-targeted, keyed on `:selected`/`:today`) are the base of both the stock `CalendarDayButton`/`CalendarButton` themes and the `MonthGridDay`/`YearCell` themes. They ship with them as one merged resource group so `BasedOn` resolves.
+  - `MaterialCalendar` pages with a `TransitioningContentControl` (`PageSlide`, a new `MonthGrid` per month), the header arrows, PageUp/PageDown and a horizontal swipe (`SwipeGestureRecognizer`).
 - `DateInputField`: an outlined `TextBox` (reuses the TextBox theme) with the locale pattern placeholder, digit-only input, display separators, and error text from the model's codes. It is the editable field of `MaterialDatePicker` itself and the typed-input mode in the dialogs, so typed input is built once.
 - `ClockDial` (internal, like the other parts; `Control` + `Render`):
   - 256 dial, rings at 101 (outer) and 69 (inner, 24-hour mode);
@@ -136,7 +139,7 @@ Options types hold the settings once. They are init-only records:
 
 | Type | Role | Key members |
 |---|---|---|
-| `MaterialCalendar` | inline calendar | `SelectedDate`, `DisplayDate`, the date settings above, `Layout` (`MaterialCalendarLayout`), `InvalidateSelectableDates()` |
+| `MaterialCalendar` | inline calendar | `SelectedDate`, `DisplayDate`, the date settings above, `Layout` (`MaterialCalendarLayout`: Modal = month-year button and year grid; Docked = month and year menus), `SelectedDateChanged`, `InvalidateSelectableDates()` |
 | `MaterialDatePicker` | editable field + picker | `SelectedDate`, `Mode` (Docked/Modal), `InputMode`, the date settings above, `Label`, `PlaceholderText`, `IsDropDownOpen`, `SelectedDateChanged` |
 | `MaterialDatePickerDialog` | code API | `static Task<DateOnly?> ShowAsync(Visual owner, MaterialDatePickerOptions? options = null, CancellationToken ct = default)` |
 | `MaterialTimePicker` | field + dialog | `SelectedTime`, `Is24Hour` (`bool?`, null = culture), `InputMode` (Dial/Text), `Label`, `IsDropDownOpen`, `SelectedTimeChanged` |
