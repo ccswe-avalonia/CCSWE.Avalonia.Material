@@ -168,6 +168,10 @@ dotnet pack src/CCSWE.Avalonia.Material/CCSWE.Avalonia.Material.csproj -c Releas
 
 Requires the .NET SDK pinned in `global.json`.
 
+## Contributing
+
+Issues and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
 The library is under [`LICENSE.md`](LICENSE.md). The embedded fonts and icons are
