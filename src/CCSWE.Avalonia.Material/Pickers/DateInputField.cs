@@ -244,7 +244,7 @@ internal sealed class DateInputField : TextBox
         var pattern = _model.InputFormat.Placeholder;
         var label = Label;
         PlaceholderText = IsFocused || string.IsNullOrEmpty(label) ? pattern : label;
-        AutomationProperties.SetName(this, string.IsNullOrEmpty(label) ? pattern : $"{label}, {pattern}");
+        AutomationProperties.SetName(this, string.IsNullOrEmpty(label) ? pattern : Format("StringDateInputName", label, pattern) ?? label);
     }
 
     private void Validate(bool raise)

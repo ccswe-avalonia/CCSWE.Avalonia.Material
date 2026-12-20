@@ -13,11 +13,11 @@ namespace CCSWE.Avalonia.Material;
 internal sealed class PickerFieldController<T> where T : struct
 {
     private readonly Action<T> _apply;
+    private CancellationTokenSource? _cancellation;
     private readonly Control _field;
     private readonly Func<IInputElement?> _focusTarget;
     private readonly Action<bool> _setOpen;
     private readonly Func<CancellationToken, Task<T?>> _show;
-    private CancellationTokenSource? _cancellation;
 
     /// <param name="field">The field.</param>
     /// <param name="show">Shows the picker and returns its result, or null when cancelled.</param>

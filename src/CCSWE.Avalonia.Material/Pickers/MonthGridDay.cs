@@ -19,13 +19,13 @@ internal sealed class MonthGridDay : CalendarCell
 
     public DateOnly? Date { get; set; }
 
-    /// <summary>Sets the range states; <paramref name="inRangeDescription"/> is the help text of a day between the ends.</summary>
-    public void SetRangeState(bool inRange, bool rangeStart, bool rangeEnd, string? inRangeDescription)
+    /// <summary>Sets the range states and the day's <paramref name="helpText"/> ("Start date", "End date", "In range").</summary>
+    public void SetRangeState(bool inRange, bool rangeStart, bool rangeEnd, string? helpText)
     {
         PseudoClasses.Set(RangePseudoClass, true);
         PseudoClasses.Set(InRangePseudoClass, inRange);
         PseudoClasses.Set(RangeStartPseudoClass, rangeStart);
         PseudoClasses.Set(RangeEndPseudoClass, rangeEnd);
-        AutomationProperties.SetHelpText(this, inRange ? inRangeDescription : null);
+        AutomationProperties.SetHelpText(this, helpText);
     }
 }

@@ -37,11 +37,11 @@ internal sealed class DateRangePickerContent : TemplatedControl
     public const string StartInputPart = "PART_StartInput";
     public const string SurfacePart = "PART_Surface";
 
-    public static readonly DirectProperty<DateRangePickerContent, string?> HeadlineProperty =
-        AvaloniaProperty.RegisterDirect<DateRangePickerContent, string?>(nameof(Headline), o => o.Headline);
-
     public static readonly DirectProperty<DateRangePickerContent, string?> HeadlineDescriptionProperty =
         AvaloniaProperty.RegisterDirect<DateRangePickerContent, string?>(nameof(HeadlineDescription), o => o.HeadlineDescription);
+
+    public static readonly DirectProperty<DateRangePickerContent, string?> HeadlineProperty =
+        AvaloniaProperty.RegisterDirect<DateRangePickerContent, string?>(nameof(Headline), o => o.Headline);
 
     public static readonly DirectProperty<DateRangePickerContent, MaterialDateInputMode> InputModeProperty =
         AvaloniaProperty.RegisterDirect<DateRangePickerContent, MaterialDateInputMode>(nameof(InputMode), o => o.InputMode, (o, v) => o.InputMode = v);
@@ -52,15 +52,15 @@ internal sealed class DateRangePickerContent : TemplatedControl
     public static readonly StyledProperty<string?> TitleProperty =
         AvaloniaProperty.Register<DateRangePickerContent, string?>(nameof(Title));
 
-    private readonly CalendarModel _model;
-    private readonly MaterialDateRangePickerOptions _options;
     private RangeCalendar? _calendar;
     private DateInputField? _endInput;
     private string? _headline;
     private string? _headlineDescription;
     private MaterialDateInputMode _inputMode;
     private bool _isValid;
+    private readonly CalendarModel _model;
     private Button? _modeToggle;
+    private readonly MaterialDateRangePickerOptions _options;
     private RangeSelection _selection;
     private DateInputField? _startInput;
     private PickerDialogSurface? _surface;
@@ -72,7 +72,7 @@ internal sealed class DateRangePickerContent : TemplatedControl
         _options = options;
         _model = new CalendarModel { MinDate = options.MinDate, MaxDate = options.MaxDate, DateFilter = options.IsDateSelectable };
         _selection = new RangeSelection(options.SelectedStartDate, options.SelectedStartDate is null ? null : options.SelectedEndDate);
-        _isValid = IsComplete(_selection);
+        _isValid = IsConfirmable(_selection);
         _inputMode = options.InputMode;
         UpdatePseudoClasses();
         if (options.Title is { } title)
@@ -115,7 +115,7 @@ internal sealed class DateRangePickerContent : TemplatedControl
 
     /// <summary>The range OK returns, while <see cref="IsValid"/>.</summary>
     public MaterialDateRange? Selection =>
-        IsComplete(_selection) ? new MaterialDateRange(_selection.Start!.Value, _selection.End!.Value) : null;
+        IsConfirmable(_selection) ? new MaterialDateRange(_selection.Start!.Value, _selection.End!.Value) : null;
 
     public DateInputField? StartInput => _startInput;
 
@@ -143,7 +143,9 @@ internal sealed class DateRangePickerContent : TemplatedControl
     private string? Format(string key, params object?[] args) =>
         this.TryFindResource(key, out var format) && format is string text ? string.Format(_model.Format, text, args) : null;
 
-    private static bool IsComplete(RangeSelection selection) => selection is { Start: not null, End: not null, IsValid: true };
+    // Complete and in order, with both ends allowed by the rules (the field's dates aren't coerced).
+    private bool IsConfirmable(RangeSelection selection) =>
+        selection is { Start: { } start, End: { } end, IsValid: true } && _model.IsSelectable(start) && _model.IsSelectable(end);
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
@@ -313,7 +315,7 @@ internal sealed class DateRangePickerContent : TemplatedControl
     private void SetSelection(RangeSelection selection, bool fromInput)
     {
         _selection = selection;
-        IsValid = IsComplete(selection);
+        IsValid = IsConfirmable(selection);
         if (fromInput)
         {
             _calendar?.Selection = selection;

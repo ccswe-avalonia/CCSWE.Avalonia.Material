@@ -18,7 +18,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The Demo until task 4a (docs/tasks/m3-pickers-4a-date-modal.md). -->
     <InternalsVisibleTo Include="CCSWE.Avalonia.Material.UnitTests" />
   </ItemGroup>
 

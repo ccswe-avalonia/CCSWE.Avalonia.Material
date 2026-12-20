@@ -43,22 +43,25 @@ internal sealed class TimeInputBox : TextBox
             return;
         }
 
-        WasTyped = true;
-
         if (Text is { Length: 2 } current && SelectionStart == SelectionEnd && text.Length == 1)
         {
             var caret = CaretIndex;
             e.Handled = true;
-            Text = caret switch
+            var next = caret switch
             {
                 0 => string.Concat(text, current.AsSpan(1)),
                 1 => string.Concat(current.AsSpan(0, 1), text),
                 _ => text,
             };
+
+            // Text that doesn't change raises no TextChanged, which would leave WasTyped set for the next edit.
+            WasTyped = next != current;
+            Text = next;
             CaretIndex = caret < 2 ? caret + 1 : 1;
             return;
         }
 
+        WasTyped = true;
         base.OnTextInput(e);
     }
 }

@@ -21,10 +21,12 @@ namespace CCSWE.Avalonia.Material;
 [PseudoClasses(MinutesPseudoClass)]
 internal sealed class ClockDial : Control
 {
+    // Compose's inner ring radius on its 256 dial; the dial scales it with its size.
+    private const double InnerRingRatio = 69.0 / 256;
+
     public const string MinutesPseudoClass = ":minutes";
 
-    // Compose's ring radii on its 256 dial; the dial scales them with its size.
-    private const double InnerRingRatio = 69.0 / 256;
+    // Compose's outer ring radius on its 256 dial.
     private const double OuterRingRatio = 101.0 / 256;
 
     public static readonly StyledProperty<double> CenterSizeProperty =

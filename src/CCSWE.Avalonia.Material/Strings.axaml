@@ -17,7 +17,7 @@
   <x:String x:Key="StringDatePickerHeadline">Selected date</x:String>
   <x:String x:Key="StringDatePickerHeadlineDescription">Current selection: {0}</x:String>
   <x:String x:Key="StringDatePickerNoSelectionDescription">None</x:String>
-  <x:String x:Key="StringDatePickerTodayDescription">Today</x:String>
+  <x:String x:Key="StringDatePickerTodayName">Today, {0}</x:String>
   <x:String x:Key="StringDatePickerSwitchToYearSelection">Activate to change the year</x:String>
   <x:String x:Key="StringDatePickerSwitchToDaySelection">Activate to change month and date</x:String>
   <x:String x:Key="StringDatePickerSwitchToNextMonth">Change to next month</x:String>
@@ -33,6 +33,7 @@
   <x:String x:Key="StringDateInputTitle">Select date</x:String>
   <x:String x:Key="StringDateInputHeadline">Entered date</x:String>
   <x:String x:Key="StringDateInputLabel">Date</x:String>
+  <x:String x:Key="StringDateInputName">{0}, {1}</x:String>
   <x:String x:Key="StringDateInputHeadlineDescription">Entered date: {0}</x:String>
   <x:String x:Key="StringDateInputNoInputDescription">None</x:String>
   <x:String x:Key="StringDateInputInvalidNotAllowed">Date not allowed: {0}</x:String>
@@ -64,8 +65,6 @@
   <x:String x:Key="StringTimePickerMinuteSuffix">{0} minutes</x:String>
   <x:String x:Key="StringTimePickerHour">Hour</x:String>
   <x:String x:Key="StringTimePickerMinute">Minute</x:String>
-  <x:String x:Key="StringTimePickerHourTextField">for hour</x:String>
-  <x:String x:Key="StringTimePickerMinuteTextField">for minutes</x:String>
   <x:String x:Key="StringTimePickerToggleKeyboard">Switch to text input mode</x:String>
   <x:String x:Key="StringTimePickerToggleTouch">Switch to clock mode</x:String>
   <x:String x:Key="StringTimePickerHourError">Hour must be 1–12</x:String>

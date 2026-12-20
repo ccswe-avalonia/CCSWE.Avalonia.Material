@@ -49,14 +49,22 @@ internal sealed class DatePickerContent : TemplatedControl
     private bool _isValid;
     private Button? _modeToggle;
     private readonly MaterialDatePickerOptions _options;
+    private readonly CalendarModel _rules;
     private DateOnly? _selection;
     private bool _syncing;
 
     public DatePickerContent(MaterialDatePickerOptions options)
     {
         _options = options;
+        _rules = new CalendarModel
+        {
+            DateFilter = options.IsDateSelectable,
+            MaxDate = options.MaxDate,
+            MinDate = options.MinDate,
+            YearFilter = options.IsYearSelectable,
+        };
         _selection = options.SelectedDate;
-        _isValid = _selection is not null;
+        _isValid = IsAllowed(_selection);
         _inputMode = options.InputMode;
         UpdatePseudoClasses();
         if (options.Title is { } title)
@@ -123,6 +131,9 @@ internal sealed class DatePickerContent : TemplatedControl
 
     private string? Format(string key, object? arg) =>
         this.TryFindResource(key, out var format) && format is string text ? string.Format(text, arg) : null;
+
+    // A selection the rules don't allow (a field's SelectedDate isn't coerced) can't be confirmed.
+    private bool IsAllowed(DateOnly? date) => date is { } d && _rules.IsSelectable(d);
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
@@ -237,7 +248,7 @@ internal sealed class DatePickerContent : TemplatedControl
     private void SetSelection(DateOnly? date, bool fromInput)
     {
         _selection = date;
-        IsValid = date is not null;
+        IsValid = IsAllowed(date);
         _syncing = true;
         try
         {

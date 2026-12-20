@@ -19,7 +19,7 @@ namespace CCSWE.Avalonia.Material;
 /// <summary>
 /// A modal dialog in the window's overlay layer: a scrim and the centered content, for every platform (Avalonia has
 /// no dialog host). Key, focus and Back handling are static class handlers on <see cref="TopLevel"/> acting on the
-/// topmost dialog, so they also work when nothing has focus. See docs/tasks/m3-pickers.md, Hosting.
+/// topmost dialog, so they also work when nothing has focus.
 /// </summary>
 [TemplatePart(ScrimPart, typeof(Control))]
 internal sealed class DialogHost : ContentControl
@@ -358,7 +358,10 @@ internal sealed class DialogHost : ContentControl
             {
                 if (binding.Gesture is { } gesture && !IsNavigationGesture(gesture))
                 {
-                    var command = gesture is { Key: Key.Escape, KeyModifiers: KeyModifiers.None } ? new ActionCommand(Escape) : NoOpCommand;
+                    // Every open dialog adds its shadow to the same target and the first match runs, so Esc goes to the topmost.
+                    var command = gesture is { Key: Key.Escape, KeyModifiers: KeyModifiers.None }
+                        ? new ActionCommand(() => Topmost(_topLevel)?.Escape())
+                        : NoOpCommand;
                     var shadow = new KeyBinding { Gesture = gesture, Command = command };
                     _shadowBindings.Add(shadow);
                     _shadowTarget.KeyBindings.Add(shadow);

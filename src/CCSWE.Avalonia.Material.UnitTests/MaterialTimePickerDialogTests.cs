@@ -7,6 +7,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using NUnit.Framework;
@@ -204,6 +205,19 @@ public class MaterialTimePickerDialogTests
 
             Assert.That((opened, result.Result), Is.EqualTo(((true, "Enter Time"), (TimeOnly?)new TimeOnly(8, 40))));
         }
+
+        [AvaloniaTest]
+        public void It_disables_OK_and_Enter_while_a_field_shows_an_error()
+        {
+            var (window, result) = Show(new MaterialTimePickerOptions { SelectedTime = Selected, InputMode = MaterialTimeInputMode.Text });
+            var content = Content(window);
+
+            Type(window, "15");
+            Press(window, Key.Enter);
+
+            Assert.That((content.IsValid, result.IsCompleted, Part<Button>(content, PickerDialogSurface.ConfirmButtonPart).IsEnabled),
+                Is.EqualTo((false, false, false)));
+        }
     }
 
     public class When_Switching_Modes : MaterialTimePickerDialogTests
@@ -233,6 +247,23 @@ public class MaterialTimePickerDialogTests
             Dispatcher.UIThread.RunJobs();
 
             Assert.That((content.HourText, content.Dial!.Time.Hour, Focused(window) == content.Dial), Is.EqualTo(("04", 4, true)));
+        }
+    }
+
+    public class When_Right_To_Left : MaterialTimePickerDialogTests
+    {
+        [AvaloniaTest]
+        public void It_lays_out_the_time_left_to_right_in_a_right_to_left_app()
+        {
+            var owner = new Button();
+            var window = new Window { Width = 600, Height = 800, FlowDirection = FlowDirection.RightToLeft, Content = owner };
+            window.Show();
+            _ = MaterialTimePickerDialog.ShowAsync(owner);
+            Dispatcher.UIThread.RunJobs();
+            var content = Content(window);
+
+            Assert.That((content.FlowDirection, Part<Grid>(content, "PART_Layout").FlowDirection),
+                Is.EqualTo((FlowDirection.RightToLeft, FlowDirection.LeftToRight)));
         }
     }
 

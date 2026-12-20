@@ -21,7 +21,7 @@ namespace CCSWE.Avalonia.Material;
 [TemplatePart(CalendarPart, typeof(MaterialCalendar))]
 [TemplatePart(DockedSurfacePart, typeof(PickerDialogSurface))]
 [TemplatePart(PopupPart, typeof(Popup))]
-[TemplatePart(TextBoxPart, typeof(TextBox))]
+[TemplatePart(TextBoxPart, typeof(DateInputField))]
 public class MaterialDatePicker : TemplatedControl
 {
     internal const string ButtonPart = "PART_Button";
@@ -392,7 +392,8 @@ public class MaterialDatePicker : TemplatedControl
             ? ShowDockedAsync(_popup, _calendar, cancellationToken)
             : MaterialDatePickerDialog.ShowAsync(this, Options(), cancellationToken);
 
-    private void UpdateDockedConfirm() => _dockedSurface?.IsConfirmEnabled = _calendar?.SelectedDate is not null;
+    private void UpdateDockedConfirm() =>
+        _dockedSurface?.IsConfirmEnabled = _calendar is { SelectedDate: { } date } && _calendar.Model.IsSelectable(date);
 
     private void UpdateFieldClasses()
     {

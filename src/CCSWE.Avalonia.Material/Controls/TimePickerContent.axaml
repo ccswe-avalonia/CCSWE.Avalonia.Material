@@ -4,7 +4,8 @@
   hour and minute selectors (SurfaceContainerHighest / OnSurface, PrimaryContainer / OnPrimaryContainer when active,
   DisplayLarge), ":" between them, the AM/PM selector beside them and the ClockDial below; :landscape moves the
   AM/PM selector under the selectors (horizontal) and the dial to their right. :text shows TimeInputFields instead.
-  The parts move between cells of one grid with attached properties.
+  The parts move between cells of one grid with attached properties. The grid stays left to right in RTL, as in Compose
+  (hour before minute, the dial clockwise); the dialog chrome follows the app.
 -->
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -61,7 +62,7 @@
                                      Classes="Time"
                                      Title="{TemplateBinding Title}"
                                      ModeTogglePlacement="Actions"
-                                     IsConfirmEnabled="True">
+                                     IsConfirmEnabled="{TemplateBinding IsValid}">
             <theme:PickerDialogSurface.ModeToggle>
               <Button Name="PART_ModeToggle"
                       Classes="Icon"
@@ -72,6 +73,7 @@
               </Button>
             </theme:PickerDialogSurface.ModeToggle>
             <Grid Name="PART_Layout"
+                  FlowDirection="LeftToRight"
                   Margin="{DynamicResource MaterialTimePickerPadding}"
                   HorizontalAlignment="Center"
                   ColumnDefinitions="Auto,Auto,Auto,Auto"

@@ -295,6 +295,14 @@ public class MaterialDatePickerTests
         private static PickerDialogSurface Surface(MaterialDatePicker picker) => (PickerDialogSurface)Popup(picker).Child!;
 
         [AvaloniaTest]
+        public void It_disables_OK_for_a_date_the_rules_dont_allow()
+        {
+            var (_, picker) = Open(p => p.IsDateSelectable = d => d != Selected);
+
+            Assert.That(Surface(picker).IsConfirmEnabled, Is.False);
+        }
+
+        [AvaloniaTest]
         public void It_opens_the_popup_on_the_date_with_focus_on_it()
         {
             var (window, picker) = Open();

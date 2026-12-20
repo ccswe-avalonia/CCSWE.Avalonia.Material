@@ -35,7 +35,8 @@ internal sealed class RangeCalendar : TemplatedControl
     /// <summary>Raised when a day tap changes <see cref="Selection"/>.</summary>
     public event EventHandler? SelectionChanged;
 
-    private string? InRangeDescription => this.TryFindResource("StringDateRangePickerDayInRange", out var text) ? text as string : null;
+    private RangeDayDescriptions DayDescriptions =>
+        new(Resource("StringDateRangePickerStartHeadline"), Resource("StringDateRangePickerEndHeadline"), Resource("StringDateRangePickerDayInRange"));
 
     /// <summary>The date rules; replacing them rebuilds the month list.</summary>
     public CalendarModel Model
@@ -64,16 +65,16 @@ internal sealed class RangeCalendar : TemplatedControl
             _selection = value;
             foreach (var month in RealizedMonths)
             {
-                month.Grid.SetRange(value, InRangeDescription);
+                month.Grid.SetRange(value, DayDescriptions);
             }
         }
     }
 
-    private string? TodayDescription => this.TryFindResource("StringDatePickerTodayDescription", out var text) ? text as string : null;
+    private string? TodayNameFormat => Resource("StringDatePickerTodayName");
 
     private RangeMonth CreateMonth(DateOnly month)
     {
-        var view = new RangeMonth(_model, month, _selection, TodayDescription, InRangeDescription);
+        var view = new RangeMonth(_model, month, _selection, TodayNameFormat, DayDescriptions);
         view.Grid.DateInvoked += OnDateInvoked;
         view.Grid.NavigateRequested += OnNavigateRequested;
         return view;
@@ -146,8 +147,17 @@ internal sealed class RangeCalendar : TemplatedControl
 
     private void OnNavigateRequested(object? sender, DateOnly date) => FocusDate(date);
 
+    private string? Resource(string key) => this.TryFindResource(key, out var text) ? text as string : null;
+
     /// <summary>Scrolls the list so <paramref name="date"/>'s month is at the top.</summary>
-    public void ScrollToMonth(DateOnly date) => MonthFor(date, top: true);
+    /// <summary>Scrolls <paramref name="date"/>'s month to the top; a date outside the list scrolls to its nearest end.</summary>
+    public void ScrollToMonth(DateOnly date)
+    {
+        if (_months.Length > 0)
+        {
+            MonthFor(date < _months[0] ? _months[0] : date > _months[^1] ? _months[^1] : date, top: true);
+        }
+    }
 
     private void UpdateMonths()
     {
