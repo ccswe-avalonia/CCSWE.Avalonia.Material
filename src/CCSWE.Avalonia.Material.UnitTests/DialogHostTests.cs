@@ -382,6 +382,19 @@ public class DialogHostTests
         }
 
         [AvaloniaTest]
+        public void It_closes_only_the_topmost_dialog_on_Escape_when_the_window_binds_Escape()
+        {
+            var (window, owner, _) = Show();
+            window.KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.Escape), Command = new Counter() });
+            var first = OpenSurface(owner, out var surface);
+            var second = Open(surface, new TextBox());
+
+            Press(window, Key.Escape);
+
+            Assert.That((first.IsCompleted, second.IsCompleted), Is.EqualTo((false, true)));
+        }
+
+        [AvaloniaTest]
         public void It_closes_only_the_dropdown_on_Escape_when_the_window_binds_Escape()
         {
             var (window, owner, _) = Show();

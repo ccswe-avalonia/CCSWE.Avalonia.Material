@@ -4,7 +4,7 @@ namespace CCSWE.Avalonia.Material;
 
 /// <summary>What <see cref="MaterialDatePickerDialog"/> shows and which dates it accepts.</summary>
 [PublicAPI]
-public sealed record MaterialDatePickerOptions
+public record MaterialDatePickerOptions
 {
     /// <summary>The month shown first; by default the selected date's month, else the current month.</summary>
     public DateOnly? DisplayDate { get; init; }

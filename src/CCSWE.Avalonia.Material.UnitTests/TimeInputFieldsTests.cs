@@ -74,6 +74,21 @@ public class TimeInputFieldsTests
         }
 
         [AvaloniaTest]
+        public void It_stays_on_the_hour_when_a_typed_digit_changes_nothing_before_a_delete()
+        {
+            var (window, fields) = Show(new TimeModel(12, 5, false));
+            var hour = fields.Hour!;
+            hour.Focus(NavigationMethod.Tab);
+            hour.SelectionStart = hour.SelectionEnd = hour.CaretIndex = 0;
+            Type(window, "1");
+
+            hour.Text = "2";
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.That((fields.Time.Hour, Focused(fields) == hour), Is.EqualTo((14, true)));
+        }
+
+        [AvaloniaTest]
         public void It_stays_on_the_hour_after_an_edit_that_wasnt_typed()
         {
             var (window, fields) = Show(new TimeModel(14, 5, false));

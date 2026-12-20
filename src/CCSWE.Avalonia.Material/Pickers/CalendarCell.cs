@@ -1,3 +1,4 @@
+using Avalonia.Automation;
 using Avalonia.Automation.Peers;
 using Avalonia.Automation.Provider;
 using Avalonia.Controls;
@@ -44,6 +45,14 @@ internal abstract class CalendarCell : Button
         {
         }
 
-        public void Select() => ((CalendarCell)Owner).OnClick();
+        public void Select()
+        {
+            if (!IsEnabled())
+            {
+                throw new ElementNotEnabledException();
+            }
+
+            ((CalendarCell)Owner).OnClick();
+        }
     }
 }

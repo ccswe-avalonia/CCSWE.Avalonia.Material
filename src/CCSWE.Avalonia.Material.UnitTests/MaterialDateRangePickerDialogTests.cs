@@ -74,6 +74,14 @@ public class MaterialDateRangePickerDialogTests
     public class When_Picking : MaterialDateRangePickerDialogTests
     {
         [AvaloniaTest]
+        public void It_disables_OK_for_an_end_the_rules_dont_allow()
+        {
+            var (window, _) = Show(new MaterialDateRangePickerOptions { SelectedStartDate = Start, SelectedEndDate = End, IsDateSelectable = d => d != End });
+
+            Assert.That(Part<Button>(window, PickerDialogSurface.ConfirmButtonPart).IsEnabled, Is.False);
+        }
+
+        [AvaloniaTest]
         public void It_disables_OK_until_both_dates_are_picked_then_returns_the_range()
         {
             var (window, result) = Show(new MaterialDateRangePickerOptions { DisplayDate = Start });

@@ -18,7 +18,7 @@ internal sealed class MonthGrid : Panel
     private readonly MonthGridDay[] _days = new MonthGridDay[CalendarMonth.CellCount];
     private readonly CalendarModel _model;
 
-    public MonthGrid(CalendarModel model, CalendarMonth month, DateOnly? selectedDate, string? todayDescription)
+    public MonthGrid(CalendarModel model, CalendarMonth month, DateOnly? selectedDate, string? todayNameFormat)
     {
         _model = model;
         Month = month;
@@ -36,8 +36,8 @@ internal sealed class MonthGrid : Panel
                 day.IsEnabled = model.IsSelectable(date);
                 day.SetState(date == selectedDate, date == today);
                 var name = date.ToString(model.Format.LongDatePattern, model.Format);
-                AutomationProperties.SetName(day, date == today && todayDescription is not null
-                    ? $"{todayDescription}, {name}"
+                AutomationProperties.SetName(day, date == today && todayNameFormat is not null
+                    ? string.Format(model.Format, todayNameFormat, name)
                     : name);
                 day.Click += OnDayClick;
             }
@@ -240,10 +240,10 @@ internal sealed class MonthGrid : Panel
     }
 
     /// <summary>
-    /// Shows a range instead of a single date: its ends selected, the days between in range (with
-    /// <paramref name="inRangeDescription"/> as their help text), and the band ends of a range longer than a day.
+    /// Shows a range instead of a single date: its ends selected, the days between in range, the band ends of a range
+    /// longer than a day, and each end's or in-range day's help text from <paramref name="descriptions"/>.
     /// </summary>
-    public void SetRange(RangeSelection range, string? inRangeDescription)
+    public void SetRange(RangeSelection range, RangeDayDescriptions descriptions)
     {
         var band = range is { Start: { } first, End: { } last } && first < last;
         foreach (var day in _days)
@@ -251,7 +251,11 @@ internal sealed class MonthGrid : Panel
             if (day.Date is { } date)
             {
                 day.SetState(date == range.Start || date == range.End, date == _model.Today);
-                day.SetRangeState(range.IsBetween(date), band && date == range.Start, band && date == range.End, inRangeDescription);
+                var helpText = date == range.Start ? descriptions.Start
+                    : date == range.End ? descriptions.End
+                    : range.IsBetween(date) ? descriptions.InRange
+                    : null;
+                day.SetRangeState(range.IsBetween(date), band && date == range.Start, band && date == range.End, helpText);
             }
         }
 

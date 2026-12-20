@@ -2,6 +2,8 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Automation;
+using Avalonia.Automation.Peers;
+using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Controls.Presenters;
@@ -109,8 +111,8 @@ public class RangeCalendarTests
                 Assert.That((BandVisible(start, "BandLeading"), BandVisible(start, "BandTrailing")), Is.EqualTo((false, true)));
                 Assert.That((BandVisible(between, "BandLeading"), BandVisible(between, "BandTrailing")), Is.EqualTo((true, true)));
                 Assert.That((BandVisible(end, "BandLeading"), BandVisible(end, "BandTrailing")), Is.EqualTo((true, false)));
-                Assert.That(AutomationProperties.GetHelpText(between), Is.EqualTo("In range"));
-                Assert.That(AutomationProperties.GetHelpText(start), Is.Null);
+                Assert.That((AutomationProperties.GetHelpText(start), AutomationProperties.GetHelpText(between), AutomationProperties.GetHelpText(end)),
+                    Is.EqualTo(("Start date", "In range", "End date")));
             });
         }
 
@@ -223,6 +225,16 @@ public class RangeCalendarTests
             });
         }
 
+        [AvaloniaTest]
+        public void It_refuses_to_select_a_day_that_is_not_selectable_through_automation()
+        {
+            var (_, calendar) = Show(new CalendarModel { DateFilter = d => d.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday) });
+            var peer = (ISelectionItemProvider)ControlAutomationPeer.CreatePeerForElement(Day(calendar, new DateOnly(2026, 12, 12)));
+
+            Assert.Throws<ElementNotEnabledException>(peer.Select);
+            Assert.That(calendar.Selection.Start, Is.Null);
+        }
+
         private static void Brush(MonthGridDay day, out object? brush) =>
             brush = day.GetVisualDescendants().OfType<ContentPresenter>()
                 .Single(p => p.Name == "PART_ContentPresenter").GetValue(TextElement.ForegroundProperty);
@@ -236,6 +248,16 @@ public class RangeCalendarTests
             var (_, calendar) = Show(new CalendarModel { MinDate = new DateOnly(2026, 11, 15), MaxDate = new DateOnly(2027, 2, 3) });
 
             Assert.That(calendar.Months, Is.EqualTo(new[] { new DateOnly(2026, 11, 1), December, new DateOnly(2027, 1, 1), new DateOnly(2027, 2, 1) }));
+        }
+
+        [AvaloniaTest]
+        public void It_scrolls_a_month_after_the_last_to_the_last()
+        {
+            var (_, calendar) = Show(new CalendarModel { MaxDate = new DateOnly(2026, 6, 10) }, month: December);
+            var scroller = calendar.GetVisualDescendants().OfType<ScrollViewer>().Single(s => s.Name == RangeCalendar.ScrollerPart);
+
+            Assert.That(calendar.RealizedMonths.Select(m => m.Month), Does.Contain(new DateOnly(2026, 6, 1)));
+            Assert.That(scroller.Offset.Y, Is.GreaterThan(0));
         }
 
         [AvaloniaTest]

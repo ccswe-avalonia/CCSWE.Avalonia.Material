@@ -49,6 +49,9 @@ internal sealed class TimePickerContent : TemplatedControl
     public static readonly DirectProperty<TimePickerContent, bool> IsMinuteSelectedProperty =
         AvaloniaProperty.RegisterDirect<TimePickerContent, bool>(nameof(IsMinuteSelected), o => o.IsMinuteSelected, (o, v) => o.IsMinuteSelected = v);
 
+    public static readonly DirectProperty<TimePickerContent, bool> IsValidProperty =
+        AvaloniaProperty.RegisterDirect<TimePickerContent, bool>(nameof(IsValid), o => o.IsValid);
+
     public static readonly DirectProperty<TimePickerContent, string?> MinuteNameProperty =
         AvaloniaProperty.RegisterDirect<TimePickerContent, string?>(nameof(MinuteName), o => o.MinuteName);
 
@@ -65,6 +68,7 @@ internal sealed class TimePickerContent : TemplatedControl
     private TimeInputFields? _input;
     private MaterialTimeInputMode _inputMode;
     private bool _isMinuteSelected;
+    private bool _isValid = true;
     private string? _minuteName;
     private ToggleButton? _minuteSelector;
     private string? _minuteText;
@@ -122,6 +126,13 @@ internal sealed class TimePickerContent : TemplatedControl
         set => SetAndRaise(IsMinuteSelectedProperty, ref _isMinuteSelected, value);
     }
 
+    /// <summary>Whether OK can confirm: always on the dial; in text mode, while the fields show a valid time.</summary>
+    public bool IsValid
+    {
+        get => _isValid;
+        private set => SetAndRaise(IsValidProperty, ref _isValid, value);
+    }
+
     /// <summary>The minute selector's accessible name: "30 minutes".</summary>
     public string? MinuteName
     {
@@ -175,6 +186,7 @@ internal sealed class TimePickerContent : TemplatedControl
         _hourSelector?.Click -= OnHourSelectorClick;
         _input?.TimeChanged -= OnInputTimeChanged;
         _input?.KeyDown -= OnInputKeyDown;
+        _input?.PropertyChanged -= OnInputPropertyChanged;
         _minuteSelector?.Click -= OnMinuteSelectorClick;
         _modeToggle?.Click -= OnModeToggleClick;
         _period?.PropertyChanged -= OnPeriodPropertyChanged;
@@ -191,6 +203,7 @@ internal sealed class TimePickerContent : TemplatedControl
         _hourSelector?.Click += OnHourSelectorClick;
         _input?.TimeChanged += OnInputTimeChanged;
         _input?.KeyDown += OnInputKeyDown;
+        _input?.PropertyChanged += OnInputPropertyChanged;
         _minuteSelector?.Click += OnMinuteSelectorClick;
         _modeToggle?.Click += OnModeToggleClick;
         _period?.PropertyChanged += OnPeriodPropertyChanged;
@@ -198,6 +211,7 @@ internal sealed class TimePickerContent : TemplatedControl
         WriteParts();
         UpdateSelectors();
         UpdateTexts();
+        UpdateIsValid();
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -239,7 +253,18 @@ internal sealed class TimePickerContent : TemplatedControl
         if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None)
         {
             e.Handled = true;
-            RaiseEvent(new RoutedEventArgs(DialogHost.ConfirmRequestedEvent));
+            if (IsValid)
+            {
+                RaiseEvent(new RoutedEventArgs(DialogHost.ConfirmRequestedEvent));
+            }
+        }
+    }
+
+    private void OnInputPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == TimeInputFields.IsValidProperty)
+        {
+            UpdateIsValid();
         }
     }
 
@@ -280,6 +305,7 @@ internal sealed class TimePickerContent : TemplatedControl
         if (change.Property == InputModeProperty)
         {
             UpdatePseudoClasses();
+            UpdateIsValid();
         }
         else if (change.Property == IsMinuteSelectedProperty)
         {
@@ -310,6 +336,8 @@ internal sealed class TimePickerContent : TemplatedControl
         WriteParts();
         UpdateTexts();
     }
+
+    private void UpdateIsValid() => IsValid = InputMode == MaterialTimeInputMode.Dial || (_input?.IsValid ?? true);
 
     private void UpdateLayoutMode()
     {
@@ -359,5 +387,4 @@ internal sealed class TimePickerContent : TemplatedControl
             _syncing = false;
         }
     }
-
 }

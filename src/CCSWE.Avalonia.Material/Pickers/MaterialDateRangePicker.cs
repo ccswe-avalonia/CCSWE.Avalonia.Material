@@ -21,8 +21,8 @@ namespace CCSWE.Avalonia.Material;
 /// <remarks>Outlined by default; add the <c>Filled</c> class for filled text fields.</remarks>
 [PublicAPI]
 [TemplatePart(ButtonPart, typeof(Button))]
-[TemplatePart(EndTextBoxPart, typeof(TextBox))]
-[TemplatePart(StartTextBoxPart, typeof(TextBox))]
+[TemplatePart(EndTextBoxPart, typeof(DateInputField))]
+[TemplatePart(StartTextBoxPart, typeof(DateInputField))]
 [PseudoClasses(StackedPseudoClass)]
 public class MaterialDateRangePicker : TemplatedControl
 {
@@ -81,13 +81,13 @@ public class MaterialDateRangePicker : TemplatedControl
     public static readonly StyledProperty<string?> StartLabelProperty =
         AvaloniaProperty.Register<MaterialDateRangePicker, string?>(nameof(StartLabel));
 
-    private readonly PickerFieldController<MaterialDateRange> _controller;
-    private readonly CalendarModel _model = new();
     private int _batchDepth;
     private Button? _button;
+    private readonly PickerFieldController<MaterialDateRange> _controller;
     private DateInputField? _endTextBox;
     private bool _isDropDownOpen;
     private DateInputField? _lastTextBox;
+    private readonly CalendarModel _model = new();
     private bool _rangeChanged;
     private DateOnly? _selectedEndDate;
     private DateOnly? _selectedStartDate;

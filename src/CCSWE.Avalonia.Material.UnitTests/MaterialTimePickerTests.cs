@@ -63,7 +63,7 @@ public class MaterialTimePickerTests
         {
             var (_, picker) = Show(p => p.SelectedTime = Selected);
 
-            Assert.That(picker.TextBox!.Text, Is.EqualTo(Selected.ToString("t", CultureInfo.CurrentCulture)));
+            Assert.That(picker.TextBox!.Text, Is.EqualTo("2:05\u202FPM"));
         }
 
         [AvaloniaTest]

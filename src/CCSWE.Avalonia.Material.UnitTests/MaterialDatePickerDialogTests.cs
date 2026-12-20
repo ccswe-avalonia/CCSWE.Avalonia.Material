@@ -93,6 +93,14 @@ public class MaterialDatePickerDialogTests
         }
 
         [AvaloniaTest]
+        public void It_disables_OK_for_a_selection_the_rules_dont_allow()
+        {
+            var (window, _) = Show(new MaterialDatePickerOptions { SelectedDate = Selected, IsDateSelectable = d => d != Selected });
+
+            Assert.That(Part<Button>(window, PickerDialogSurface.ConfirmButtonPart).IsEnabled, Is.False);
+        }
+
+        [AvaloniaTest]
         public void It_shows_the_selection_in_the_headline()
         {
             var (window, _) = Show(new MaterialDatePickerOptions { SelectedDate = Selected });

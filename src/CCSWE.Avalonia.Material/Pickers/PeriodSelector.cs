@@ -83,5 +83,4 @@ internal sealed class PeriodSelector : TemplatedControl
         _am?.IsChecked = !IsPm;
         _pm?.IsChecked = IsPm;
     }
-
 }

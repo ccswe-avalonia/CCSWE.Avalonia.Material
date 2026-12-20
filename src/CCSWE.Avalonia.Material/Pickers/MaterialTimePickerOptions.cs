@@ -4,7 +4,7 @@ namespace CCSWE.Avalonia.Material;
 
 /// <summary>Settings for <see cref="MaterialTimePickerDialog.ShowAsync"/>.</summary>
 [PublicAPI]
-public sealed record MaterialTimePickerOptions
+public record MaterialTimePickerOptions
 {
     /// <summary>The mode the picker opens in.</summary>
     public MaterialTimeInputMode InputMode { get; init; }

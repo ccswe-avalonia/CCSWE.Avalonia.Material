@@ -9,12 +9,6 @@ using Avalonia.LogicalTree;
 
 namespace CCSWE.Avalonia.Material;
 
-internal enum PickerModeTogglePlacement
-{
-    Header,
-    Actions,
-}
-
 /// <summary>
 /// The M3 picker dialog chrome shared by the date, time and range dialogs: title, headline, a mode toggle in the
 /// header (date) or the action row (time), the content, and Cancel/OK. With the <c>FullScreen</c> class a top bar
@@ -50,11 +44,11 @@ internal sealed class PickerDialogSurface : ContentControl
     public static readonly StyledProperty<bool> IsConfirmEnabledProperty =
         AvaloniaProperty.Register<PickerDialogSurface, bool>(nameof(IsConfirmEnabled), true);
 
-    public static readonly StyledProperty<object?> ModeToggleProperty =
-        AvaloniaProperty.Register<PickerDialogSurface, object?>(nameof(ModeToggle));
-
     public static readonly StyledProperty<PickerModeTogglePlacement> ModeTogglePlacementProperty =
         AvaloniaProperty.Register<PickerDialogSurface, PickerModeTogglePlacement>(nameof(ModeTogglePlacement));
+
+    public static readonly StyledProperty<object?> ModeToggleProperty =
+        AvaloniaProperty.Register<PickerDialogSurface, object?>(nameof(ModeToggle));
 
     public static readonly StyledProperty<string?> TitleProperty =
         AvaloniaProperty.Register<PickerDialogSurface, string?>(nameof(Title));

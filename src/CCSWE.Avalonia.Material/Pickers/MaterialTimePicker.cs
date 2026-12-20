@@ -44,17 +44,17 @@ public class MaterialTimePicker : TemplatedControl
     public static readonly StyledProperty<string?> LabelProperty =
         AvaloniaProperty.Register<MaterialTimePicker, string?>(nameof(Label));
 
+    /// <summary>Defines the <see cref="SelectedTimeChanged"/> event.</summary>
+    public static readonly RoutedEvent<RoutedEventArgs> SelectedTimeChangedEvent =
+        RoutedEvent.Register<MaterialTimePicker, RoutedEventArgs>(nameof(SelectedTimeChanged), RoutingStrategies.Bubble);
+
     /// <summary>Defines the <see cref="SelectedTime"/> property.</summary>
     public static readonly DirectProperty<MaterialTimePicker, TimeOnly?> SelectedTimeProperty =
         AvaloniaProperty.RegisterDirect<MaterialTimePicker, TimeOnly?>(
             nameof(SelectedTime), o => o.SelectedTime, (o, v) => o.SelectedTime = v, defaultBindingMode: BindingMode.TwoWay);
 
-    /// <summary>Defines the <see cref="SelectedTimeChanged"/> event.</summary>
-    public static readonly RoutedEvent<RoutedEventArgs> SelectedTimeChangedEvent =
-        RoutedEvent.Register<MaterialTimePicker, RoutedEventArgs>(nameof(SelectedTimeChanged), RoutingStrategies.Bubble);
-
-    private readonly PickerFieldController<TimeOnly> _controller;
     private Button? _button;
+    private readonly PickerFieldController<TimeOnly> _controller;
     private bool _isDropDownOpen;
     private TimeOnly? _selectedTime;
     private TextBox? _textBox;
@@ -229,5 +229,4 @@ public class MaterialTimePicker : TemplatedControl
 
     private void UpdateText() =>
         _textBox?.Text = SelectedTime is { } time ? TimeModel.Format(time, Is24Hour, CultureInfo.CurrentCulture) : null;
-
 }

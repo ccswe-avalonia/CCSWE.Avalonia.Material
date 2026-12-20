@@ -30,6 +30,9 @@ internal sealed class TimeInputFields : TemplatedControl
     public static readonly DirectProperty<TimeInputFields, string?> HourSupportingTextProperty =
         AvaloniaProperty.RegisterDirect<TimeInputFields, string?>(nameof(HourSupportingText), o => o.HourSupportingText);
 
+    public static readonly DirectProperty<TimeInputFields, bool> IsValidProperty =
+        AvaloniaProperty.RegisterDirect<TimeInputFields, bool>(nameof(IsValid), o => o.IsValid);
+
     public static readonly DirectProperty<TimeInputFields, string?> MinuteSupportingTextProperty =
         AvaloniaProperty.RegisterDirect<TimeInputFields, string?>(nameof(MinuteSupportingText), o => o.MinuteSupportingText);
 
@@ -40,6 +43,7 @@ internal sealed class TimeInputFields : TemplatedControl
     private TimeInputError _hourError;
     private string? _hourSupportingText;
     private string _hourText = "";
+    private bool _isValid = true;
     private TimeInputBox? _minute;
     private TimeInputError _minuteError;
     private string? _minuteSupportingText;
@@ -58,6 +62,13 @@ internal sealed class TimeInputFields : TemplatedControl
     {
         get => _hourSupportingText;
         private set => SetAndRaise(HourSupportingTextProperty, ref _hourSupportingText, value);
+    }
+
+    /// <summary>Whether both fields show the time: no error, and in 12-hour mode no lone "0" hour.</summary>
+    public bool IsValid
+    {
+        get => _isValid;
+        private set => SetAndRaise(IsValidProperty, ref _isValid, value);
     }
 
     public TimeInputBox? Minute => _minute;
@@ -240,6 +251,8 @@ internal sealed class TimeInputFields : TemplatedControl
         PseudoClasses.Set(MinuteErrorPseudoClass, _minuteError != TimeInputError.None);
         HourSupportingText = ErrorText(_hourError, "StringTimePickerHour");
         MinuteSupportingText = ErrorText(_minuteError, "StringTimePickerMinute");
+        IsValid = _hourError == TimeInputError.None && _minuteError == TimeInputError.None
+            && !(_hourText == "0" && !_time.Is24Hour);
     }
 
     private void WriteFields()
@@ -261,5 +274,4 @@ internal sealed class TimeInputFields : TemplatedControl
         PseudoClasses.Set(TwentyFourHourPseudoClass, _time.Is24Hour);
         UpdateErrors();
     }
-
 }

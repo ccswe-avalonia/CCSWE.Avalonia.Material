@@ -180,7 +180,7 @@ public class MaterialCalendar : TemplatedControl
         set => SetValue(LayoutProperty, value);
     }
 
-    /// <summary>The last selectable date, or null for no limit.</summary>
+    /// <summary>The last selectable date, or null for the end of the year range (2100).</summary>
     public DateOnly? MaxDate
     {
         get => GetValue(MaxDateProperty);
@@ -190,7 +190,7 @@ public class MaterialCalendar : TemplatedControl
     /// <summary>The docked menu's items while one is open.</summary>
     internal IReadOnlyList<CalendarMenuItem> MenuItems { get; private set; } = [];
 
-    /// <summary>The first selectable date, or null for no limit.</summary>
+    /// <summary>The first selectable date, or null for the start of the year range (1900).</summary>
     public DateOnly? MinDate
     {
         get => GetValue(MinDateProperty);
@@ -709,7 +709,7 @@ public class MaterialCalendar : TemplatedControl
         }
 
         var grid = new MonthGrid(_model, _model.GetMonth(_month.Year, _month.Month), SelectedDate,
-            this.FindResource("StringDatePickerTodayDescription") as string);
+            this.FindResource("StringDatePickerTodayName") as string);
         grid.DateInvoked += OnDateInvoked;
         grid.NavigateRequested += OnNavigateRequested;
         CurrentGrid = grid;
