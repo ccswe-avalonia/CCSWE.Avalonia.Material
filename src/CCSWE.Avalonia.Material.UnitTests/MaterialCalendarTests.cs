@@ -74,13 +74,13 @@ public class MaterialCalendarTests
         public void It_selects_a_clicked_day_and_raises_the_event()
         {
             var (_, calendar) = Show();
-            var raised = 0;
-            calendar.SelectedDateChanged += (_, _) => raised++;
+            var raised = new List<(DateOnly?, DateOnly?)>();
+            calendar.SelectedDateChanged += (_, e) => raised.Add((e.OldValue, e.NewValue));
 
             Click(Day(calendar, 23));
 
-            Assert.That((calendar.SelectedDate, raised, Day(calendar, 23).IsSelected),
-                Is.EqualTo(((DateOnly?)new DateOnly(2026, 12, 23), 1, true)));
+            Assert.That((calendar.SelectedDate, Day(calendar, 23).IsSelected), Is.EqualTo(((DateOnly?)new DateOnly(2026, 12, 23), true)));
+            Assert.That(raised, Is.EqualTo(new[] { ((DateOnly?)null, (DateOnly?)new DateOnly(2026, 12, 23)) }));
         }
 
         [AvaloniaTest]

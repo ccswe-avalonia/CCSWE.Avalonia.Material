@@ -189,9 +189,18 @@ public class MaterialDateRangePickerTests
         [AvaloniaTest]
         public void It_writes_both_dates_on_OK_with_one_event_and_returns_focus()
         {
-            var (window, picker) = Show();
+            var (window, picker) = Show(p =>
+            {
+                p.SelectedStartDate = new DateOnly(2026, 11, 2);
+                p.SelectedEndDate = new DateOnly(2026, 11, 5);
+            });
             var raised = 0;
-            picker.SelectedRangeChanged += (_, _) => raised++;
+            MaterialDateRangeChangedEventArgs? args = null;
+            picker.SelectedRangeChanged += (_, e) =>
+            {
+                raised++;
+                args = e;
+            };
             picker.StartTextBox!.Focus();
             picker.DisplayDate = Start;
             picker.IsDropDownOpen = true;
@@ -208,6 +217,8 @@ public class MaterialDateRangePickerTests
                 Assert.That((picker.SelectedStartDate, picker.SelectedEndDate), Is.EqualTo(((DateOnly?)Start, (DateOnly?)End)));
                 Assert.That((picker.StartTextBox.Text, picker.EndTextBox!.Text), Is.EqualTo(("12/08/2026", "12/22/2026")));
                 Assert.That(raised, Is.EqualTo(1));
+                Assert.That((args!.OldStartDate, args.OldEndDate, args.NewStartDate, args.NewEndDate),
+                    Is.EqualTo(((DateOnly?)new DateOnly(2026, 11, 2), (DateOnly?)new DateOnly(2026, 11, 5), (DateOnly?)Start, (DateOnly?)End)));
                 Assert.That(picker.IsDropDownOpen, Is.False);
                 Assert.That(Focused(window), Is.SameAs(picker.StartTextBox));
             });

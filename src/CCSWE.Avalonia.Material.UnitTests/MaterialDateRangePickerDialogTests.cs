@@ -122,6 +122,16 @@ public class MaterialDateRangePickerDialogTests
         }
 
         [AvaloniaTest]
+        public void It_opens_on_the_display_date_over_the_start()
+        {
+            var (window, _) = Show(new MaterialDateRangePickerOptions { SelectedStartDate = Start, DisplayDate = new DateOnly(2027, 6, 1) });
+            var scroller = Content(window).Calendar!.GetVisualDescendants().OfType<ScrollViewer>().Single(s => s.Name == RangeCalendar.ScrollerPart);
+            var top = Content(window).Calendar!.RealizedMonths.First(m => m.GetVisualParent()!.Bounds.Bottom > scroller.Offset.Y + 1);
+
+            Assert.That(top.Month, Is.EqualTo(new DateOnly(2027, 6, 1)));
+        }
+
+        [AvaloniaTest]
         public void It_ignores_an_end_without_a_start()
         {
             var (window, _) = Show(new MaterialDateRangePickerOptions { SelectedEndDate = End });

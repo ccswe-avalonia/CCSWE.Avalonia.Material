@@ -69,8 +69,8 @@ public class MaterialDateRangePicker : TemplatedControl
             nameof(SelectedEndDate), o => o.SelectedEndDate, (o, v) => o.SelectedEndDate = v, defaultBindingMode: BindingMode.TwoWay);
 
     /// <summary>Defines the <see cref="SelectedRangeChanged"/> event.</summary>
-    public static readonly RoutedEvent<RoutedEventArgs> SelectedRangeChangedEvent =
-        RoutedEvent.Register<MaterialDateRangePicker, RoutedEventArgs>(nameof(SelectedRangeChanged), RoutingStrategies.Bubble);
+    public static readonly RoutedEvent<MaterialDateRangeChangedEventArgs> SelectedRangeChangedEvent =
+        RoutedEvent.Register<MaterialDateRangePicker, MaterialDateRangeChangedEventArgs>(nameof(SelectedRangeChanged), RoutingStrategies.Bubble);
 
     /// <summary>Defines the <see cref="SelectedStartDate"/> property.</summary>
     public static readonly DirectProperty<MaterialDateRangePicker, DateOnly?> SelectedStartDateProperty =
@@ -102,13 +102,15 @@ public class MaterialDateRangePicker : TemplatedControl
     }
 
     /// <summary>Raised when <see cref="SelectedStartDate"/> or <see cref="SelectedEndDate"/> changes; once when both change together.</summary>
-    public event EventHandler<RoutedEventArgs>? SelectedRangeChanged
+    public event EventHandler<MaterialDateRangeChangedEventArgs>? SelectedRangeChanged
     {
         add => AddHandler(SelectedRangeChangedEvent, value);
         remove => RemoveHandler(SelectedRangeChangedEvent, value);
     }
 
-    /// <summary>The month the picker opens on when there's no start date; by default the current month.</summary>
+    private (DateOnly? Start, DateOnly? End) _rangeBefore;
+
+    /// <summary>The month the picker opens on; by default the start date's month, else the current month.</summary>
     public DateOnly? DisplayDate
     {
         get => GetValue(DisplayDateProperty);
@@ -181,16 +183,19 @@ public class MaterialDateRangePicker : TemplatedControl
         get => _selectedEndDate;
         set
         {
-            if (SetAndRaise(SelectedEndDateProperty, ref _selectedEndDate, value))
+            Batch(() =>
             {
-                // The current value: a binding may have replaced it while the change was raised.
-                if (_endTextBox is not null && _endTextBox.Date != _selectedEndDate)
+                if (SetAndRaise(SelectedEndDateProperty, ref _selectedEndDate, value))
                 {
-                    _endTextBox.Date = _selectedEndDate;
-                }
+                    // The current value: a binding may have replaced it while the change was raised.
+                    if (_endTextBox is not null && _endTextBox.Date != _selectedEndDate)
+                    {
+                        _endTextBox.Date = _selectedEndDate;
+                    }
 
-                RaiseRangeChanged();
-            }
+                    _rangeChanged = true;
+                }
+            });
         }
     }
 
@@ -211,7 +216,7 @@ public class MaterialDateRangePicker : TemplatedControl
                     }
 
                     _endTextBox?.NotBefore = _selectedStartDate;
-                    RaiseRangeChanged();
+                    _rangeChanged = true;
                 }
             });
         }
@@ -235,9 +240,14 @@ public class MaterialDateRangePicker : TemplatedControl
         _endTextBox?.Date = range.End;
     });
 
-    // Runs changes that raise SelectedRangeChanged at most once, at the end.
+    // Runs changes that raise SelectedRangeChanged at most once, at the end, with the dates from before the outermost batch.
     private void Batch(Action change)
     {
+        if (_batchDepth == 0)
+        {
+            _rangeBefore = (_selectedStartDate, _selectedEndDate);
+        }
+
         _batchDepth++;
         try
         {
@@ -251,7 +261,7 @@ public class MaterialDateRangePicker : TemplatedControl
         if (_batchDepth == 0 && _rangeChanged)
         {
             _rangeChanged = false;
-            RaiseEvent(new RoutedEventArgs(SelectedRangeChangedEvent));
+            RaiseEvent(new MaterialDateRangeChangedEventArgs(SelectedRangeChangedEvent, _rangeBefore.Start, _rangeBefore.End, _selectedStartDate, _selectedEndDate));
         }
     }
 
@@ -383,18 +393,6 @@ public class MaterialDateRangePicker : TemplatedControl
         IsDateSelectable = IsDateSelectable,
         InputMode = InputMode,
     };
-
-    private void RaiseRangeChanged()
-    {
-        if (_batchDepth > 0)
-        {
-            _rangeChanged = true;
-        }
-        else
-        {
-            RaiseEvent(new RoutedEventArgs(SelectedRangeChangedEvent));
-        }
-    }
 
     private Task<MaterialDateRange?> ShowPicker(CancellationToken cancellationToken) =>
         MaterialDateRangePickerDialog.ShowAsync(this, Options(), cancellationToken);

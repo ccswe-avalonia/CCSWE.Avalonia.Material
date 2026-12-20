@@ -194,14 +194,25 @@ public class RangeCalendarTests
         }
 
         [AvaloniaTest]
-        public void It_puts_the_Tab_stop_on_the_start_when_there_is_one()
+        public void It_puts_the_Tab_stop_on_the_start_when_it_is_in_view()
         {
-            var (_, calendar) = Show();
+            var (_, calendar) = Show(month: new DateOnly(2027, 2, 1));
             calendar.Selection = new RangeSelection(new DateOnly(2027, 2, 10), null);
 
             calendar.FocusTabStop();
 
             Assert.That((Focused(calendar) as MonthGridDay)?.Date, Is.EqualTo(new DateOnly(2027, 2, 10)));
+        }
+
+        [AvaloniaTest]
+        public void It_keeps_the_Tab_stop_in_view_when_the_start_is_not()
+        {
+            var (_, calendar) = Show();
+            calendar.Selection = new RangeSelection(new DateOnly(2027, 6, 10), null);
+
+            calendar.FocusTabStop();
+
+            Assert.That((Focused(calendar) as MonthGridDay)?.Date is { Year: 2026, Month: 12 }, Is.True);
         }
     }
 
