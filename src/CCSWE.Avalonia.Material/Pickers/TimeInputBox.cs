@@ -1,4 +1,3 @@
-using System.Buffers;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.TextInput;
@@ -12,8 +11,6 @@ namespace CCSWE.Avalonia.Material;
 /// </summary>
 internal sealed class TimeInputBox : TextBox
 {
-    private static readonly SearchValues<char> Digits = SearchValues.Create("0123456789");
-
     public TimeInputBox()
     {
         MaxLength = 2;
@@ -37,11 +34,13 @@ internal sealed class TimeInputBox : TextBox
 
     protected override void OnTextInput(TextInputEventArgs e)
     {
-        if (e.Text is not { Length: > 0 } text || text.AsSpan().ContainsAnyExcept(Digits))
+        if (e.Text is not { Length: > 0 } typed || !DecimalDigits.TryToAscii(typed, out var text))
         {
             e.Handled = true;
             return;
         }
+
+        e.Text = text;
 
         if (Text is { Length: 2 } current && SelectionStart == SelectionEnd && text.Length == 1)
         {

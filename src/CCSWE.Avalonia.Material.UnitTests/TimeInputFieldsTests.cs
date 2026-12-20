@@ -120,6 +120,17 @@ public class TimeInputFieldsTests
         }
 
         [AvaloniaTest]
+        public void It_takes_a_native_keyboards_digit_as_ascii()
+        {
+            var (window, fields) = Show(new TimeModel(14, 5, false));
+            fields.Hour!.Focus(NavigationMethod.Tab);
+
+            Type(window, "۷");
+
+            Assert.That((fields.Time.Hour, fields.Hour.Text), Is.EqualTo((19, "07")));
+        }
+
+        [AvaloniaTest]
         public void It_keeps_the_period_and_moves_to_minutes_after_the_hour()
         {
             var (window, fields) = Show(new TimeModel(14, 5, false));
