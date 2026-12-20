@@ -6,7 +6,7 @@
   PickerDialogSurface.cs puts it in one presenter at a time. The content takes focus on open. Width comes from
   the content. The Docked class (docked date picker) drops the header and uses large corners; the Time class (time
   picker) keeps only the title; the FullScreen class (range picker in a compact window) swaps the actions for a top
-  bar, and with Landscape the header moves to a column left of the content.
+  bar. With the Landscape class the header moves to a column left of the content.
 -->
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -56,7 +56,7 @@
                            Foreground="{TemplateBinding Foreground}"
                            Margin="{DynamicResource PickerDialogTitlePadding}"
                            Text="{TemplateBinding Title}" />
-                <Grid Name="PART_HeadlineRow" ColumnDefinitions="*,Auto">
+                <Grid Name="PART_HeadlineRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
                   <ContentPresenter Name="PART_Headline"
                                     Content="{TemplateBinding Headline}"
                                     Foreground="{TemplateBinding Foreground}"
@@ -66,8 +66,6 @@
                                     Margin="{DynamicResource PickerDialogHeadlinePadding}"
                                     VerticalAlignment="Bottom" />
                   <ContentPresenter Name="PART_HeaderToggle"
-                                    Grid.Column="1"
-                                    Margin="{DynamicResource PickerDialogTogglePadding}"
                                     VerticalAlignment="Bottom" />
                 </Grid>
                 <theme:MaterialDivider Name="PART_Divider" />
@@ -100,6 +98,10 @@
       <Style Selector="^ /template/ StackPanel#PART_Header">
         <Setter Property="Grid.Row" Value="1" />
         <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="^ /template/ ContentPresenter#PART_HeaderToggle">
+        <Setter Property="Grid.Column" Value="1" />
+        <Setter Property="Margin" Value="{DynamicResource PickerDialogTogglePadding}" />
       </Style>
       <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Grid.Row" Value="2" />
@@ -153,8 +155,8 @@
         <Setter Property="IsVisible" Value="False" />
       </Style>
 
-      <!-- Landscape (full-screen in a window wider than tall): the header in a column left of the content, below the
-           top bar, without the divider. -->
+      <!-- Landscape (a window wider than tall): the header in a column left of the content, without the divider;
+           full-screen, below the top bar. -->
       <Style Selector="^.Landscape /template/ StackPanel#PART_Header">
         <Setter Property="Grid.RowSpan" Value="2" />
         <Setter Property="Grid.ColumnSpan" Value="1" />
@@ -168,6 +170,20 @@
       </Style>
       <Style Selector="^.Landscape /template/ theme|MaterialDivider#PART_Divider">
         <Setter Property="IsVisible" Value="False" />
+      </Style>
+
+      <!-- Landscape dialog (date picker): a narrower header column with the toggle under the headline. -->
+      <Style Selector="^.Landscape:not(.FullScreen) /template/ StackPanel#PART_Header">
+        <Setter Property="Width" Value="{DynamicResource PickerDialogLandscapeHeaderWidthDialog}" />
+      </Style>
+      <Style Selector="^.Landscape:not(.FullScreen) /template/ ContentPresenter#PART_HeaderToggle">
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Margin" Value="{DynamicResource PickerDialogLandscapeTogglePadding}" />
+      </Style>
+      <Style Selector="^.Landscape:not(.FullScreen) /template/ Grid#PART_Actions">
+        <Setter Property="Margin" Value="{DynamicResource PickerDialogLandscapeActionsPadding}" />
       </Style>
 
       <Style Selector="^.Compact /template/ TextBlock#PART_Title">

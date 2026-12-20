@@ -3,7 +3,8 @@
   title only) with the mode toggle in the action row (keyboard icon in dial mode, clock icon in text mode). Dial mode:
   hour and minute selectors (SurfaceContainerHighest / OnSurface, PrimaryContainer / OnPrimaryContainer when active,
   DisplayLarge), ":" between them, the AM/PM selector beside them and the ClockDial below; :landscape moves the
-  AM/PM selector under the selectors (horizontal) and the dial to their right. :text shows TimeInputFields instead.
+  AM/PM selector under the selectors (horizontal) and the dial to their right, and :short shrinks the dial to fit a
+  phone. :text shows TimeInputFields instead.
   The parts move between cells of one grid with attached properties. The grid stays left to right in RTL, as in Compose
   (hour before minute, the dial clockwise); the dialog chrome follows the app.
 -->
@@ -74,7 +75,6 @@
             </theme:PickerDialogSurface.ModeToggle>
             <Grid Name="PART_Layout"
                   FlowDirection="LeftToRight"
-                  Margin="{DynamicResource MaterialTimePickerPadding}"
                   HorizontalAlignment="Center"
                   ColumnDefinitions="Auto,Auto,Auto,Auto"
                   RowDefinitions="Auto,Auto">
@@ -120,6 +120,11 @@
         </ControlTemplate>
       </Setter>
 
+      <!-- Styled, not set in the template, where it would outrank the :short style -->
+      <Style Selector="^ /template/ Grid#PART_Layout">
+        <Setter Property="Margin" Value="{DynamicResource MaterialTimePickerPadding}" />
+      </Style>
+
       <!-- 24-hour: no AM/PM -->
       <Style Selector="^:h24 /template/ theme|PeriodSelector#PART_Period">
         <Setter Property="IsVisible" Value="False" />
@@ -142,6 +147,16 @@
         <Setter Property="Grid.ColumnSpan" Value="1" />
         <Setter Property="Grid.RowSpan" Value="2" />
         <Setter Property="Margin" Value="{DynamicResource MaterialTimePickerLandscapeDialMargin}" />
+      </Style>
+
+      <!-- Landscape in a short window (a phone): a smaller dial and less padding, so it fits without scrolling -->
+      <Style Selector="^:short /template/ Grid#PART_Layout">
+        <Setter Property="Margin" Value="{DynamicResource MaterialTimePickerShortPadding}" />
+      </Style>
+      <Style Selector="^:short /template/ theme|ClockDial#PART_Dial">
+        <Setter Property="Width" Value="{DynamicResource MaterialTimePickerDialSizeShort}" />
+        <Setter Property="Height" Value="{DynamicResource MaterialTimePickerDialSizeShort}" />
+        <Setter Property="HandleSize" Value="{DynamicResource MaterialTimePickerDialHandleSizeShort}" />
       </Style>
 
       <!-- Text mode -->

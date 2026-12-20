@@ -120,6 +120,9 @@
   <Thickness x:Key="PickerDialogTopBarPadding">4,0,12,0</Thickness>
   <x:Double x:Key="PickerDialogLandscapeHeaderWidth">320</x:Double>
   <x:Double x:Key="PickerDialogLandscapeHeaderWidthCompact">280</x:Double>
+  <x:Double x:Key="PickerDialogLandscapeHeaderWidthDialog">208</x:Double>
+  <Thickness x:Key="PickerDialogLandscapeTogglePadding">12,0,0,0</Thickness>
+  <Thickness x:Key="PickerDialogLandscapeActionsPadding">0,0,6,4</Thickness>
 
   <!-- MaterialCalendar: day cell and its circle inset ((48 - 40) / 2), headers (modal 56, docked 64), the year
        and menu choices that replace the weekday row and grid (7 cells less the divider), year pills, menu items. -->
@@ -143,6 +146,13 @@
   <Thickness x:Key="MaterialCalendarYearCellMarginCompact">0,4</Thickness>
   <x:Double x:Key="MaterialCalendarMenuItemHeight">48</x:Double>
   <x:Double x:Key="MaterialCalendarMenuItemHeightCompact">40</x:Double>
+  <!-- Landscape (modal date picker): six rows, the weekdays and the header fit a phone; the choices replace the
+       weekdays and rows, less the divider. -->
+  <x:Double x:Key="MaterialCalendarHeaderHeightLandscape">40</x:Double>
+  <x:Double x:Key="MaterialCalendarWeekdayHeightLandscape">24</x:Double>
+  <x:Double x:Key="MaterialCalendarCellHeightLandscape">32</x:Double>
+  <Thickness x:Key="MaterialCalendarCellPaddingLandscape">8,0</Thickness>
+  <x:Double x:Key="MaterialCalendarChoicesHeightLandscape">215</x:Double>
 
   <!-- Modal date picker: the calendar's width, so the dialog keeps it in input mode; the text field's padding
        (Compose InputTextFieldPadding). -->
@@ -150,6 +160,9 @@
   <x:Double x:Key="MaterialDatePickerWidthCompact">304</x:Double>
   <Thickness x:Key="MaterialDatePickerInputPadding">24,10,24,0</Thickness>
   <Thickness x:Key="MaterialDatePickerInputPaddingCompact">24,6,24,0</Thickness>
+  <x:Double x:Key="MaterialDatePickerLandscapeMaxHeight">560</x:Double>
+  <x:Double x:Key="MaterialDatePickerLandscapeMinWidth">568</x:Double>
+  <x:Double x:Key="MaterialDatePickerLandscapeMinWidthCompact">512</x:Double>
 
   <!-- Date range picker: the centered dialog's width (room for a two-date headline), the month list's side padding
        and month subhead (Compose CalendarMonthSubheadPadding), the list height in the centered dialog, the width limit
@@ -206,6 +219,10 @@
   <x:Double x:Key="MaterialTimePickerLandscapeMaxHeight">560</x:Double>
   <x:Double x:Key="MaterialTimePickerLandscapeMinWidth">572</x:Double>
   <x:Double x:Key="MaterialTimePickerLandscapeMinWidthCompact">480</x:Double>
+  <x:Double x:Key="MaterialTimePickerShortMaxHeight">400</x:Double>
+  <x:Double x:Key="MaterialTimePickerDialSizeShort">200</x:Double>
+  <x:Double x:Key="MaterialTimePickerDialHandleSizeShort">36</x:Double>
+  <Thickness x:Key="MaterialTimePickerShortPadding">24,4,24,0</Thickness>
   <Thickness x:Key="MaterialTimePickerPadding">24,20,24,24</Thickness>
   <Thickness x:Key="MaterialTimePickerPaddingCompact">24,12,24,12</Thickness>
   <Thickness x:Key="MaterialTimePickerDialMargin">0,36,0,0</Thickness>

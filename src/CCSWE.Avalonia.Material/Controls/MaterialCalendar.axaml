@@ -216,6 +216,20 @@
         <Setter Property="IsVisible" Value="True" />
       </Style>
 
+      <!-- The modal date picker's landscape layout, set by DatePickerContent: shorter rows of the same width. -->
+      <Style Selector="^.Landscape">
+        <Setter Property="Padding" Value="12,0" />
+        <Style Selector="^ /template/ Grid#PART_ModalHeader">
+          <Setter Property="Height" Value="{DynamicResource MaterialCalendarHeaderHeightLandscape}" />
+        </Style>
+        <Style Selector="^ /template/ theme|WeekdayRow#PART_WeekdayRow">
+          <Setter Property="Height" Value="{DynamicResource MaterialCalendarWeekdayHeightLandscape}" />
+        </Style>
+        <Style Selector="^ /template/ Grid#PART_YearView">
+          <Setter Property="Height" Value="{DynamicResource MaterialCalendarChoicesHeightLandscape}" />
+        </Style>
+      </Style>
+
       <Style Selector="^.Compact">
         <Style Selector="^ /template/ Grid#PART_ModalHeader">
           <Setter Property="Height" Value="{DynamicResource MaterialCalendarHeaderHeightCompact}" />
@@ -238,7 +252,11 @@
     </ControlTheme>
   </Styles.Resources>
 
-  <!-- Cells are built in code, so the .Compact sizes reach them through descendant styles. -->
+  <!-- Cells are built in code, so the .Landscape and .Compact sizes reach them through descendant styles. -->
+  <Style Selector="theme|MaterialCalendar.Landscape theme|MonthGridDay">
+    <Setter Property="Height" Value="{DynamicResource MaterialCalendarCellHeightLandscape}" />
+    <Setter Property="Padding" Value="{DynamicResource MaterialCalendarCellPaddingLandscape}" />
+  </Style>
   <Style Selector="theme|MaterialCalendar.Compact theme|MonthGridDay">
     <Setter Property="Width" Value="{DynamicResource MaterialCalendarCellSizeCompact}" />
     <Setter Property="Height" Value="{DynamicResource MaterialCalendarCellSizeCompact}" />

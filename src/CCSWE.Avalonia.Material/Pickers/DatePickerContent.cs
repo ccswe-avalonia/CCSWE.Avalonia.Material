@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 namespace CCSWE.Avalonia.Material;
 
@@ -13,18 +14,22 @@ namespace CCSWE.Avalonia.Material;
 /// The modal date picker (Compose <c>DatePickerDialog</c> with <c>DatePicker</c>): the <see cref="PickerDialogSurface"/>
 /// chrome around a <see cref="MaterialCalendar"/> and a <see cref="DateInputField"/>, switched by the header's mode
 /// toggle with <see cref="ModeSwitchPanel"/>'s motion. Both modes share one selection; OK is enabled while it holds a
-/// date.
+/// date. In a viewport wider than tall, shorter than <c>MaterialDatePickerLandscapeMaxHeight</c> and at least
+/// <c>MaterialDatePickerLandscapeMinWidth</c> wide, the header moves beside a shorter calendar (<c>:landscape</c>).
 /// </summary>
 [TemplatePart(CalendarPart, typeof(MaterialCalendar))]
 [TemplatePart(InputPart, typeof(DateInputField))]
 [TemplatePart(ModeTogglePart, typeof(Button))]
-[PseudoClasses(InputPseudoClass)]
+[TemplatePart(SurfacePart, typeof(PickerDialogSurface))]
+[PseudoClasses(InputPseudoClass, LandscapePseudoClass)]
 internal sealed class DatePickerContent : TemplatedControl
 {
     public const string CalendarPart = "PART_Calendar";
     public const string InputPart = "PART_Input";
     public const string InputPseudoClass = ":input";
+    public const string LandscapePseudoClass = ":landscape";
     public const string ModeTogglePart = "PART_ModeToggle";
+    public const string SurfacePart = "PART_Surface";
 
     public static readonly DirectProperty<DatePickerContent, string?> HeadlineDescriptionProperty =
         AvaloniaProperty.RegisterDirect<DatePickerContent, string?>(nameof(HeadlineDescription), o => o.HeadlineDescription);
@@ -51,7 +56,9 @@ internal sealed class DatePickerContent : TemplatedControl
     private readonly MaterialDatePickerOptions _options;
     private readonly CalendarModel _rules;
     private DateOnly? _selection;
+    private PickerDialogSurface? _surface;
     private bool _syncing;
+    private ScrollViewer? _viewer;
 
     public DatePickerContent(MaterialDatePickerOptions options)
     {
@@ -147,6 +154,7 @@ internal sealed class DatePickerContent : TemplatedControl
         _calendar = e.NameScope.Find<MaterialCalendar>(CalendarPart);
         _input = e.NameScope.Find<DateInputField>(InputPart);
         _modeToggle = e.NameScope.Find<Button>(ModeTogglePart);
+        _surface = e.NameScope.Find<PickerDialogSurface>(SurfacePart);
 
         if (_calendar is not null)
         {
@@ -174,6 +182,7 @@ internal sealed class DatePickerContent : TemplatedControl
 
         _modeToggle?.Click += OnModeToggleClick;
         UpdateHeadline();
+        UpdateLayoutMode();
     }
 
     protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
@@ -182,12 +191,29 @@ internal sealed class DatePickerContent : TemplatedControl
         UpdateHeadline();
     }
 
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+
+        _viewer = this.FindAncestorOfType<ScrollViewer>();
+        _viewer?.PropertyChanged += OnViewerPropertyChanged;
+        UpdateLayoutMode();
+    }
+
     private void OnCalendarSelectedDateChanged(object? sender, RoutedEventArgs e)
     {
         if (!_syncing)
         {
             SetSelection(_calendar?.SelectedDate, fromInput: false);
         }
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+
+        _viewer?.PropertyChanged -= OnViewerPropertyChanged;
+        _viewer = null;
     }
 
     private void OnInputDateChanged(object? sender, EventArgs e)
@@ -245,6 +271,14 @@ internal sealed class DatePickerContent : TemplatedControl
         }
     }
 
+    private void OnViewerPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == ScrollViewer.ViewportProperty)
+        {
+            UpdateLayoutMode();
+        }
+    }
+
     private void SetSelection(DateOnly? date, bool fromInput)
     {
         _selection = date;
@@ -289,6 +323,15 @@ internal sealed class DatePickerContent : TemplatedControl
         Headline = this.TryFindResource(input ? "StringDateInputHeadline" : "StringDatePickerHeadline", out var headline) ? headline as string : null;
         var none = this.TryFindResource(input ? "StringDateInputNoInputDescription" : "StringDatePickerNoSelectionDescription", out var empty) ? empty : null;
         HeadlineDescription = Format(input ? "StringDateInputHeadlineDescription" : "StringDatePickerHeadlineDescription", none);
+    }
+
+    private void UpdateLayoutMode()
+    {
+        var landscape = PickerLayout.IsLandscape(this, _viewer?.Viewport ?? default,
+            "MaterialDatePickerLandscapeMinWidth", "MaterialDatePickerLandscapeMaxHeight");
+        PseudoClasses.Set(LandscapePseudoClass, landscape);
+        _calendar?.Classes.Set("Landscape", landscape);
+        _surface?.Classes.Set("Landscape", landscape);
     }
 
     private void UpdatePseudoClasses() => PseudoClasses.Set(InputPseudoClass, InputMode == MaterialDateInputMode.Input);
