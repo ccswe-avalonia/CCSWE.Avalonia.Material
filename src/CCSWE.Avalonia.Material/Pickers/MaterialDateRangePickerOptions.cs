@@ -6,7 +6,7 @@ namespace CCSWE.Avalonia.Material;
 [PublicAPI]
 public record MaterialDateRangePickerOptions
 {
-    /// <summary>The month the list opens on when there's no start date; by default the current month.</summary>
+    /// <summary>The month the list opens on; by default the start date's month, else the current month.</summary>
     public DateOnly? DisplayDate { get; init; }
 
     /// <summary>The mode the dialog opens in.</summary>

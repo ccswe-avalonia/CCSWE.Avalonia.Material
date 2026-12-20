@@ -214,7 +214,7 @@ internal sealed class DateRangePickerContent : TemplatedControl
         // The list scrolls to the first month to show, and the mode's part takes focus, once laid out.
         Dispatcher.UIThread.Post(() =>
         {
-            _calendar?.ScrollToMonth(_selection.Start ?? _options.DisplayDate ?? _model.Today);
+            _calendar?.ScrollToMonth(_options.DisplayDate ?? _selection.Start ?? _model.Today);
             FocusMode();
         }, DispatcherPriority.Loaded);
     }

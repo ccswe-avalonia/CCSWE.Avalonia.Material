@@ -85,17 +85,21 @@ internal sealed class RangeCalendar : TemplatedControl
     /// <summary>Scrolls <paramref name="date"/>'s month into view and focuses the date; false if it can't take focus.</summary>
     public bool FocusDate(DateOnly date) => MonthFor(date, top: false) is { } month && month.Grid.FocusDate(date);
 
-    /// <summary>Focuses the selection's start, else the first month in view's Tab stop.</summary>
+    /// <summary>Focuses the selection's start when it's in view, else the first month in view's Tab stop.</summary>
     public void FocusTabStop()
     {
-        if (_selection.Start is { } start && FocusDate(start))
+        // The months in view (container bounds are in list coordinates); focusing a day elsewhere would scroll to it.
+        var top = _scroller?.Offset.Y ?? 0;
+        var bottom = top + (_scroller?.Viewport.Height ?? double.PositiveInfinity);
+        var visible = RealizedMonths
+            .Where(m => m.GetVisualParent() is { } container && container.Bounds.Bottom > top + 1 && container.Bounds.Top < bottom - 1)
+            .ToList();
+        if (_selection.Start is { } start && visible.FirstOrDefault(m => m.Month == FirstOfMonth(start)) is { } month && month.Grid.FocusDate(start))
         {
             return;
         }
 
-        // The first month showing below the top of the viewport (container bounds are in list coordinates).
-        var top = _scroller?.Offset.Y ?? 0;
-        RealizedMonths.FirstOrDefault(m => m.GetVisualParent() is { } container && container.Bounds.Bottom > top + 1)?.Grid.FocusTabStop();
+        visible.FirstOrDefault()?.Grid.FocusTabStop();
     }
 
     private int IndexOf(DateOnly date) =>

@@ -45,8 +45,8 @@ public class MaterialTimePicker : TemplatedControl
         AvaloniaProperty.Register<MaterialTimePicker, string?>(nameof(Label));
 
     /// <summary>Defines the <see cref="SelectedTimeChanged"/> event.</summary>
-    public static readonly RoutedEvent<RoutedEventArgs> SelectedTimeChangedEvent =
-        RoutedEvent.Register<MaterialTimePicker, RoutedEventArgs>(nameof(SelectedTimeChanged), RoutingStrategies.Bubble);
+    public static readonly RoutedEvent<MaterialValueChangedEventArgs<TimeOnly?>> SelectedTimeChangedEvent =
+        RoutedEvent.Register<MaterialTimePicker, MaterialValueChangedEventArgs<TimeOnly?>>(nameof(SelectedTimeChanged), RoutingStrategies.Bubble);
 
     /// <summary>Defines the <see cref="SelectedTime"/> property.</summary>
     public static readonly DirectProperty<MaterialTimePicker, TimeOnly?> SelectedTimeProperty =
@@ -68,7 +68,7 @@ public class MaterialTimePicker : TemplatedControl
     }
 
     /// <summary>Raised when <see cref="SelectedTime"/> changes.</summary>
-    public event EventHandler<RoutedEventArgs>? SelectedTimeChanged
+    public event EventHandler<MaterialValueChangedEventArgs<TimeOnly?>>? SelectedTimeChanged
     {
         add => AddHandler(SelectedTimeChangedEvent, value);
         remove => RemoveHandler(SelectedTimeChangedEvent, value);
@@ -124,10 +124,11 @@ public class MaterialTimePicker : TemplatedControl
         get => _selectedTime;
         set
         {
+            var old = _selectedTime;
             if (SetAndRaise(SelectedTimeProperty, ref _selectedTime, value))
             {
                 UpdateText();
-                RaiseEvent(new RoutedEventArgs(SelectedTimeChangedEvent));
+                RaiseEvent(new MaterialValueChangedEventArgs<TimeOnly?>(SelectedTimeChangedEvent, old, _selectedTime));
             }
         }
     }

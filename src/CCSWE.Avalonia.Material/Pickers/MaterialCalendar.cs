@@ -87,8 +87,8 @@ public class MaterialCalendar : TemplatedControl
         AvaloniaProperty.Register<MaterialCalendar, DateOnly?>(nameof(MinDate));
 
     /// <summary>Defines the <see cref="SelectedDateChanged"/> event.</summary>
-    public static readonly RoutedEvent<RoutedEventArgs> SelectedDateChangedEvent =
-        RoutedEvent.Register<MaterialCalendar, RoutedEventArgs>(nameof(SelectedDateChanged), RoutingStrategies.Bubble);
+    public static readonly RoutedEvent<MaterialValueChangedEventArgs<DateOnly?>> SelectedDateChangedEvent =
+        RoutedEvent.Register<MaterialCalendar, MaterialValueChangedEventArgs<DateOnly?>>(nameof(SelectedDateChanged), RoutingStrategies.Bubble);
 
     /// <summary>Defines the <see cref="SelectedDate"/> property.</summary>
     public static readonly DirectProperty<MaterialCalendar, DateOnly?> SelectedDateProperty =
@@ -130,7 +130,7 @@ public class MaterialCalendar : TemplatedControl
     }
 
     /// <summary>Raised when the user selects a date, or <see cref="SelectedDate"/> changes.</summary>
-    public event EventHandler<RoutedEventArgs>? SelectedDateChanged
+    public event EventHandler<MaterialValueChangedEventArgs<DateOnly?>>? SelectedDateChanged
     {
         add => AddHandler(SelectedDateChangedEvent, value);
         remove => RemoveHandler(SelectedDateChangedEvent, value);
@@ -205,6 +205,7 @@ public class MaterialCalendar : TemplatedControl
         get => _selectedDate;
         set
         {
+            var old = _selectedDate;
             if (!SetAndRaise(SelectedDateProperty, ref _selectedDate, value))
             {
                 return;
@@ -216,7 +217,7 @@ public class MaterialCalendar : TemplatedControl
             }
 
             CurrentGrid?.RefreshSelectable(value);
-            RaiseEvent(new RoutedEventArgs(SelectedDateChangedEvent, this));
+            RaiseEvent(new MaterialValueChangedEventArgs<DateOnly?>(SelectedDateChangedEvent, old, value));
         }
     }
 

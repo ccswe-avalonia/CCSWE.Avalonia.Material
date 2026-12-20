@@ -144,7 +144,12 @@ public class MaterialTimePickerTests
         {
             var (window, picker) = Show(p => p.SelectedTime = Selected);
             var changed = 0;
-            picker.SelectedTimeChanged += (_, _) => changed++;
+            (TimeOnly?, TimeOnly?) values = default;
+            picker.SelectedTimeChanged += (_, e) =>
+            {
+                changed++;
+                values = (e.OldValue, e.NewValue);
+            };
             picker.TextBox!.Focus();
 
             Click(Part<Button>(picker, MaterialTimePicker.ButtonPart));
@@ -155,6 +160,7 @@ public class MaterialTimePickerTests
 
             Assert.That((picker.SelectedTime, changed, picker.IsDropDownOpen, Focused(window) == picker.TextBox),
                 Is.EqualTo(((TimeOnly?)new TimeOnly(2, 5), 1, false, true)));
+            Assert.That(values, Is.EqualTo(((TimeOnly?)Selected, (TimeOnly?)new TimeOnly(2, 5))));
         }
 
         [AvaloniaTest]

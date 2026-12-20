@@ -67,8 +67,8 @@ public class MaterialDatePicker : TemplatedControl
         AvaloniaProperty.Register<MaterialDatePicker, MaterialDatePickerMode>(nameof(Mode));
 
     /// <summary>Defines the <see cref="SelectedDateChanged"/> event.</summary>
-    public static readonly RoutedEvent<RoutedEventArgs> SelectedDateChangedEvent =
-        RoutedEvent.Register<MaterialDatePicker, RoutedEventArgs>(nameof(SelectedDateChanged), RoutingStrategies.Bubble);
+    public static readonly RoutedEvent<MaterialValueChangedEventArgs<DateOnly?>> SelectedDateChangedEvent =
+        RoutedEvent.Register<MaterialDatePicker, MaterialValueChangedEventArgs<DateOnly?>>(nameof(SelectedDateChanged), RoutingStrategies.Bubble);
 
     /// <summary>Defines the <see cref="SelectedDate"/> property.</summary>
     public static readonly DirectProperty<MaterialDatePicker, DateOnly?> SelectedDateProperty =
@@ -97,7 +97,7 @@ public class MaterialDatePicker : TemplatedControl
     }
 
     /// <summary>Raised when <see cref="SelectedDate"/> changes.</summary>
-    public event EventHandler<RoutedEventArgs>? SelectedDateChanged
+    public event EventHandler<MaterialValueChangedEventArgs<DateOnly?>>? SelectedDateChanged
     {
         add => AddHandler(SelectedDateChangedEvent, value);
         remove => RemoveHandler(SelectedDateChangedEvent, value);
@@ -181,6 +181,7 @@ public class MaterialDatePicker : TemplatedControl
         get => _selectedDate;
         set
         {
+            var old = _selectedDate;
             if (SetAndRaise(SelectedDateProperty, ref _selectedDate, value))
             {
                 // The current value: a binding may have replaced it while the change was raised.
@@ -189,7 +190,7 @@ public class MaterialDatePicker : TemplatedControl
                     _textBox.Date = _selectedDate;
                 }
 
-                RaiseEvent(new RoutedEventArgs(SelectedDateChangedEvent));
+                RaiseEvent(new MaterialValueChangedEventArgs<DateOnly?>(SelectedDateChangedEvent, old, _selectedDate));
             }
         }
     }

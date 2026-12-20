@@ -65,14 +65,14 @@ public class MaterialDatePickerTests
         public void It_sets_the_date_from_a_valid_entry_and_raises_the_event()
         {
             var (window, picker) = Show();
-            var raised = 0;
-            picker.SelectedDateChanged += (_, _) => raised++;
+            var raised = new List<(DateOnly?, DateOnly?)>();
+            picker.SelectedDateChanged += (_, e) => raised.Add((e.OldValue, e.NewValue));
             picker.TextBox!.Focus();
 
             Type(window, "12252026");
 
             Assert.That(picker.SelectedDate, Is.EqualTo(new DateOnly(2026, 12, 25)));
-            Assert.That(raised, Is.EqualTo(1));
+            Assert.That(raised, Is.EqualTo(new[] { ((DateOnly?)null, (DateOnly?)new DateOnly(2026, 12, 25)) }));
         }
 
         [AvaloniaTest]
