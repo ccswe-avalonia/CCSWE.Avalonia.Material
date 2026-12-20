@@ -27,14 +27,14 @@ internal sealed record DateInputFormat(string Pattern, char Delimiter)
         var count = 0;
         foreach (var c in text)
         {
-            if (!char.IsAsciiDigit(c))
+            if (DecimalDigits.ToAscii(c) is not { } digit)
             {
                 continue;
             }
 
             if (count < digits.Length)
             {
-                digits[count] = c;
+                digits[count] = digit;
             }
 
             count++;

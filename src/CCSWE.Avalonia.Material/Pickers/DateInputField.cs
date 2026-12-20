@@ -15,7 +15,6 @@ namespace CCSWE.Avalonia.Material;
 /// </summary>
 internal sealed class DateInputField : TextBox
 {
-    private static readonly System.Buffers.SearchValues<char> Digits = System.Buffers.SearchValues.Create("0123456789");
 
     public static readonly StyledProperty<string?> LabelProperty =
         AvaloniaProperty.Register<DateInputField, string?>(nameof(Label));
@@ -94,7 +93,7 @@ internal sealed class DateInputField : TextBox
         var count = 0;
         foreach (var c in text)
         {
-            if (char.IsAsciiDigit(c))
+            if (DecimalDigits.ToAscii(c) is not null)
             {
                 count++;
             }
@@ -198,9 +197,10 @@ internal sealed class DateInputField : TextBox
     protected override void OnTextInput(TextInputEventArgs e)
     {
         // Typed non-digits, and digits past the eighth, never land; pasted text is filtered when TextChanged reformats it.
-        if (e.Text is { } text && !text.AsSpan().ContainsAnyExcept(Digits)
+        if (e.Text is { } text && DecimalDigits.TryToAscii(text, out var ascii)
             && (SelectionStart != SelectionEnd || DigitCount(Text.AsSpan()) < DateInputFormat.DigitCount))
         {
+            e.Text = ascii;
             base.OnTextInput(e);
         }
         else

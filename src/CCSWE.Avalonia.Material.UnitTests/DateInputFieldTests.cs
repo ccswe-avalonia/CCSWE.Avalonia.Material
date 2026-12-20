@@ -51,6 +51,27 @@ public class DateInputFieldTests
         }
 
         [AvaloniaTest]
+        public void It_takes_a_native_keyboards_digits_as_ascii()
+        {
+            var (window, field) = Show();
+
+            Type(window, "۱۲۲۵۲۰۲۶");
+
+            Assert.That((field.Text, field.Date), Is.EqualTo(("12/25/2026", (DateOnly?)new DateOnly(2026, 12, 25))));
+        }
+
+        [AvaloniaTest]
+        public void It_keeps_the_native_digits_of_pasted_text_as_ascii()
+        {
+            var (_, field) = Show();
+
+            field.Text = "١٢/٢٥/٢٠٢٦";
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.That((field.Text, field.Date), Is.EqualTo(("12/25/2026", (DateOnly?)new DateOnly(2026, 12, 25))));
+        }
+
+        [AvaloniaTest]
         public void It_uses_the_culture_pattern()
         {
             var (window, field) = Show("de-DE");

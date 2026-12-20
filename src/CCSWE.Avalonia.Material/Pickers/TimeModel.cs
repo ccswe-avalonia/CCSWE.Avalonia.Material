@@ -148,12 +148,12 @@ internal readonly record struct TimeModel(int Hour, int Minute, bool Is24Hour)
 
         foreach (var c in text)
         {
-            if (!char.IsAsciiDigit(c))
+            if (DecimalDigits.ToAscii(c) is not { } digit)
             {
                 return false;
             }
 
-            value = value * 10 + (c - '0');
+            value = value * 10 + (digit - '0');
         }
 
         return true;
