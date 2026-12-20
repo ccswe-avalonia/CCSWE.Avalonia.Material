@@ -26,11 +26,11 @@ internal sealed class DatePickerContent : TemplatedControl
     public const string InputPseudoClass = ":input";
     public const string ModeTogglePart = "PART_ModeToggle";
 
-    public static readonly DirectProperty<DatePickerContent, string?> HeadlineProperty =
-        AvaloniaProperty.RegisterDirect<DatePickerContent, string?>(nameof(Headline), o => o.Headline);
-
     public static readonly DirectProperty<DatePickerContent, string?> HeadlineDescriptionProperty =
         AvaloniaProperty.RegisterDirect<DatePickerContent, string?>(nameof(HeadlineDescription), o => o.HeadlineDescription);
+
+    public static readonly DirectProperty<DatePickerContent, string?> HeadlineProperty =
+        AvaloniaProperty.RegisterDirect<DatePickerContent, string?>(nameof(Headline), o => o.Headline);
 
     public static readonly DirectProperty<DatePickerContent, MaterialDateInputMode> InputModeProperty =
         AvaloniaProperty.RegisterDirect<DatePickerContent, MaterialDateInputMode>(nameof(InputMode), o => o.InputMode, (o, v) => o.InputMode = v);
@@ -41,7 +41,6 @@ internal sealed class DatePickerContent : TemplatedControl
     public static readonly StyledProperty<string?> TitleProperty =
         AvaloniaProperty.Register<DatePickerContent, string?>(nameof(Title));
 
-    private readonly MaterialDatePickerOptions _options;
     private MaterialCalendar? _calendar;
     private string? _headline;
     private string? _headlineDescription;
@@ -49,6 +48,7 @@ internal sealed class DatePickerContent : TemplatedControl
     private MaterialDateInputMode _inputMode;
     private bool _isValid;
     private Button? _modeToggle;
+    private readonly MaterialDatePickerOptions _options;
     private DateOnly? _selection;
     private bool _syncing;
 
@@ -106,6 +106,24 @@ internal sealed class DatePickerContent : TemplatedControl
         set => SetValue(TitleProperty, value);
     }
 
+    private void FocusMode()
+    {
+        if (InputMode == MaterialDateInputMode.Calendar)
+        {
+            _calendar?.CurrentGrid?.FocusTabStop();
+        }
+        else if (_input is { } input)
+        {
+            // Tab focus selects the text; put the caret after it instead.
+            input.Focus(NavigationMethod.Tab);
+            input.ClearSelection();
+            input.CaretIndex = input.Text?.Length ?? 0;
+        }
+    }
+
+    private string? Format(string key, object? arg) =>
+        this.TryFindResource(key, out var format) && format is string text ? string.Format(text, arg) : null;
+
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -152,24 +170,6 @@ internal sealed class DatePickerContent : TemplatedControl
         base.OnAttachedToLogicalTree(e);
         UpdateHeadline();
     }
-
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-
-        if (change.Property == InputModeProperty)
-        {
-            UpdatePseudoClasses();
-            UpdateHeadline();
-        }
-        else if (change.Property == TitleProperty)
-        {
-            global::Avalonia.Automation.AutomationProperties.SetName(this, Title);
-        }
-    }
-
-    private string? Format(string key, object? arg) =>
-        this.TryFindResource(key, out var format) && format is string text ? string.Format(text, arg) : null;
 
     private void OnCalendarSelectedDateChanged(object? sender, RoutedEventArgs e)
     {
@@ -219,18 +219,18 @@ internal sealed class DatePickerContent : TemplatedControl
         Dispatcher.UIThread.Post(FocusMode, DispatcherPriority.Loaded);
     }
 
-    private void FocusMode()
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        if (InputMode == MaterialDateInputMode.Calendar)
+        base.OnPropertyChanged(change);
+
+        if (change.Property == InputModeProperty)
         {
-            _calendar?.CurrentGrid?.FocusTabStop();
+            UpdatePseudoClasses();
+            UpdateHeadline();
         }
-        else if (_input is { } input)
+        else if (change.Property == TitleProperty)
         {
-            // Tab focus selects the text; put the caret after it instead.
-            input.Focus(NavigationMethod.Tab);
-            input.ClearSelection();
-            input.CaretIndex = input.Text?.Length ?? 0;
+            global::Avalonia.Automation.AutomationProperties.SetName(this, Title);
         }
     }
 

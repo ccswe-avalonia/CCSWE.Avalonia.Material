@@ -66,24 +66,24 @@ public class MaterialDatePicker : TemplatedControl
     public static readonly StyledProperty<MaterialDatePickerMode> ModeProperty =
         AvaloniaProperty.Register<MaterialDatePicker, MaterialDatePickerMode>(nameof(Mode));
 
+    /// <summary>Defines the <see cref="SelectedDateChanged"/> event.</summary>
+    public static readonly RoutedEvent<RoutedEventArgs> SelectedDateChangedEvent =
+        RoutedEvent.Register<MaterialDatePicker, RoutedEventArgs>(nameof(SelectedDateChanged), RoutingStrategies.Bubble);
+
     /// <summary>Defines the <see cref="SelectedDate"/> property.</summary>
     public static readonly DirectProperty<MaterialDatePicker, DateOnly?> SelectedDateProperty =
         AvaloniaProperty.RegisterDirect<MaterialDatePicker, DateOnly?>(
             nameof(SelectedDate), o => o.SelectedDate, (o, v) => o.SelectedDate = v, defaultBindingMode: BindingMode.TwoWay);
 
-    /// <summary>Defines the <see cref="SelectedDateChanged"/> event.</summary>
-    public static readonly RoutedEvent<RoutedEventArgs> SelectedDateChangedEvent =
-        RoutedEvent.Register<MaterialDatePicker, RoutedEventArgs>(nameof(SelectedDateChanged), RoutingStrategies.Bubble);
-
-    private readonly PickerFieldController<DateOnly> _controller;
-    private readonly CalendarModel _model = new();
     private Button? _button;
     private MaterialCalendar? _calendar;
+    private readonly PickerFieldController<DateOnly> _controller;
     private TaskCompletionSource<DateOnly?>? _docked;
     private CancellationTokenRegistration _dockedCancellation;
     private PickerDialogSurface? _dockedSurface;
     private TopLevel? _dockedTopLevel;
     private bool _isDropDownOpen;
+    private readonly CalendarModel _model = new();
     private Popup? _popup;
     private DateOnly? _selectedDate;
     private DateInputField? _textBox;
@@ -196,15 +196,20 @@ public class MaterialDatePicker : TemplatedControl
 
     internal DateInputField? TextBox => _textBox;
 
-    internal MaterialDatePickerOptions Options() => new()
+    private void CompleteDocked(DateOnly? result)
     {
-        SelectedDate = SelectedDate,
-        MinDate = MinDate,
-        MaxDate = MaxDate,
-        IsDateSelectable = IsDateSelectable,
-        IsYearSelectable = IsYearSelectable,
-        InputMode = InputMode,
-    };
+        if (_docked is not { } completion)
+        {
+            return;
+        }
+
+        _docked = null;
+        _dockedCancellation.Dispose();
+        _dockedTopLevel?.RemoveHandler(TopLevel.BackRequestedEvent, OnDockedBackRequested);
+        _dockedTopLevel = null;
+        _popup?.IsOpen = false;
+        completion.TrySetResult(result);
+    }
 
     /// <inheritdoc />
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -251,49 +256,6 @@ public class MaterialDatePicker : TemplatedControl
         UpdateFieldClasses();
     }
 
-    /// <inheritdoc />
-    protected override void OnKeyDown(KeyEventArgs e)
-    {
-        base.OnKeyDown(e);
-
-        if (!e.Handled && e.Key == Key.Down && e.KeyModifiers == KeyModifiers.Alt)
-        {
-            e.Handled = true;
-            _controller.Open();
-        }
-    }
-
-    /// <inheritdoc />
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-
-        if (change.Property == MinDateProperty || change.Property == MaxDateProperty
-            || change.Property == IsDateSelectableProperty || change.Property == IsYearSelectableProperty)
-        {
-            _model.MinDate = MinDate;
-            _model.MaxDate = MaxDate;
-            _model.DateFilter = IsDateSelectable;
-            _model.YearFilter = IsYearSelectable;
-            _textBox?.Model = _model;
-        }
-    }
-
-    private void CompleteDocked(DateOnly? result)
-    {
-        if (_docked is not { } completion)
-        {
-            return;
-        }
-
-        _docked = null;
-        _dockedCancellation.Dispose();
-        _dockedTopLevel?.RemoveHandler(TopLevel.BackRequestedEvent, OnDockedBackRequested);
-        _dockedTopLevel = null;
-        _popup?.IsOpen = false;
-        completion.TrySetResult(result);
-    }
-
     private void OnButtonClick(object? sender, RoutedEventArgs e) => _controller.OpenFromButton();
 
     private void OnDockedBackRequested(object? sender, RoutedEventArgs e)
@@ -337,8 +299,36 @@ public class MaterialDatePicker : TemplatedControl
 
     private void OnDockedSelectedDateChanged(object? sender, RoutedEventArgs e) => UpdateDockedConfirm();
 
+    /// <inheritdoc />
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+
+        if (!e.Handled && e.Key == Key.Down && e.KeyModifiers == KeyModifiers.Alt)
+        {
+            e.Handled = true;
+            _controller.Open();
+        }
+    }
+
     // Light dismiss.
     private void OnPopupClosed(object? sender, EventArgs e) => CompleteDocked(null);
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+
+        if (change.Property == MinDateProperty || change.Property == MaxDateProperty
+            || change.Property == IsDateSelectableProperty || change.Property == IsYearSelectableProperty)
+        {
+            _model.MinDate = MinDate;
+            _model.MaxDate = MaxDate;
+            _model.DateFilter = IsDateSelectable;
+            _model.YearFilter = IsYearSelectable;
+            _textBox?.Model = _model;
+        }
+    }
 
     // A complete, selectable date or empty text sets the date; incomplete or invalid text keeps it.
     private void OnTextDateChanged(object? sender, EventArgs e)
@@ -357,6 +347,16 @@ public class MaterialDatePicker : TemplatedControl
             SelectedDate = null;
         }
     }
+
+    internal MaterialDatePickerOptions Options() => new()
+    {
+        SelectedDate = SelectedDate,
+        MinDate = MinDate,
+        MaxDate = MaxDate,
+        IsDateSelectable = IsDateSelectable,
+        IsYearSelectable = IsYearSelectable,
+        InputMode = InputMode,
+    };
 
     // The docked calendar opens on the field's date. OK returns the calendar's date; Cancel, Esc, Back, light dismiss
     // and the token return null.

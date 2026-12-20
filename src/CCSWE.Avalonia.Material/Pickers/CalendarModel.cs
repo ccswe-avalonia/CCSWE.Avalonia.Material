@@ -12,6 +12,8 @@ internal sealed class CalendarModel
     public const int DefaultMaxYear = 2100;
     public const int DefaultMinYear = 1900;
 
+    private static readonly char[] TrailingSeparators = [' ', '\u00A0', ',', '،', '，', '、', '-'];
+
     private readonly TimeProvider _timeProvider;
 
     public CalendarModel(CultureInfo? culture = null, TimeProvider? timeProvider = null)
@@ -50,10 +52,10 @@ internal sealed class CalendarModel
 
     public DateOnly? MinDate { get; set; }
 
+    public int MinYear { get; set; } = DefaultMinYear;
+
     /// <summary>The culture's year and month without the era (yMMMM).</summary>
     public string MonthTitlePattern { get; }
-
-    public int MinYear { get; set; } = DefaultMinYear;
 
     public DateOnly Today => DateOnly.FromDateTime(_timeProvider.GetLocalNow().DateTime);
 
@@ -62,68 +64,6 @@ internal sealed class CalendarModel
 
     /// <summary>Extra rule a year must pass to be selectable.</summary>
     public Func<int, bool>? YearFilter { get; set; }
-
-    public string FormatHeadline(DateOnly date) => date.ToString(HeadlinePattern, Format);
-
-    public string FormatMonthTitle(DateOnly date) => date.ToString(MonthTitlePattern, Format);
-
-    public CalendarMonth GetMonth(int year, int month)
-    {
-        var start = new DateOnly(year, month, 1);
-        var leadingBlanks = ((int)start.DayOfWeek - (int)FirstDayOfWeek + 7) % 7;
-        return new CalendarMonth(start, DateTime.DaysInMonth(year, month), leadingBlanks);
-    }
-
-    public bool IsSelectable(DateOnly date) =>
-        IsYearSelectable(date.Year)
-        && (MinDate is not { } min || date >= min)
-        && (MaxDate is not { } max || date <= max)
-        && (DateFilter?.Invoke(date) ?? true);
-
-    public bool IsYearSelectable(int year) =>
-        year >= MinYear && year <= MaxYear
-        && (MinDate is not { } min || year >= min.Year)
-        && (MaxDate is not { } max || year <= max.Year)
-        && (YearFilter?.Invoke(year) ?? true);
-
-    /// <summary>
-    /// Validates typed input, checking the pattern, then the year range, then whether the date is selectable, then
-    /// that it isn't before <paramref name="notBefore"/> (a range's start), as Compose's <c>DateInputValidator</c>
-    /// does. Input with fewer digits than the pattern is incomplete: no date and no error.
-    /// </summary>
-    public DateInputResult Validate(ReadOnlySpan<char> text, DateOnly? notBefore = null)
-    {
-        Span<char> digits = stackalloc char[DateInputFormat.DigitCount];
-        var count = DateInputFormat.ExtractDigits(text, digits);
-        if (count < DateInputFormat.DigitCount)
-        {
-            return new DateInputResult(null, DateInputError.None);
-        }
-
-        if (count > DateInputFormat.DigitCount)
-        {
-            return new DateInputResult(null, DateInputError.Pattern);
-        }
-
-        if (!DateOnly.TryParseExact(digits, InputFormat.DigitPattern, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
-        {
-            return new DateInputResult(null, DateInputError.Pattern);
-        }
-
-        if (date.Year < MinYear || date.Year > MaxYear)
-        {
-            return new DateInputResult(date, DateInputError.YearRange);
-        }
-
-        if (!IsSelectable(date))
-        {
-            return new DateInputResult(date, DateInputError.NotAllowed);
-        }
-
-        return date < notBefore
-            ? new DateInputResult(date, DateInputError.InvalidRange)
-            : new DateInputResult(date, DateInputError.None);
-    }
 
     // .NET has no date skeletons, so yMMMd comes from the long date and yMMMM from the year-month pattern: drop the
     // weekday and the era with the separators that tie them to the date, and for yMMMd shorten MMMM to MMM.
@@ -177,6 +117,17 @@ internal sealed class CalendarModel
         return string.Concat(tokens.Select(t => abbreviateMonth && t.IsField && t.Text == "MMMM" ? "MMM" : t.Text)).Trim();
     }
 
+    public string FormatHeadline(DateOnly date) => date.ToString(HeadlinePattern, Format);
+
+    public string FormatMonthTitle(DateOnly date) => date.ToString(MonthTitlePattern, Format);
+
+    public CalendarMonth GetMonth(int year, int month)
+    {
+        var start = new DateOnly(year, month, 1);
+        var leadingBlanks = ((int)start.DayOfWeek - (int)FirstDayOfWeek + 7) % 7;
+        return new CalendarMonth(start, DateTime.DaysInMonth(year, month), leadingBlanks);
+    }
+
     private static DateTimeFormatInfo GregorianFormat(CultureInfo culture)
     {
         var format = culture.DateTimeFormat;
@@ -200,7 +151,56 @@ internal sealed class CalendarModel
         return DateTimeFormatInfo.ReadOnly(format);
     }
 
-    private static readonly char[] TrailingSeparators = [' ', '\u00A0', ',', '،', '，', '、', '-'];
+    public bool IsSelectable(DateOnly date) =>
+        IsYearSelectable(date.Year)
+        && (MinDate is not { } min || date >= min)
+        && (MaxDate is not { } max || date <= max)
+        && (DateFilter?.Invoke(date) ?? true);
+
+    public bool IsYearSelectable(int year) =>
+        year >= MinYear && year <= MaxYear
+        && (MinDate is not { } min || year >= min.Year)
+        && (MaxDate is not { } max || year <= max.Year)
+        && (YearFilter?.Invoke(year) ?? true);
+
+    /// <summary>
+    /// Validates typed input, checking the pattern, then the year range, then whether the date is selectable, then
+    /// that it isn't before <paramref name="notBefore"/> (a range's start), as Compose's <c>DateInputValidator</c>
+    /// does. Input with fewer digits than the pattern is incomplete: no date and no error.
+    /// </summary>
+    public DateInputResult Validate(ReadOnlySpan<char> text, DateOnly? notBefore = null)
+    {
+        Span<char> digits = stackalloc char[DateInputFormat.DigitCount];
+        var count = DateInputFormat.ExtractDigits(text, digits);
+        if (count < DateInputFormat.DigitCount)
+        {
+            return new DateInputResult(null, DateInputError.None);
+        }
+
+        if (count > DateInputFormat.DigitCount)
+        {
+            return new DateInputResult(null, DateInputError.Pattern);
+        }
+
+        if (!DateOnly.TryParseExact(digits, InputFormat.DigitPattern, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+        {
+            return new DateInputResult(null, DateInputError.Pattern);
+        }
+
+        if (date.Year < MinYear || date.Year > MaxYear)
+        {
+            return new DateInputResult(date, DateInputError.YearRange);
+        }
+
+        if (!IsSelectable(date))
+        {
+            return new DateInputResult(date, DateInputError.NotAllowed);
+        }
+
+        return date < notBefore
+            ? new DateInputResult(date, DateInputError.InvalidRange)
+            : new DateInputResult(date, DateInputError.None);
+    }
 
     private readonly record struct PatternToken(string Text, bool IsField)
     {
@@ -322,6 +322,32 @@ internal sealed record DateInputFormat(string Pattern, char Delimiter)
         return count;
     }
 
+    /// <summary>The digits of <paramref name="date"/> in this format, for the field's text.</summary>
+    public string FormatDigits(DateOnly date) => date.ToString(DigitPattern, CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// Inserts the delimiters into typed digits as Compose's <c>DateOutputTransformation</c> does: each delimiter
+    /// appears once the digits before it are complete.
+    /// </summary>
+    public string FormatInput(ReadOnlySpan<char> digits)
+    {
+        var first = Pattern.IndexOf(Delimiter);
+        var second = Pattern.LastIndexOf(Delimiter);
+        Span<char> buffer = stackalloc char[Pattern.Length];
+        var length = 0;
+
+        foreach (var digit in digits[..Math.Min(digits.Length, DigitCount)])
+        {
+            buffer[length++] = digit;
+            if (length == first || length == second)
+            {
+                buffer[length++] = Delimiter;
+            }
+        }
+
+        return buffer[..length].ToString();
+    }
+
     public static DateInputFormat FromPattern(string shortDatePattern)
     {
         // Keep d, M, y and the delimiters; each field run becomes dd, MM or yyyy.
@@ -377,31 +403,5 @@ internal sealed record DateInputFormat(string Pattern, char Delimiter)
         return valid ? new DateInputFormat(pattern.ToString(), delimiter) : Fallback;
 
         static bool IsField(ReadOnlySpan<char> part) => part is "dd" or "MM" or "yyyy";
-    }
-
-    /// <summary>The digits of <paramref name="date"/> in this format, for the field's text.</summary>
-    public string FormatDigits(DateOnly date) => date.ToString(DigitPattern, CultureInfo.InvariantCulture);
-
-    /// <summary>
-    /// Inserts the delimiters into typed digits as Compose's <c>DateOutputTransformation</c> does: each delimiter
-    /// appears once the digits before it are complete.
-    /// </summary>
-    public string FormatInput(ReadOnlySpan<char> digits)
-    {
-        var first = Pattern.IndexOf(Delimiter);
-        var second = Pattern.LastIndexOf(Delimiter);
-        Span<char> buffer = stackalloc char[Pattern.Length];
-        var length = 0;
-
-        foreach (var digit in digits[..Math.Min(digits.Length, DigitCount)])
-        {
-            buffer[length++] = digit;
-            if (length == first || length == second)
-            {
-                buffer[length++] = Delimiter;
-            }
-        }
-
-        return buffer[..length].ToString();
     }
 }

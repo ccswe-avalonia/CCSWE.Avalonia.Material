@@ -60,13 +60,69 @@ internal sealed class MonthGrid : Panel
     /// <summary>Raised when the keyboard moves focus to a date in another month.</summary>
     public event EventHandler<DateOnly>? NavigateRequested;
 
-    public CalendarMonth Month { get; }
-
     /// <summary>The day controls, in cell order; blank cells are hidden.</summary>
     public IReadOnlyList<MonthGridDay> Days => _days;
 
+    public CalendarMonth Month { get; }
+
+    private DateOnly? AddMonths(DateOnly date, int months)
+    {
+        var target = date.AddMonths(months);
+        return target.Year >= _model.MinYear && target.Year <= _model.MaxYear ? target : null;
+    }
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        var cell = new Size(finalSize.Width / CalendarMonth.Columns, finalSize.Height / CalendarMonth.Rows);
+        for (var i = 0; i < _days.Length; i++)
+        {
+            // Right-to-left is a render transform on an ancestor: arrange in logical order.
+            var column = i % CalendarMonth.Columns;
+            _days[i].Arrange(new Rect(new Point(column * cell.Width, i / CalendarMonth.Columns * cell.Height), cell));
+        }
+
+        return finalSize;
+    }
+
     public MonthGridDay? DayFor(DateOnly date) =>
         date.Year == Month.Start.Year && date.Month == Month.Start.Month ? _days[Month.LeadingBlanks + date.Day - 1] : null;
+
+    /// <summary>
+    /// The first selectable date from <paramref name="date"/> on, stepping by <paramref name="step"/> days, up to and
+    /// including <paramref name="limit"/>, or without one up to the edge of the calendar's year range.
+    /// </summary>
+    private DateOnly? FindSelectable(DateOnly date, int step, DateOnly? limit)
+    {
+        var minYear = Math.Max(_model.MinYear, DateOnly.MinValue.Year + 1);
+        var maxYear = Math.Min(_model.MaxYear, DateOnly.MaxValue.Year - 1);
+        while (date.Year >= minYear && date.Year <= maxYear)
+        {
+            if (_model.IsSelectable(date))
+            {
+                return date;
+            }
+
+            if (date == limit)
+            {
+                return null;
+            }
+
+            date = date.AddDays(step);
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// The selectable date in <paramref name="date"/>'s month nearest before it, else nearest after it, so paging by
+    /// month lands in that month.
+    /// </summary>
+    private DateOnly? FindSelectableInMonth(DateOnly date)
+    {
+        var first = new DateOnly(date.Year, date.Month, 1);
+        var last = first.AddDays(DateTime.DaysInMonth(date.Year, date.Month) - 1);
+        return FindSelectable(date, -1, first) ?? (date < last ? FindSelectable(date.AddDays(1), 1, last) : null);
+    }
 
     /// <summary>Focuses a date in this month; false if it isn't in this month or can't take focus.</summary>
     public bool FocusDate(DateOnly date)
@@ -84,52 +140,7 @@ internal sealed class MonthGrid : Panel
     public void FocusTabStop() =>
         (KeyboardNavigation.GetTabOnceActiveElement(this) as MonthGridDay)?.Focus(NavigationMethod.Directional);
 
-    /// <summary>Re-evaluates which days are selectable, after the calendar's rules change.</summary>
-    public void RefreshSelectable(DateOnly? selectedDate)
-    {
-        foreach (var day in _days)
-        {
-            if (day.Date is { } date)
-            {
-                day.IsEnabled = _model.IsSelectable(date);
-                day.SetState(date == selectedDate, date == _model.Today);
-            }
-        }
-
-        UpdateTabStop(selectedDate);
-    }
-
-    /// <summary>
-    /// Shows a range instead of a single date: its ends selected, the days between in range (with
-    /// <paramref name="inRangeDescription"/> as their help text), and the band ends of a range longer than a day.
-    /// </summary>
-    public void SetRange(RangeSelection range, string? inRangeDescription)
-    {
-        var band = range is { Start: { } first, End: { } last } && first < last;
-        foreach (var day in _days)
-        {
-            if (day.Date is { } date)
-            {
-                day.SetState(date == range.Start || date == range.End, date == _model.Today);
-                day.SetRangeState(range.IsBetween(date), band && date == range.Start, band && date == range.End, inRangeDescription);
-            }
-        }
-
-        UpdateTabStop(range.Start);
-    }
-
-    protected override Size ArrangeOverride(Size finalSize)
-    {
-        var cell = new Size(finalSize.Width / CalendarMonth.Columns, finalSize.Height / CalendarMonth.Rows);
-        for (var i = 0; i < _days.Length; i++)
-        {
-            // Right-to-left is a render transform on an ancestor: arrange in logical order.
-            var column = i % CalendarMonth.Columns;
-            _days[i].Arrange(new Rect(new Point(column * cell.Width, i / CalendarMonth.Columns * cell.Height), cell));
-        }
-
-        return finalSize;
-    }
+    private static DateOnly Max(DateOnly a, DateOnly b) => a > b ? a : b;
 
     protected override Size MeasureOverride(Size availableSize)
     {
@@ -141,6 +152,17 @@ internal sealed class MonthGrid : Panel
         }
 
         return new Size(cell.Width * CalendarMonth.Columns, cell.Height * CalendarMonth.Rows);
+    }
+
+    private static DateOnly Min(DateOnly a, DateOnly b) => a < b ? a : b;
+
+    private void OnDayClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is MonthGridDay { Date: { } date } day)
+        {
+            KeyboardNavigation.SetTabOnceActiveElement(this, day);
+            DateInvoked?.Invoke(this, date);
+        }
     }
 
     protected override void OnKeyDown(KeyEventArgs e)
@@ -202,60 +224,38 @@ internal sealed class MonthGrid : Panel
         }
     }
 
-    private DateOnly? AddMonths(DateOnly date, int months)
+    /// <summary>Re-evaluates which days are selectable, after the calendar's rules change.</summary>
+    public void RefreshSelectable(DateOnly? selectedDate)
     {
-        var target = date.AddMonths(months);
-        return target.Year >= _model.MinYear && target.Year <= _model.MaxYear ? target : null;
+        foreach (var day in _days)
+        {
+            if (day.Date is { } date)
+            {
+                day.IsEnabled = _model.IsSelectable(date);
+                day.SetState(date == selectedDate, date == _model.Today);
+            }
+        }
+
+        UpdateTabStop(selectedDate);
     }
 
     /// <summary>
-    /// The first selectable date from <paramref name="date"/> on, stepping by <paramref name="step"/> days, up to and
-    /// including <paramref name="limit"/>, or without one up to the edge of the calendar's year range.
+    /// Shows a range instead of a single date: its ends selected, the days between in range (with
+    /// <paramref name="inRangeDescription"/> as their help text), and the band ends of a range longer than a day.
     /// </summary>
-    private DateOnly? FindSelectable(DateOnly date, int step, DateOnly? limit)
+    public void SetRange(RangeSelection range, string? inRangeDescription)
     {
-        var minYear = Math.Max(_model.MinYear, DateOnly.MinValue.Year + 1);
-        var maxYear = Math.Min(_model.MaxYear, DateOnly.MaxValue.Year - 1);
-        while (date.Year >= minYear && date.Year <= maxYear)
+        var band = range is { Start: { } first, End: { } last } && first < last;
+        foreach (var day in _days)
         {
-            if (_model.IsSelectable(date))
+            if (day.Date is { } date)
             {
-                return date;
+                day.SetState(date == range.Start || date == range.End, date == _model.Today);
+                day.SetRangeState(range.IsBetween(date), band && date == range.Start, band && date == range.End, inRangeDescription);
             }
-
-            if (date == limit)
-            {
-                return null;
-            }
-
-            date = date.AddDays(step);
         }
 
-        return null;
-    }
-
-    /// <summary>
-    /// The selectable date in <paramref name="date"/>'s month nearest before it, else nearest after it, so paging by
-    /// month lands in that month.
-    /// </summary>
-    private DateOnly? FindSelectableInMonth(DateOnly date)
-    {
-        var first = new DateOnly(date.Year, date.Month, 1);
-        var last = first.AddDays(DateTime.DaysInMonth(date.Year, date.Month) - 1);
-        return FindSelectable(date, -1, first) ?? (date < last ? FindSelectable(date.AddDays(1), 1, last) : null);
-    }
-
-    private static DateOnly Max(DateOnly a, DateOnly b) => a > b ? a : b;
-
-    private static DateOnly Min(DateOnly a, DateOnly b) => a < b ? a : b;
-
-    private void OnDayClick(object? sender, RoutedEventArgs e)
-    {
-        if (sender is MonthGridDay { Date: { } date } day)
-        {
-            KeyboardNavigation.SetTabOnceActiveElement(this, day);
-            DateInvoked?.Invoke(this, date);
-        }
+        UpdateTabStop(range.Start);
     }
 
     private DateOnly StartOfWeek(DateOnly date) =>
