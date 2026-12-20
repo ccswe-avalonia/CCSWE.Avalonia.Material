@@ -82,6 +82,8 @@
   <x:Double x:Key="MaterialDateRangePickerListHeight">320</x:Double>
 
   <!-- Time picker -->
+  <Thickness x:Key="MaterialCalendarCellPaddingLandscape">4,0</Thickness>
+  <x:Double x:Key="MaterialDatePickerLandscapeMinWidth">512</x:Double>
   <x:Double x:Key="MaterialTimePickerDialSize">224</x:Double>
   <x:Double x:Key="MaterialTimePickerDialHandleSize">40</x:Double>
   <x:Double x:Key="MaterialTimePickerSelectorWidth">80</x:Double>

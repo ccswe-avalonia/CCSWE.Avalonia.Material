@@ -47,10 +47,10 @@ public class MaterialDatePickerDialogTests
         Dispatcher.UIThread.RunJobs();
     }
 
-    private static (Window Window, Task<DateOnly?> Result) Show(MaterialDatePickerOptions? options = null)
+    private static (Window Window, Task<DateOnly?> Result) Show(MaterialDatePickerOptions? options = null, double width = 600, double height = 800)
     {
         var owner = new Button { Content = "Open" };
-        var window = new Window { Width = 600, Height = 800, Content = owner };
+        var window = new Window { Width = width, Height = height, Content = owner };
         window.Show();
         Dispatcher.UIThread.RunJobs();
 
@@ -241,6 +241,41 @@ public class MaterialDatePickerDialogTests
 
             Assert.That(content.Calendar!.SelectedDate, Is.Null);
             Assert.That(content.Headline, Is.EqualTo("Selected date"));
+        }
+    }
+
+    public class When_Sizing : MaterialDatePickerDialogTests
+    {
+        [TestCase(600, 800, false)]
+        [TestCase(900, 400, true)]
+        [TestCase(540, 450, false)]
+        [AvaloniaTest]
+        public void It_uses_the_landscape_layout_when_short_and_wide(double width, double height, bool expected)
+        {
+            var (window, _) = Show(width: width, height: height);
+
+            Assert.That(Content(window).Classes.Contains(DatePickerContent.LandscapePseudoClass), Is.EqualTo(expected));
+        }
+
+        [AvaloniaTest]
+        public void It_fits_a_phone_in_landscape_without_scrolling()
+        {
+            // August 2026 takes six rows.
+            var (window, _) = Show(new MaterialDatePickerOptions { SelectedDate = new DateOnly(2026, 8, 20) }, 752, 312);
+            var viewer = Content(window).FindAncestorOfType<ScrollViewer>()!;
+
+            Assert.That(viewer.Extent.Height, Is.LessThanOrEqualTo(viewer.Viewport.Height));
+        }
+
+        [AvaloniaTest]
+        public void It_follows_a_rotation_while_open()
+        {
+            var (window, _) = Show(width: 412, height: 800);
+
+            (window.Width, window.Height) = (800, 412);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.That(Content(window).Classes.Contains(DatePickerContent.LandscapePseudoClass), Is.True);
         }
     }
 }

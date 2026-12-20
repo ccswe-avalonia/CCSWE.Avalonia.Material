@@ -280,5 +280,15 @@ public class MaterialTimePickerDialogTests
 
             Assert.That(Content(window).Classes.Contains(TimePickerContent.LandscapePseudoClass), Is.EqualTo(expected));
         }
+
+        [AvaloniaTest]
+        public void It_fits_a_phone_in_landscape_without_scrolling()
+        {
+            var (window, _) = Show(width: 752, height: 312);
+            Dispatcher.UIThread.RunJobs();
+            var viewer = Content(window).FindAncestorOfType<ScrollViewer>()!;
+
+            Assert.That(viewer.Extent.Height, Is.LessThanOrEqualTo(viewer.Viewport.Height));
+        }
     }
 }

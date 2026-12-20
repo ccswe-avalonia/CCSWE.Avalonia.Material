@@ -24,7 +24,7 @@ namespace CCSWE.Avalonia.Material;
 [TemplatePart(MinuteSelectorPart, typeof(ToggleButton))]
 [TemplatePart(ModeTogglePart, typeof(Button))]
 [TemplatePart(PeriodPart, typeof(PeriodSelector))]
-[PseudoClasses(LandscapePseudoClass, TextPseudoClass, TwentyFourHourPseudoClass)]
+[PseudoClasses(LandscapePseudoClass, ShortPseudoClass, TextPseudoClass, TwentyFourHourPseudoClass)]
 internal sealed class TimePickerContent : TemplatedControl
 {
     public const string DialPart = "PART_Dial";
@@ -34,6 +34,7 @@ internal sealed class TimePickerContent : TemplatedControl
     public const string MinuteSelectorPart = "PART_MinuteSelector";
     public const string ModeTogglePart = "PART_ModeToggle";
     public const string PeriodPart = "PART_Period";
+    public const string ShortPseudoClass = ":short";
     public const string TextPseudoClass = ":text";
     public const string TwentyFourHourPseudoClass = ":h24";
 
@@ -341,15 +342,10 @@ internal sealed class TimePickerContent : TemplatedControl
 
     private void UpdateLayoutMode()
     {
-        var landscape = false;
-        if (_viewer is { Viewport: var viewport }
-            && this.TryFindResource("MaterialTimePickerLandscapeMaxHeight", out var max) && max is double maxHeight
-            && this.TryFindResource("MaterialTimePickerLandscapeMinWidth", out var min) && min is double minWidth)
-        {
-            landscape = viewport.Width > viewport.Height && viewport.Width >= minWidth && viewport.Height > 0 && viewport.Height < maxHeight;
-        }
-
+        var viewport = _viewer?.Viewport ?? default;
+        var landscape = PickerLayout.IsLandscape(this, viewport, "MaterialTimePickerLandscapeMinWidth", "MaterialTimePickerLandscapeMaxHeight");
         PseudoClasses.Set(LandscapePseudoClass, landscape);
+        PseudoClasses.Set(ShortPseudoClass, landscape && PickerLayout.IsShorter(this, viewport, "MaterialTimePickerShortMaxHeight"));
     }
 
     private void UpdatePseudoClasses() => PseudoClasses.Set(TextPseudoClass, InputMode == MaterialTimeInputMode.Text);

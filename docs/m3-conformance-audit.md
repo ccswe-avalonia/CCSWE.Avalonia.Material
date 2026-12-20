@@ -90,10 +90,10 @@ Verdict key: **✓** matches M3 · **⚠** minor/intentional deviation · **✗*
 | DatePicker / TimePicker | wheel | 52 rows, 120 field, 16 corners | ScrollField: 52 / 120 / 16 | ✓ | popup 16 corners (Expressive dialog: 28) |
 | Calendar / CalendarItem | padding / header | 12 sides, 56 header | 12, 56 | ✓ | |
 | MaterialCalendar | cell / day | 48 cell / 40 day | 48 / 40 | ✓ | modal header 56, docked header 64; year cells 72 × 36 |
-| MaterialDatePicker (modal) | dialog | 360 wide, 28 corners | 360, 28 | ✓ | title/headline padding 24,16,12 (Compose `DatePickerTitlePadding` / `HeadlinePadding`) |
+| MaterialDatePicker (modal) | dialog | 360 wide, 28 corners | 360, 28 | ✓ | title/headline padding 24,16,12 (Compose `DatePickerTitlePadding` / `HeadlinePadding`); landscape: 208 header column, 32 rows, 24 weekdays, 40 header |
 | MaterialDateRangePicker | centered dialog | 400 wide, list 384 tall | n/a (full-screen only) | ⚠ | M3 has only the full-screen range picker; the centered dialog is for larger windows, 400 fits a two-date headline |
 | MaterialDateRangePicker | full-screen | top bar 64, header indent 64, month subhead 24,20,24,8 | 64, 64, 24,20,24,8 | ✓ | list capped at 480 wide; landscape header column 320 |
-| MaterialTimePicker | dial | 256 dial, 48 handle, 2 track, 8 center | 256 / 48 / 2 / 8 | ✓ | |
+| MaterialTimePicker | dial | 256 dial, 48 handle, 2 track, 8 center | 256 / 48 / 2 / 8 | ✓ | landscape under 400 tall: 200 dial, 36 handle |
 | MaterialTimePicker | selectors | 96 × 80 time, period 52 wide (portrait) or 216 × 38 (landscape) | 96 × 80, 52 × 80, 216 × 38 | ✓ | text input fields 96 × 72 |
 
 ## Containers
