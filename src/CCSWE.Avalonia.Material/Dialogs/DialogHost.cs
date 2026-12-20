@@ -26,13 +26,13 @@ internal sealed class DialogHost : ContentControl
 {
     public const string ScrimPart = "PART_Scrim";
 
-    /// <summary>Raised by the content to close the dialog with its value.</summary>
-    public static readonly RoutedEvent<RoutedEventArgs> ConfirmRequestedEvent =
-        RoutedEvent.Register<DialogHost, RoutedEventArgs>("ConfirmRequested", RoutingStrategies.Bubble);
-
     /// <summary>Raised by the content to close the dialog without a value.</summary>
     public static readonly RoutedEvent<RoutedEventArgs> CancelRequestedEvent =
         RoutedEvent.Register<DialogHost, RoutedEventArgs>("CancelRequested", RoutingStrategies.Bubble);
+
+    /// <summary>Raised by the content to close the dialog with its value.</summary>
+    public static readonly RoutedEvent<RoutedEventArgs> ConfirmRequestedEvent =
+        RoutedEvent.Register<DialogHost, RoutedEventArgs>("ConfirmRequested", RoutingStrategies.Bubble);
 
     /// <summary>
     /// Marks the part of the content that takes focus when the dialog opens: its first focusable element, itself
@@ -41,25 +41,25 @@ internal sealed class DialogHost : ContentControl
     public static readonly AttachedProperty<bool> IsInitialFocusScopeProperty =
         AvaloniaProperty.RegisterAttached<DialogHost, Visual, bool>("IsInitialFocusScope");
 
-    public static readonly StyledProperty<ThemeVariant?> OwnerThemeVariantProperty =
-        AvaloniaProperty.Register<DialogHost, ThemeVariant?>(nameof(OwnerThemeVariant));
-
     private static readonly ICommand NoOpCommand = new ActionCommand(static () => { });
     private static readonly ConditionalWeakTable<TopLevel, List<DialogHost>> OpenDialogs = new();
 
+    public static readonly StyledProperty<ThemeVariant?> OwnerThemeVariantProperty =
+        AvaloniaProperty.Register<DialogHost, ThemeVariant?>(nameof(OwnerThemeVariant));
+
+    private CancellationTokenRegistration _cancellation;
+    private bool _closed;
     private readonly Action<bool> _complete;
     private readonly IInputPane? _inputPane;
     private readonly IInsetsManager? _insetsManager;
     private readonly OverlayLayer _layer;
-    private readonly InputElement _shadowTarget;
     private readonly Visual? _owner;
     private readonly IInputElement? _previousFocus;
-    private readonly List<KeyBinding> _shadowBindings = [];
-    private readonly TopLevel _topLevel;
-    private CancellationTokenRegistration _cancellation;
-    private bool _closed;
     private Control? _scrim;
     private bool _scrimPressed;
+    private readonly List<KeyBinding> _shadowBindings = [];
+    private readonly InputElement _shadowTarget;
+    private readonly TopLevel _topLevel;
 
     static DialogHost()
     {
@@ -92,11 +92,6 @@ internal sealed class DialogHost : ContentControl
         AddHandler(CancelRequestedEvent, (_, e) => { e.Handled = true; Close(false); });
     }
 
-    public static bool GetIsInitialFocusScope(Visual element) => element.GetValue(IsInitialFocusScopeProperty);
-
-    public static void SetIsInitialFocusScope(Visual element, bool value) => element.SetValue(IsInitialFocusScopeProperty, value);
-
-
     /// <summary>The owner's theme variant; the template applies it, since the overlay inherits the window's.</summary>
     public ThemeVariant? OwnerThemeVariant
     {
@@ -104,98 +99,23 @@ internal sealed class DialogHost : ContentControl
         set => SetValue(OwnerThemeVariantProperty, value);
     }
 
-    /// <summary>
-    /// Shows <paramref name="content"/> as a modal dialog over <paramref name="owner"/>'s window. Returns
-    /// <paramref name="confirm"/>'s value when the content raises <see cref="ConfirmRequestedEvent"/>, and null for
-    /// <see cref="CancelRequestedEvent"/>, Esc, Back, a scrim tap, <paramref name="cancellationToken"/>, or the owner
-    /// leaving the visual tree.
-    /// </summary>
-    public static Task<T?> ShowAsync<T>(Visual owner, Control content, Func<T?> confirm, CancellationToken cancellationToken = default)
-        where T : struct
+    private void Close(bool confirmed, bool removeFromLayer = true)
     {
-        Dispatcher.UIThread.VerifyAccess();
-
-        if (cancellationToken.IsCancellationRequested)
+        if (_closed)
         {
-            return Task.FromResult<T?>(null);
+            return;
         }
 
-        var topLevel = RootTopLevel(TopLevel.GetTopLevel(owner))
-                       ?? throw new InvalidOperationException("The owner isn't in a visual tree.");
-        var layer = OverlayLayer.GetOverlayLayer(topLevel)
-                    ?? throw new InvalidOperationException("The owner's window has no overlay layer.");
+        _closed = true;
 
-        // An owner inside a popup (a picker in a Flyout) leaves the tree when the popups close; the dialog then
-        // relies on its own detach instead.
-        // Read before the popups close: an owner in a Flyout loses its logical parent then.
-        var ownerInPopup = owner.GetSelfAndVisualAncestors().Any(v => v is PopupRoot or OverlayPopupHost);
-        var themeVariant = owner.ActualThemeVariant;
-        var flowDirection = owner.FlowDirection;
-        CloseLightDismissPopups(topLevel);
-
-        var result = new TaskCompletionSource<T?>(TaskCreationOptions.RunContinuationsAsynchronously);
-        var host = new DialogHost(topLevel, layer, ownerInPopup ? null : owner, content, confirmed =>
+        try
         {
-            try
-            {
-                result.TrySetResult(confirmed ? confirm() : null);
-            }
-            catch (Exception exception)
-            {
-                result.TrySetException(exception);
-            }
-        })
-        {
-            OwnerThemeVariant = themeVariant,
-            FlowDirection = flowDirection,
-        };
-
-        host.Open(cancellationToken);
-        return result.Task;
-    }
-
-    /// <summary>The content's padding: the safe area, plus the input pane's height while it's open.</summary>
-    internal static Thickness ContentPadding(IInsetsManager? insetsManager, IInputPane? inputPane)
-    {
-        var padding = insetsManager?.SafeAreaPadding ?? default;
-        if (inputPane is { State: InputPaneState.Open } pane)
-        {
-            // Android's occluded rect already leaves out the navigation bar inside the safe area.
-            padding = new Thickness(padding.Left, padding.Top, padding.Right, padding.Bottom + pane.OccludedRect.Height);
+            // The result first, while the content is still attached; the caller resumes after this returns.
+            _complete(confirmed);
         }
-
-        return padding;
-    }
-
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-    {
-        base.OnApplyTemplate(e);
-
-        if (_scrim is not null)
+        finally
         {
-            _scrim.PointerPressed -= OnScrimPressed;
-            _scrim.PointerReleased -= OnScrimReleased;
-        }
-
-        _scrim = e.NameScope.Find<Control>(ScrimPart);
-
-        if (_scrim is not null)
-        {
-            _scrim.PointerPressed += OnScrimPressed;
-            _scrim.PointerReleased += OnScrimReleased;
-        }
-    }
-
-    protected override AutomationPeer OnCreateAutomationPeer() => new DialogHostAutomationPeer(this);
-
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnDetachedFromVisualTree(e);
-
-        // The window closed under the dialog. The layer is detaching its children, so the host stays in it.
-        if (!_closed)
-        {
-            Close(false, removeFromLayer: false);
+            TearDown(removeFromLayer);
         }
     }
 
@@ -228,56 +148,47 @@ internal sealed class DialogHost : ContentControl
         }
     }
 
-    /// <summary>The open popups, flyouts and context menus under <paramref name="root"/>, nested ones included.</summary>
-    private static IEnumerable<object> OpenPopups(Visual root)
+    private bool Contains(IInputElement? element) =>
+        element is ILogical logical && (ReferenceEquals(logical, this) || this.IsLogicalAncestorOf(logical));
+
+    /// <summary>The content's padding: the safe area, plus the input pane's height while it's open.</summary>
+    internal static Thickness ContentPadding(IInsetsManager? insetsManager, IInputPane? inputPane)
     {
-        foreach (var visual in root.GetSelfAndVisualDescendants())
+        var padding = insetsManager?.SafeAreaPadding ?? default;
+        if (inputPane is { State: InputPaneState.Open } pane)
         {
-            if (visual is Popup { IsOpen: true } popup)
-            {
-                yield return popup;
+            // Android's occluded rect already leaves out the navigation bar inside the safe area.
+            padding = new Thickness(padding.Left, padding.Top, padding.Right, padding.Bottom + pane.OccludedRect.Height);
+        }
 
-                if (popup.Child is { } child)
-                {
-                    foreach (var nested in OpenPopups(child))
-                    {
-                        yield return nested;
-                    }
-                }
-            }
+        return padding;
+    }
 
-            if (visual is not Control control)
-            {
-                continue;
-            }
-
-            if (control.ContextMenu is { IsOpen: true } menu)
-            {
-                yield return menu;
-            }
-
-            foreach (var flyout in (FlyoutBase?[])[control.ContextFlyout, (control as Button)?.Flyout, (control as SplitButton)?.Flyout, FlyoutBase.GetAttachedFlyout(control)])
-            {
-                if (flyout is not { IsOpen: true })
-                {
-                    continue;
-                }
-
-                yield return flyout;
-
-                if (flyout is Flyout { Content: Visual content })
-                {
-                    foreach (var nested in OpenPopups(content))
-                    {
-                        yield return nested;
-                    }
-                }
-            }
+    /// <summary>Esc: closes the dialog's topmost open popup, else the dialog.</summary>
+    private void Escape()
+    {
+        if (OpenPopups(this).LastOrDefault() is { } popup)
+        {
+            ClosePopup(popup);
+        }
+        else
+        {
+            Close(false);
         }
     }
 
     private static IInputElement? FirstFocusable(Visual root) =>
         root.GetVisualDescendants().FirstOrDefault(IsFocusable) as IInputElement;
+
+    public static bool GetIsInitialFocusScope(Visual element) => element.GetValue(IsInitialFocusScopeProperty);
+
+    private IInputElement? InitialFocus() =>
+        this.GetVisualDescendants()
+            .Where(v => GetIsInitialFocusScope(v) && v.IsEffectivelyVisible)
+            .Reverse()
+            .Select(scope => IsFocusable(scope) ? (IInputElement)scope : FirstFocusable(scope))
+            .FirstOrDefault(e => e is not null)
+        ?? FirstFocusable(this);
 
     private static bool IsFocusable(Visual visual) =>
         visual is InputElement { Focusable: true, IsEffectivelyVisible: true, IsEffectivelyEnabled: true } element
@@ -294,6 +205,25 @@ internal sealed class DialogHost : ContentControl
         && (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Alt | KeyModifiers.Meta)) is KeyModifiers.None
             or (KeyModifiers.Control | KeyModifiers.Alt)
         && e.KeySymbol is { Length: > 0 } symbol && !char.IsControl(symbol[0]);
+
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+
+        if (_scrim is not null)
+        {
+            _scrim.PointerPressed -= OnScrimPressed;
+            _scrim.PointerReleased -= OnScrimReleased;
+        }
+
+        _scrim = e.NameScope.Find<Control>(ScrimPart);
+
+        if (_scrim is not null)
+        {
+            _scrim.PointerPressed += OnScrimPressed;
+            _scrim.PointerReleased += OnScrimReleased;
+        }
+    }
 
     private static void OnBackRequested(TopLevel topLevel, RoutedEventArgs e)
     {
@@ -312,6 +242,19 @@ internal sealed class DialogHost : ContentControl
         host.Close(false);
     }
 
+    protected override AutomationPeer OnCreateAutomationPeer() => new DialogHostAutomationPeer(this);
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+
+        // The window closed under the dialog. The layer is detaching its children, so the host stays in it.
+        if (!_closed)
+        {
+            Close(false, removeFromLayer: false);
+        }
+    }
+
     private static void OnGettingFocus(TopLevel topLevel, FocusChangingEventArgs e)
     {
         if (Topmost(topLevel) is not { } host || host.Contains(e.NewFocusedElement))
@@ -320,6 +263,17 @@ internal sealed class DialogHost : ContentControl
         }
 
         e.TrySetNewFocusedElement(FirstFocusable(host) ?? host);
+    }
+
+    private void OnInputPaneStateChanged(object? sender, InputPaneStateEventArgs e)
+    {
+        UpdatePadding();
+
+        // The pane shrinks the viewport after the field took focus.
+        if (_topLevel.FocusManager?.GetFocusedElement() is Control focused && Contains(focused))
+        {
+            Dispatcher.UIThread.Post(() => focused.BringIntoView(), DispatcherPriority.Loaded);
+        }
     }
 
     private static void OnKeyDown(TopLevel topLevel, KeyEventArgs e)
@@ -338,6 +292,16 @@ internal sealed class DialogHost : ContentControl
         }
     }
 
+    private void OnLayerPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == BoundsProperty)
+        {
+            UpdateSize();
+        }
+    }
+
+    private void OnOwnerDetached(object? sender, VisualTreeAttachmentEventArgs e) => Close(false);
+
     private static void OnPreviewKeyDown(TopLevel topLevel, KeyEventArgs e)
     {
         // The Escape acts on the dialog (closing a popup in it, or the dialog).
@@ -355,130 +319,6 @@ internal sealed class DialogHost : ContentControl
             e.Handled = true;
         }
     }
-
-    private static TopLevel? RootTopLevel(TopLevel? topLevel)
-    {
-        while (topLevel is PopupRoot { ParentTopLevel: var parent })
-        {
-            topLevel = parent;
-        }
-
-        return topLevel;
-    }
-
-    // Only the window acts: events in a popup bubble from its PopupRoot through the Popup to the window, so acting on
-    // the PopupRoot would run before the popup's owner (a ComboBox closing on Esc) sees the event.
-    private static DialogHost? Topmost(TopLevel topLevel) =>
-        topLevel is not PopupRoot && OpenDialogs.TryGetValue(topLevel, out var dialogs) && dialogs.Count > 0
-            ? dialogs[^1]
-            : null;
-
-    private void Close(bool confirmed, bool removeFromLayer = true)
-    {
-        if (_closed)
-        {
-            return;
-        }
-
-        _closed = true;
-
-        try
-        {
-            // The result first, while the content is still attached; the caller resumes after this returns.
-            _complete(confirmed);
-        }
-        finally
-        {
-            TearDown(removeFromLayer);
-        }
-    }
-
-    private void TearDown(bool removeFromLayer)
-    {
-        _cancellation.Dispose();
-
-        if (_owner is not null)
-        {
-            _owner.DetachedFromVisualTree -= OnOwnerDetached;
-        }
-
-        if (_insetsManager is not null)
-        {
-            _insetsManager.SafeAreaChanged -= OnSafeAreaChanged;
-        }
-
-        if (_inputPane is not null)
-        {
-            _inputPane.StateChanged -= OnInputPaneStateChanged;
-        }
-
-        _layer.PropertyChanged -= OnLayerPropertyChanged;
-
-        foreach (var binding in _shadowBindings)
-        {
-            _shadowTarget.KeyBindings.Remove(binding);
-        }
-
-        // Release the focus trap, restore focus, then remove the host.
-        if (OpenDialogs.TryGetValue(_topLevel, out var dialogs))
-        {
-            dialogs.Remove(this);
-        }
-
-        if (_previousFocus is Visual previous && TopLevel.GetTopLevel(previous) is not null && _previousFocus.IsEffectivelyEnabled)
-        {
-            _previousFocus.Focus();
-        }
-
-        if (removeFromLayer)
-        {
-            _layer.Children.Remove(this);
-        }
-    }
-
-    private bool Contains(IInputElement? element) =>
-        element is ILogical logical && (ReferenceEquals(logical, this) || this.IsLogicalAncestorOf(logical));
-
-    /// <summary>Esc: closes the dialog's topmost open popup, else the dialog.</summary>
-    private void Escape()
-    {
-        if (OpenPopups(this).LastOrDefault() is { } popup)
-        {
-            ClosePopup(popup);
-        }
-        else
-        {
-            Close(false);
-        }
-    }
-
-    private IInputElement? InitialFocus() =>
-        this.GetVisualDescendants()
-            .Where(v => GetIsInitialFocusScope(v) && v.IsEffectivelyVisible)
-            .Reverse()
-            .Select(scope => IsFocusable(scope) ? (IInputElement)scope : FirstFocusable(scope))
-            .FirstOrDefault(e => e is not null)
-        ?? FirstFocusable(this);
-    private void OnInputPaneStateChanged(object? sender, InputPaneStateEventArgs e)
-    {
-        UpdatePadding();
-
-        // The pane shrinks the viewport after the field took focus.
-        if (_topLevel.FocusManager?.GetFocusedElement() is Control focused && Contains(focused))
-        {
-            Dispatcher.UIThread.Post(() => focused.BringIntoView(), DispatcherPriority.Loaded);
-        }
-    }
-
-    private void OnLayerPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
-    {
-        if (e.Property == BoundsProperty)
-        {
-            UpdateSize();
-        }
-    }
-
-    private void OnOwnerDetached(object? sender, VisualTreeAttachmentEventArgs e) => Close(false);
 
     private void OnSafeAreaChanged(object? sender, SafeAreaChangedArgs e) => UpdatePadding();
 
@@ -559,6 +399,166 @@ internal sealed class DialogHost : ContentControl
             gesture.Key is Key.Tab or Key.Left or Key.Right or Key.Up or Key.Down
             && (gesture.KeyModifiers & ~KeyModifiers.Shift) == KeyModifiers.None;
     }
+
+    /// <summary>The open popups, flyouts and context menus under <paramref name="root"/>, nested ones included.</summary>
+    private static IEnumerable<object> OpenPopups(Visual root)
+    {
+        foreach (var visual in root.GetSelfAndVisualDescendants())
+        {
+            if (visual is Popup { IsOpen: true } popup)
+            {
+                yield return popup;
+
+                if (popup.Child is { } child)
+                {
+                    foreach (var nested in OpenPopups(child))
+                    {
+                        yield return nested;
+                    }
+                }
+            }
+
+            if (visual is not Control control)
+            {
+                continue;
+            }
+
+            if (control.ContextMenu is { IsOpen: true } menu)
+            {
+                yield return menu;
+            }
+
+            foreach (var flyout in (FlyoutBase?[])[control.ContextFlyout, (control as Button)?.Flyout, (control as SplitButton)?.Flyout, FlyoutBase.GetAttachedFlyout(control)])
+            {
+                if (flyout is not { IsOpen: true })
+                {
+                    continue;
+                }
+
+                yield return flyout;
+
+                if (flyout is Flyout { Content: Visual content })
+                {
+                    foreach (var nested in OpenPopups(content))
+                    {
+                        yield return nested;
+                    }
+                }
+            }
+        }
+    }
+
+    private static TopLevel? RootTopLevel(TopLevel? topLevel)
+    {
+        while (topLevel is PopupRoot { ParentTopLevel: var parent })
+        {
+            topLevel = parent;
+        }
+
+        return topLevel;
+    }
+
+    public static void SetIsInitialFocusScope(Visual element, bool value) => element.SetValue(IsInitialFocusScopeProperty, value);
+
+    /// <summary>
+    /// Shows <paramref name="content"/> as a modal dialog over <paramref name="owner"/>'s window. Returns
+    /// <paramref name="confirm"/>'s value when the content raises <see cref="ConfirmRequestedEvent"/>, and null for
+    /// <see cref="CancelRequestedEvent"/>, Esc, Back, a scrim tap, <paramref name="cancellationToken"/>, or the owner
+    /// leaving the visual tree.
+    /// </summary>
+    public static Task<T?> ShowAsync<T>(Visual owner, Control content, Func<T?> confirm, CancellationToken cancellationToken = default)
+        where T : struct
+    {
+        Dispatcher.UIThread.VerifyAccess();
+
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return Task.FromResult<T?>(null);
+        }
+
+        var topLevel = RootTopLevel(TopLevel.GetTopLevel(owner))
+                       ?? throw new InvalidOperationException("The owner isn't in a visual tree.");
+        var layer = OverlayLayer.GetOverlayLayer(topLevel)
+                    ?? throw new InvalidOperationException("The owner's window has no overlay layer.");
+
+        // An owner inside a popup (a picker in a Flyout) leaves the tree when the popups close; the dialog then
+        // relies on its own detach instead.
+        // Read before the popups close: an owner in a Flyout loses its logical parent then.
+        var ownerInPopup = owner.GetSelfAndVisualAncestors().Any(v => v is PopupRoot or OverlayPopupHost);
+        var themeVariant = owner.ActualThemeVariant;
+        var flowDirection = owner.FlowDirection;
+        CloseLightDismissPopups(topLevel);
+
+        var result = new TaskCompletionSource<T?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var host = new DialogHost(topLevel, layer, ownerInPopup ? null : owner, content, confirmed =>
+        {
+            try
+            {
+                result.TrySetResult(confirmed ? confirm() : null);
+            }
+            catch (Exception exception)
+            {
+                result.TrySetException(exception);
+            }
+        })
+        {
+            OwnerThemeVariant = themeVariant,
+            FlowDirection = flowDirection,
+        };
+
+        host.Open(cancellationToken);
+        return result.Task;
+    }
+
+    private void TearDown(bool removeFromLayer)
+    {
+        _cancellation.Dispose();
+
+        if (_owner is not null)
+        {
+            _owner.DetachedFromVisualTree -= OnOwnerDetached;
+        }
+
+        if (_insetsManager is not null)
+        {
+            _insetsManager.SafeAreaChanged -= OnSafeAreaChanged;
+        }
+
+        if (_inputPane is not null)
+        {
+            _inputPane.StateChanged -= OnInputPaneStateChanged;
+        }
+
+        _layer.PropertyChanged -= OnLayerPropertyChanged;
+
+        foreach (var binding in _shadowBindings)
+        {
+            _shadowTarget.KeyBindings.Remove(binding);
+        }
+
+        // Release the focus trap, restore focus, then remove the host.
+        if (OpenDialogs.TryGetValue(_topLevel, out var dialogs))
+        {
+            dialogs.Remove(this);
+        }
+
+        if (_previousFocus is Visual previous && TopLevel.GetTopLevel(previous) is not null && _previousFocus.IsEffectivelyEnabled)
+        {
+            _previousFocus.Focus();
+        }
+
+        if (removeFromLayer)
+        {
+            _layer.Children.Remove(this);
+        }
+    }
+
+    // Only the window acts: events in a popup bubble from its PopupRoot through the Popup to the window, so acting on
+    // the PopupRoot would run before the popup's owner (a ComboBox closing on Esc) sees the event.
+    private static DialogHost? Topmost(TopLevel topLevel) =>
+        topLevel is not PopupRoot && OpenDialogs.TryGetValue(topLevel, out var dialogs) && dialogs.Count > 0
+            ? dialogs[^1]
+            : null;
 
     private void UpdatePadding() => Padding = ContentPadding(_insetsManager, _inputPane);
 

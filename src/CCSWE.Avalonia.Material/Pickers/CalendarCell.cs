@@ -22,6 +22,8 @@ internal abstract class CalendarCell : Button
     /// <summary>The cell's value: a day number in the month's grid, a year, or a month.</summary>
     public int Value { get; set; }
 
+    protected override AutomationPeer OnCreateAutomationPeer() => new CalendarCellAutomationPeer(this);
+
     public void SetState(bool isSelected, bool isToday)
     {
         IsSelected = isSelected;
@@ -29,8 +31,6 @@ internal abstract class CalendarCell : Button
         PseudoClasses.Set(SelectedPseudoClass, isSelected);
         PseudoClasses.Set(TodayPseudoClass, isToday);
     }
-
-    protected override AutomationPeer OnCreateAutomationPeer() => new CalendarCellAutomationPeer(this);
 
     private sealed class CalendarCellAutomationPeer(CalendarCell owner) : ButtonAutomationPeer(owner), ISelectionItemProvider
     {

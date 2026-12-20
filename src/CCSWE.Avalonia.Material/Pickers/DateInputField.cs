@@ -15,13 +15,13 @@ namespace CCSWE.Avalonia.Material;
 /// </summary>
 internal sealed class DateInputField : TextBox
 {
+    private static readonly System.Buffers.SearchValues<char> Digits = System.Buffers.SearchValues.Create("0123456789");
+
     public static readonly StyledProperty<string?> LabelProperty =
         AvaloniaProperty.Register<DateInputField, string?>(nameof(Label));
 
     public static readonly StyledProperty<DateOnly?> NotBeforeProperty =
         AvaloniaProperty.Register<DateInputField, DateOnly?>(nameof(NotBefore));
-
-    private static readonly System.Buffers.SearchValues<char> Digits = System.Buffers.SearchValues.Create("0123456789");
 
     private DateOnly? _date;
     private DateInputError _error;
@@ -89,6 +89,20 @@ internal sealed class DateInputField : TextBox
 
     protected override Type StyleKeyOverride => typeof(TextBox);
 
+    private static int DigitCount(ReadOnlySpan<char> text)
+    {
+        var count = 0;
+        foreach (var c in text)
+        {
+            if (char.IsAsciiDigit(c))
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
     /// <summary>The error text for <see cref="Error"/>, from the <c>StringDateInputInvalid*</c> keys.</summary>
     internal string? ErrorText(DateInputError error) => error switch
     {
@@ -98,6 +112,15 @@ internal sealed class DateInputField : TextBox
         DateInputError.InvalidRange => Format("StringDateRangeInputInvalidRange"),
         _ => null,
     };
+
+    private string? Format(string key, params object?[] args) =>
+        this.FindResource(key) is string format ? string.Format(_model.Format, format, args) : null;
+
+    protected override void OnGotFocus(FocusChangedEventArgs e)
+    {
+        base.OnGotFocus(e);
+        UpdateLabel();
+    }
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
@@ -117,12 +140,6 @@ internal sealed class DateInputField : TextBox
         }
 
         base.OnKeyDown(e);
-    }
-
-    protected override void OnGotFocus(FocusChangedEventArgs e)
-    {
-        base.OnGotFocus(e);
-        UpdateLabel();
     }
 
     protected override void OnLostFocus(FocusChangedEventArgs e)
@@ -145,37 +162,6 @@ internal sealed class DateInputField : TextBox
             Validate(raise: true);
         }
     }
-
-    protected override void OnTextInput(TextInputEventArgs e)
-    {
-        // Typed non-digits, and digits past the eighth, never land; pasted text is filtered when TextChanged reformats it.
-        if (e.Text is { } text && !text.AsSpan().ContainsAnyExcept(Digits)
-            && (SelectionStart != SelectionEnd || DigitCount(Text.AsSpan()) < DateInputFormat.DigitCount))
-        {
-            base.OnTextInput(e);
-        }
-        else
-        {
-            e.Handled = true;
-        }
-    }
-
-    private static int DigitCount(ReadOnlySpan<char> text)
-    {
-        var count = 0;
-        foreach (var c in text)
-        {
-            if (char.IsAsciiDigit(c))
-            {
-                count++;
-            }
-        }
-
-        return count;
-    }
-
-    private string? Format(string key, params object?[] args) =>
-        this.FindResource(key) is string format ? string.Format(_model.Format, format, args) : null;
 
     // TextChanged is posted after TextBox has placed the text and caret, so reformatting here doesn't fight it. The
     // reformat raises TextChanged again, which then finds nothing to change.
@@ -207,6 +193,20 @@ internal sealed class DateInputField : TextBox
 
         CaretIndex = Math.Min(index, formatted.Length);
         Validate(raise: true);
+    }
+
+    protected override void OnTextInput(TextInputEventArgs e)
+    {
+        // Typed non-digits, and digits past the eighth, never land; pasted text is filtered when TextChanged reformats it.
+        if (e.Text is { } text && !text.AsSpan().ContainsAnyExcept(Digits)
+            && (SelectionStart != SelectionEnd || DigitCount(Text.AsSpan()) < DateInputFormat.DigitCount))
+        {
+            base.OnTextInput(e);
+        }
+        else
+        {
+            e.Handled = true;
+        }
     }
 
     private void SetFormattedText(ReadOnlySpan<char> digits)

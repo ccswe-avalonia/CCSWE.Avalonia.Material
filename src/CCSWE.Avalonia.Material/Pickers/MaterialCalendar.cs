@@ -51,14 +51,15 @@ public class MaterialCalendar : TemplatedControl
     internal const string PreviousButtonPart = "PART_PreviousButton";
     internal const string PreviousMonthButtonPart = "PART_PreviousMonthButton";
     internal const string PreviousYearButtonPart = "PART_PreviousYearButton";
+
+    /// <summary>The horizontal distance a swipe must travel to change the month.</summary>
+    private const double SwipePageDistance = 48;
+
     internal const string WeekdayRowPart = "PART_WeekdayRow";
     internal const string YearButtonPart = "PART_YearButton";
     internal const string YearMenuPseudoClass = ":year-menu";
     internal const string YearPickerPseudoClass = ":year-picker";
     internal const string YearScrollerPart = "PART_YearScroller";
-
-    /// <summary>The horizontal distance a swipe must travel to change the month.</summary>
-    private const double SwipePageDistance = 48;
 
     /// <summary>Defines the <see cref="DisplayDate"/> property.</summary>
     public static readonly DirectProperty<MaterialCalendar, DateOnly> DisplayDateProperty =
@@ -85,21 +86,21 @@ public class MaterialCalendar : TemplatedControl
     public static readonly StyledProperty<DateOnly?> MinDateProperty =
         AvaloniaProperty.Register<MaterialCalendar, DateOnly?>(nameof(MinDate));
 
+    /// <summary>Defines the <see cref="SelectedDateChanged"/> event.</summary>
+    public static readonly RoutedEvent<RoutedEventArgs> SelectedDateChangedEvent =
+        RoutedEvent.Register<MaterialCalendar, RoutedEventArgs>(nameof(SelectedDateChanged), RoutingStrategies.Bubble);
+
     /// <summary>Defines the <see cref="SelectedDate"/> property.</summary>
     public static readonly DirectProperty<MaterialCalendar, DateOnly?> SelectedDateProperty =
         AvaloniaProperty.RegisterDirect<MaterialCalendar, DateOnly?>(
             nameof(SelectedDate), o => o.SelectedDate, (o, v) => o.SelectedDate = v, defaultBindingMode: BindingMode.TwoWay);
 
-    /// <summary>Defines the <see cref="SelectedDateChanged"/> event.</summary>
-    public static readonly RoutedEvent<RoutedEventArgs> SelectedDateChangedEvent =
-        RoutedEvent.Register<MaterialCalendar, RoutedEventArgs>(nameof(SelectedDateChanged), RoutingStrategies.Bubble);
-
-    private readonly CalendarModel _model;
     private DateOnly _displayDate;
     private bool _displayDateSet;
-    private DateOnly _month;
     private Button? _headerButton;
     private ScrollViewer? _menuScroller;
+    private readonly CalendarModel _model;
+    private DateOnly _month;
     private Button? _monthButton;
     private Button? _nextButton;
     private Button? _nextMonthButton;
@@ -109,8 +110,8 @@ public class MaterialCalendar : TemplatedControl
     private Button? _previousMonthButton;
     private Button? _previousYearButton;
     private DateOnly? _selectedDate;
-    private int _swipeId;
     private double _swipeDistance;
+    private int _swipeId;
     private WeekdayRow? _weekdayRow;
     private Button? _yearButton;
     private ScrollViewer? _yearScroller;
@@ -135,6 +136,9 @@ public class MaterialCalendar : TemplatedControl
         remove => RemoveHandler(SelectedDateChangedEvent, value);
     }
 
+    /// <summary>The month grid on display.</summary>
+    internal MonthGrid? CurrentGrid { get; private set; }
+
     /// <summary>
     /// A date in the month on display (the first of the month after the user pages). Setting it shows that date's
     /// month, the nearest within <see cref="MinDate"/>..<see cref="MaxDate"/>. Defaults to the month of the first
@@ -151,6 +155,8 @@ public class MaterialCalendar : TemplatedControl
         }
     }
 
+    private DateOnly FirstMonth => FirstOfMonth(MinDate is { } min && min.Year >= _model.MinYear ? min : new DateOnly(_model.MinYear, 1, 1));
+
     /// <summary>Extra rule a date must pass to be selectable.</summary>
     public Func<DateOnly, bool>? IsDateSelectable
     {
@@ -164,6 +170,8 @@ public class MaterialCalendar : TemplatedControl
         get => GetValue(IsYearSelectableProperty);
         set => SetValue(IsYearSelectableProperty, value);
     }
+
+    private DateOnly LastMonth => FirstOfMonth(MaxDate is { } max && max.Year <= _model.MaxYear ? max : new DateOnly(_model.MaxYear, 12, 1));
 
     /// <summary>The header and navigation layout. Defaults to <see cref="MaterialCalendarLayout.Modal"/>.</summary>
     public MaterialCalendarLayout Layout
@@ -179,12 +187,17 @@ public class MaterialCalendar : TemplatedControl
         set => SetValue(MaxDateProperty, value);
     }
 
+    /// <summary>The docked menu's items while one is open.</summary>
+    internal IReadOnlyList<CalendarMenuItem> MenuItems { get; private set; } = [];
+
     /// <summary>The first selectable date, or null for no limit.</summary>
     public DateOnly? MinDate
     {
         get => GetValue(MinDateProperty);
         set => SetValue(MinDateProperty, value);
     }
+
+    internal CalendarModel Model => _model;
 
     /// <summary>The selected date, or null for none.</summary>
     public DateOnly? SelectedDate
@@ -207,244 +220,8 @@ public class MaterialCalendar : TemplatedControl
         }
     }
 
-    /// <summary>The month grid on display.</summary>
-    internal MonthGrid? CurrentGrid { get; private set; }
-
-    /// <summary>The docked menu's items while one is open.</summary>
-    internal IReadOnlyList<CalendarMenuItem> MenuItems { get; private set; } = [];
-
     /// <summary>The year picker's cells while it's open.</summary>
     internal IReadOnlyList<YearCell> YearCells { get; private set; } = [];
-
-    internal CalendarModel Model => _model;
-
-    private DateOnly FirstMonth => FirstOfMonth(MinDate is { } min && min.Year >= _model.MinYear ? min : new DateOnly(_model.MinYear, 1, 1));
-
-    private DateOnly LastMonth => FirstOfMonth(MaxDate is { } max && max.Year <= _model.MaxYear ? max : new DateOnly(_model.MaxYear, 12, 1));
-
-    /// <summary>Re-evaluates which dates are selectable, after <see cref="IsDateSelectable"/>'s rule changes.</summary>
-    public void InvalidateSelectableDates()
-    {
-        CurrentGrid?.RefreshSelectable(SelectedDate);
-        UpdateNavigation();
-        foreach (var cell in YearCells)
-        {
-            cell.IsEnabled = _model.IsYearSelectable(cell.Value);
-        }
-
-        var yearMenu = PseudoClasses.Contains(YearMenuPseudoClass);
-        foreach (var item in MenuItems)
-        {
-            item.IsEnabled = yearMenu ? _model.IsYearSelectable(item.Value) : IsMonthInRange(item.Value);
-        }
-    }
-
-    /// <summary>Opens or closes the modal layout's year picker; closing returns focus to its button if asked.</summary>
-    internal void SetYearPickerOpen(bool open, bool restoreFocus = true)
-    {
-        if (PseudoClasses.Contains(YearPickerPseudoClass) == open)
-        {
-            return;
-        }
-
-        PseudoClasses.Set(YearPickerPseudoClass, open);
-        UpdateHeaderButton();
-        if (open)
-        {
-            FillYearPicker();
-        }
-        else
-        {
-            YearCells = [];
-            if (_yearScroller is not null)
-            {
-                _yearScroller.Content = null;
-            }
-
-            if (restoreFocus)
-            {
-                _headerButton?.Focus(NavigationMethod.Directional);
-            }
-        }
-    }
-
-    /// <summary>
-    /// Opens a docked menu (<see cref="MonthMenuPseudoClass"/> or <see cref="YearMenuPseudoClass"/>), or closes both;
-    /// closing returns focus to the menu's button if asked.
-    /// </summary>
-    internal void SetMenuOpen(string? menu, bool restoreFocus = true)
-    {
-        var wasOpen = PseudoClasses.Contains(MonthMenuPseudoClass) ? MonthMenuPseudoClass
-            : PseudoClasses.Contains(YearMenuPseudoClass) ? YearMenuPseudoClass
-            : null;
-        if (wasOpen == menu)
-        {
-            return;
-        }
-
-        PseudoClasses.Set(MonthMenuPseudoClass, menu == MonthMenuPseudoClass);
-        PseudoClasses.Set(YearMenuPseudoClass, menu == YearMenuPseudoClass);
-        UpdateNavigation();
-        if (menu is not null)
-        {
-            FillMenu(menu == MonthMenuPseudoClass);
-        }
-        else
-        {
-            MenuItems = [];
-            if (_menuScroller is not null)
-            {
-                _menuScroller.Content = null;
-            }
-
-            if (restoreFocus)
-            {
-                (wasOpen == MonthMenuPseudoClass ? _monthButton : _yearButton)?.Focus(NavigationMethod.Directional);
-            }
-        }
-    }
-
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-    {
-        base.OnApplyTemplate(e);
-
-        Unhook(_headerButton, OnHeaderButtonClick);
-        Unhook(_monthButton, OnMonthButtonClick);
-        Unhook(_nextButton, OnNextMonthClick);
-        Unhook(_nextMonthButton, OnNextMonthClick);
-        Unhook(_nextYearButton, OnNextYearClick);
-        Unhook(_previousButton, OnPreviousMonthClick);
-        Unhook(_previousMonthButton, OnPreviousMonthClick);
-        Unhook(_previousYearButton, OnPreviousYearClick);
-        Unhook(_yearButton, OnYearButtonClick);
-        if (_pages is not null)
-        {
-            _pages.RemoveHandler(InputElement.SwipeGestureEvent, OnSwipe);
-            _pages.RemoveHandler(InputElement.SwipeGestureEndedEvent, OnSwipeEnded);
-        }
-
-        _headerButton = e.NameScope.Find<Button>(HeaderButtonPart);
-        _menuScroller = e.NameScope.Find<ScrollViewer>(MenuScrollerPart);
-        _monthButton = e.NameScope.Find<Button>(MonthButtonPart);
-        _nextButton = e.NameScope.Find<Button>(NextButtonPart);
-        _nextMonthButton = e.NameScope.Find<Button>(NextMonthButtonPart);
-        _nextYearButton = e.NameScope.Find<Button>(NextYearButtonPart);
-        _pages = e.NameScope.Find<TransitioningContentControl>(PagesPart);
-        _previousButton = e.NameScope.Find<Button>(PreviousButtonPart);
-        _previousMonthButton = e.NameScope.Find<Button>(PreviousMonthButtonPart);
-        _previousYearButton = e.NameScope.Find<Button>(PreviousYearButtonPart);
-        _weekdayRow = e.NameScope.Find<WeekdayRow>(WeekdayRowPart);
-        _yearButton = e.NameScope.Find<Button>(YearButtonPart);
-        _yearScroller = e.NameScope.Find<ScrollViewer>(YearScrollerPart);
-
-        Hook(_headerButton, OnHeaderButtonClick);
-        Hook(_monthButton, OnMonthButtonClick);
-        Hook(_nextButton, OnNextMonthClick);
-        Hook(_nextMonthButton, OnNextMonthClick);
-        Hook(_nextYearButton, OnNextYearClick);
-        Hook(_previousButton, OnPreviousMonthClick);
-        Hook(_previousMonthButton, OnPreviousMonthClick);
-        Hook(_previousYearButton, OnPreviousYearClick);
-        Hook(_yearButton, OnYearButtonClick);
-        if (_pages is not null)
-        {
-            if (!_pages.GestureRecognizers.OfType<SwipeGestureRecognizer>().Any())
-            {
-                _pages.GestureRecognizers.Add(new SwipeGestureRecognizer { CanHorizontallySwipe = true });
-            }
-
-            _pages.AddHandler(InputElement.SwipeGestureEvent, OnSwipe);
-            _pages.AddHandler(InputElement.SwipeGestureEndedEvent, OnSwipeEnded);
-        }
-
-        _weekdayRow?.Fill(_model);
-        ShowGrid(forward: null, focus: null);
-        if (PseudoClasses.Contains(YearPickerPseudoClass))
-        {
-            FillYearPicker();
-        }
-        else if (PseudoClasses.Contains(MonthMenuPseudoClass) || PseudoClasses.Contains(YearMenuPseudoClass))
-        {
-            FillMenu(PseudoClasses.Contains(MonthMenuPseudoClass));
-        }
-    }
-
-    protected override AutomationPeer OnCreateAutomationPeer() => new MaterialCalendarAutomationPeer(this);
-
-    protected override void OnKeyDown(KeyEventArgs e)
-    {
-        base.OnKeyDown(e);
-        if (e.Handled || e.Key != Key.Escape || e.KeyModifiers != KeyModifiers.None)
-        {
-            return;
-        }
-
-        if (PseudoClasses.Contains(YearPickerPseudoClass))
-        {
-            SetYearPickerOpen(false);
-            e.Handled = true;
-        }
-        else if (PseudoClasses.Contains(MonthMenuPseudoClass) || PseudoClasses.Contains(YearMenuPseudoClass))
-        {
-            SetMenuOpen(null);
-            e.Handled = true;
-        }
-    }
-
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-
-        if (change.Property == LayoutProperty)
-        {
-            SetYearPickerOpen(false, restoreFocus: false);
-            SetMenuOpen(null, restoreFocus: false);
-            UpdateLayoutPseudoClasses();
-            UpdateNavigation();
-        }
-        else if (change.Property == IsDateSelectableProperty)
-        {
-            _model.DateFilter = IsDateSelectable;
-            InvalidateSelectableDates();
-        }
-        else if (change.Property == IsYearSelectableProperty)
-        {
-            _model.YearFilter = IsYearSelectable;
-            InvalidateSelectableDates();
-        }
-        else if (change.Property == MinDateProperty || change.Property == MaxDateProperty)
-        {
-            _model.MinDate = MinDate;
-            _model.MaxDate = MaxDate;
-
-            // The year and month lists depend on the range: close them rather than rebuild under the user.
-            SetYearPickerOpen(false, restoreFocus: false);
-            SetMenuOpen(null, restoreFocus: false);
-            ShowMonth(_displayDate, focus: null, animate: false, updateDisplayDate: false);
-            InvalidateSelectableDates();
-        }
-    }
-
-    private static DateOnly FirstOfMonth(DateOnly date) => new(date.Year, date.Month, 1);
-
-    private static void Hook(Button? button, EventHandler<RoutedEventArgs> handler)
-    {
-        if (button is not null)
-        {
-            button.Click += handler;
-        }
-    }
-
-    private static void Unhook(Button? button, EventHandler<RoutedEventArgs> handler)
-    {
-        if (button is not null)
-        {
-            button.Click -= handler;
-        }
-    }
-
-    private bool IsMonthInRange(int month) =>
-        new DateOnly(_month.Year, month, 1) is var date && date >= FirstMonth && date <= LastMonth;
 
     private DateOnly Clamp(DateOnly month) =>
         month < FirstMonth ? FirstMonth : month > LastMonth ? LastMonth : month;
@@ -541,6 +318,8 @@ public class MaterialCalendar : TemplatedControl
         _yearScroller.Content = panel;
     }
 
+    private static DateOnly FirstOfMonth(DateOnly date) => new(date.Year, date.Month, 1);
+
     /// <summary>
     /// Once the list is laid out, scrolls a year or menu item to the second visible row (Compose's year picker) and
     /// focuses it. Call before the list is attached: a scroller already on screen attaches it at once.
@@ -572,6 +351,112 @@ public class MaterialCalendar : TemplatedControl
 
                 cell.Focus(NavigationMethod.Directional);
             }, DispatcherPriority.Loaded);
+        }
+    }
+
+    private static void Hook(Button? button, EventHandler<RoutedEventArgs> handler)
+    {
+        if (button is not null)
+        {
+            button.Click += handler;
+        }
+    }
+
+    private static int IndexOf<T>(IReadOnlyList<T> cells, T cell)
+    {
+        for (var i = 0; i < cells.Count; i++)
+        {
+            if (ReferenceEquals(cells[i], cell))
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>Re-evaluates which dates are selectable, after <see cref="IsDateSelectable"/>'s rule changes.</summary>
+    public void InvalidateSelectableDates()
+    {
+        CurrentGrid?.RefreshSelectable(SelectedDate);
+        UpdateNavigation();
+        foreach (var cell in YearCells)
+        {
+            cell.IsEnabled = _model.IsYearSelectable(cell.Value);
+        }
+
+        var yearMenu = PseudoClasses.Contains(YearMenuPseudoClass);
+        foreach (var item in MenuItems)
+        {
+            item.IsEnabled = yearMenu ? _model.IsYearSelectable(item.Value) : IsMonthInRange(item.Value);
+        }
+    }
+
+    private bool IsMonthInRange(int month) =>
+        new DateOnly(_month.Year, month, 1) is var date && date >= FirstMonth && date <= LastMonth;
+
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+
+        Unhook(_headerButton, OnHeaderButtonClick);
+        Unhook(_monthButton, OnMonthButtonClick);
+        Unhook(_nextButton, OnNextMonthClick);
+        Unhook(_nextMonthButton, OnNextMonthClick);
+        Unhook(_nextYearButton, OnNextYearClick);
+        Unhook(_previousButton, OnPreviousMonthClick);
+        Unhook(_previousMonthButton, OnPreviousMonthClick);
+        Unhook(_previousYearButton, OnPreviousYearClick);
+        Unhook(_yearButton, OnYearButtonClick);
+        if (_pages is not null)
+        {
+            _pages.RemoveHandler(InputElement.SwipeGestureEvent, OnSwipe);
+            _pages.RemoveHandler(InputElement.SwipeGestureEndedEvent, OnSwipeEnded);
+        }
+
+        _headerButton = e.NameScope.Find<Button>(HeaderButtonPart);
+        _menuScroller = e.NameScope.Find<ScrollViewer>(MenuScrollerPart);
+        _monthButton = e.NameScope.Find<Button>(MonthButtonPart);
+        _nextButton = e.NameScope.Find<Button>(NextButtonPart);
+        _nextMonthButton = e.NameScope.Find<Button>(NextMonthButtonPart);
+        _nextYearButton = e.NameScope.Find<Button>(NextYearButtonPart);
+        _pages = e.NameScope.Find<TransitioningContentControl>(PagesPart);
+        _previousButton = e.NameScope.Find<Button>(PreviousButtonPart);
+        _previousMonthButton = e.NameScope.Find<Button>(PreviousMonthButtonPart);
+        _previousYearButton = e.NameScope.Find<Button>(PreviousYearButtonPart);
+        _weekdayRow = e.NameScope.Find<WeekdayRow>(WeekdayRowPart);
+        _yearButton = e.NameScope.Find<Button>(YearButtonPart);
+        _yearScroller = e.NameScope.Find<ScrollViewer>(YearScrollerPart);
+
+        Hook(_headerButton, OnHeaderButtonClick);
+        Hook(_monthButton, OnMonthButtonClick);
+        Hook(_nextButton, OnNextMonthClick);
+        Hook(_nextMonthButton, OnNextMonthClick);
+        Hook(_nextYearButton, OnNextYearClick);
+        Hook(_previousButton, OnPreviousMonthClick);
+        Hook(_previousMonthButton, OnPreviousMonthClick);
+        Hook(_previousYearButton, OnPreviousYearClick);
+        Hook(_yearButton, OnYearButtonClick);
+        if (_pages is not null)
+        {
+            if (!_pages.GestureRecognizers.OfType<SwipeGestureRecognizer>().Any())
+            {
+                _pages.GestureRecognizers.Add(new SwipeGestureRecognizer { CanHorizontallySwipe = true });
+            }
+
+            _pages.AddHandler(InputElement.SwipeGestureEvent, OnSwipe);
+            _pages.AddHandler(InputElement.SwipeGestureEndedEvent, OnSwipeEnded);
+        }
+
+        _weekdayRow?.Fill(_model);
+        ShowGrid(forward: null, focus: null);
+        if (PseudoClasses.Contains(YearPickerPseudoClass))
+        {
+            FillYearPicker();
+        }
+        else if (PseudoClasses.Contains(MonthMenuPseudoClass) || PseudoClasses.Contains(YearMenuPseudoClass))
+        {
+            FillMenu(PseudoClasses.Contains(MonthMenuPseudoClass));
         }
     }
 
@@ -609,23 +494,32 @@ public class MaterialCalendar : TemplatedControl
         }
     }
 
-    private static int IndexOf<T>(IReadOnlyList<T> cells, T cell)
-    {
-        for (var i = 0; i < cells.Count; i++)
-        {
-            if (ReferenceEquals(cells[i], cell))
-            {
-                return i;
-            }
-        }
-
-        return -1;
-    }
+    protected override AutomationPeer OnCreateAutomationPeer() => new MaterialCalendarAutomationPeer(this);
 
     private void OnDateInvoked(object? sender, DateOnly date) => SelectedDate = date;
 
     private void OnHeaderButtonClick(object? sender, RoutedEventArgs e) =>
         SetYearPickerOpen(!PseudoClasses.Contains(YearPickerPseudoClass));
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Handled || e.Key != Key.Escape || e.KeyModifiers != KeyModifiers.None)
+        {
+            return;
+        }
+
+        if (PseudoClasses.Contains(YearPickerPseudoClass))
+        {
+            SetYearPickerOpen(false);
+            e.Handled = true;
+        }
+        else if (PseudoClasses.Contains(MonthMenuPseudoClass) || PseudoClasses.Contains(YearMenuPseudoClass))
+        {
+            SetMenuOpen(null);
+            e.Handled = true;
+        }
+    }
 
     private void OnMonthButtonClick(object? sender, RoutedEventArgs e) =>
         SetMenuOpen(PseudoClasses.Contains(MonthMenuPseudoClass) ? null : MonthMenuPseudoClass);
@@ -648,6 +542,40 @@ public class MaterialCalendar : TemplatedControl
     private void OnPreviousMonthClick(object? sender, RoutedEventArgs e) => ShowMonth(_month.AddMonths(-1), focus: null);
 
     private void OnPreviousYearClick(object? sender, RoutedEventArgs e) => ShowMonth(_month.AddYears(-1), focus: null);
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+
+        if (change.Property == LayoutProperty)
+        {
+            SetYearPickerOpen(false, restoreFocus: false);
+            SetMenuOpen(null, restoreFocus: false);
+            UpdateLayoutPseudoClasses();
+            UpdateNavigation();
+        }
+        else if (change.Property == IsDateSelectableProperty)
+        {
+            _model.DateFilter = IsDateSelectable;
+            InvalidateSelectableDates();
+        }
+        else if (change.Property == IsYearSelectableProperty)
+        {
+            _model.YearFilter = IsYearSelectable;
+            InvalidateSelectableDates();
+        }
+        else if (change.Property == MinDateProperty || change.Property == MaxDateProperty)
+        {
+            _model.MinDate = MinDate;
+            _model.MaxDate = MaxDate;
+
+            // The year and month lists depend on the range: close them rather than rebuild under the user.
+            SetYearPickerOpen(false, restoreFocus: false);
+            SetMenuOpen(null, restoreFocus: false);
+            ShowMonth(_displayDate, focus: null, animate: false, updateDisplayDate: false);
+            InvalidateSelectableDates();
+        }
+    }
 
     private void OnSwipe(object? sender, SwipeGestureEventArgs e)
     {
@@ -693,6 +621,71 @@ public class MaterialCalendar : TemplatedControl
         {
             ShowMonth(new DateOnly(item.Value, _month.Month, 1), focus: null, animate: false);
             SetMenuOpen(null);
+        }
+    }
+
+    /// <summary>
+    /// Opens a docked menu (<see cref="MonthMenuPseudoClass"/> or <see cref="YearMenuPseudoClass"/>), or closes both;
+    /// closing returns focus to the menu's button if asked.
+    /// </summary>
+    internal void SetMenuOpen(string? menu, bool restoreFocus = true)
+    {
+        var wasOpen = PseudoClasses.Contains(MonthMenuPseudoClass) ? MonthMenuPseudoClass
+            : PseudoClasses.Contains(YearMenuPseudoClass) ? YearMenuPseudoClass
+            : null;
+        if (wasOpen == menu)
+        {
+            return;
+        }
+
+        PseudoClasses.Set(MonthMenuPseudoClass, menu == MonthMenuPseudoClass);
+        PseudoClasses.Set(YearMenuPseudoClass, menu == YearMenuPseudoClass);
+        UpdateNavigation();
+        if (menu is not null)
+        {
+            FillMenu(menu == MonthMenuPseudoClass);
+        }
+        else
+        {
+            MenuItems = [];
+            if (_menuScroller is not null)
+            {
+                _menuScroller.Content = null;
+            }
+
+            if (restoreFocus)
+            {
+                (wasOpen == MonthMenuPseudoClass ? _monthButton : _yearButton)?.Focus(NavigationMethod.Directional);
+            }
+        }
+    }
+
+    /// <summary>Opens or closes the modal layout's year picker; closing returns focus to its button if asked.</summary>
+    internal void SetYearPickerOpen(bool open, bool restoreFocus = true)
+    {
+        if (PseudoClasses.Contains(YearPickerPseudoClass) == open)
+        {
+            return;
+        }
+
+        PseudoClasses.Set(YearPickerPseudoClass, open);
+        UpdateHeaderButton();
+        if (open)
+        {
+            FillYearPicker();
+        }
+        else
+        {
+            YearCells = [];
+            if (_yearScroller is not null)
+            {
+                _yearScroller.Content = null;
+            }
+
+            if (restoreFocus)
+            {
+                _headerButton?.Focus(NavigationMethod.Directional);
+            }
         }
     }
 
@@ -791,6 +784,14 @@ public class MaterialCalendar : TemplatedControl
         else
         {
             UpdateNavigation();
+        }
+    }
+
+    private static void Unhook(Button? button, EventHandler<RoutedEventArgs> handler)
+    {
+        if (button is not null)
+        {
+            button.Click -= handler;
         }
     }
 

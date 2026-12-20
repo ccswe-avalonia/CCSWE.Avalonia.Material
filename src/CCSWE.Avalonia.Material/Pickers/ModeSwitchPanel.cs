@@ -29,9 +29,9 @@ internal sealed class ModeSwitchPanel : Panel
     internal static readonly StyledProperty<double> ProgressProperty =
         AvaloniaProperty.Register<ModeSwitchPanel, double>(nameof(Progress));
 
+    private bool _attached;
     private DoubleTransition? _transition;
     private Transitions? _transitions;
-    private bool _attached;
 
     static ModeSwitchPanel()
     {
@@ -51,6 +51,8 @@ internal sealed class ModeSwitchPanel : Panel
         set => SetValue(EasingProperty, value);
     }
 
+    private Control? First => Children.Count > 0 ? Children[0] : null;
+
     public bool IsSecondActive
     {
         get => GetValue(IsSecondActiveProperty);
@@ -68,8 +70,6 @@ internal sealed class ModeSwitchPanel : Panel
         get => GetValue(ProgressProperty);
         private set => SetValue(ProgressProperty, value);
     }
-
-    private Control? First => Children.Count > 0 ? Children[0] : null;
 
     private Control? Second => Children.Count > 1 ? Children[1] : null;
 
@@ -90,6 +90,12 @@ internal sealed class ModeSwitchPanel : Panel
         }
 
         return finalSize;
+    }
+
+    protected override void ChildrenChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+    {
+        base.ChildrenChanged(sender, e);
+        UpdateVisibility();
     }
 
     protected override Size MeasureOverride(Size availableSize)
@@ -140,12 +146,6 @@ internal sealed class ModeSwitchPanel : Panel
         {
             UpdateVisibility();
         }
-    }
-
-    protected override void ChildrenChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
-    {
-        base.ChildrenChanged(sender, e);
-        UpdateVisibility();
     }
 
     private void SetProgress(bool animate)
