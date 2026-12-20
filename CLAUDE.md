@@ -1,24 +1,12 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guidance for working in this repository. Before changing code, read [CONTRIBUTING.md](CONTRIBUTING.md) (build, demo, pull requests) and [docs/dotnet-conventions.md](docs/dotnet-conventions.md) (C# and tests). Usage and the list of themed controls: [README.md](README.md).
 
 # Project
 
-A branded **Material 3** theme library for **Avalonia** 12. It gives stock Avalonia controls the CCSWE look — a color system with Dark, Light and high-contrast variants, M3 type scale, motion, embedded fonts, and M3 control themes across the full surface: buttons (incl. toggle/split/dropdown/hyperlink + command bar + floating action button), text fields, autocomplete, numeric steppers, selection controls, lists, tree views, dropdowns, menus, expander, cards, badges, group boxes, dividers, sliders, progress (linear + circular), tabs (tab control + tab strip), pips pager, tooltips, notifications, the date family (calendar, date/time pickers), page shells (content/tabbed/carousel/navigation), and a navigation drawer + rail (`DrawerPage`) — so consuming apps get consistent branding by referencing the package.
+A branded **Material 3** theme library for **Avalonia** 12, published as the `CCSWE.Avalonia.Material` NuGet package. It is a **standalone, no-base theme**: it depends only on Avalonia core (no `FluentTheme` or `SimpleTheme`) and supplies the whole control surface itself. It is the desktop sibling of the CCSWE web and Android bundles; all three consume the same design tokens.
 
-The library is C# (TFM set in `src/Directory.Build.props`), built against **Avalonia 12**, distributed as a NuGet package (`CCSWE.Avalonia.Material`). It is the desktop sibling of the CCSWE web and Android bundles: all three consume the same shared cross-platform design tokens.
-
-It is a **standalone, no-base theme**: it depends only on **Avalonia core** (no `FluentTheme`/`SimpleTheme` base) and supplies the whole control surface itself. Consumers add a single element to `App.axaml`:
-
-```xml
-<Application xmlns:theme="using:CCSWE.Avalonia.Material">
-  <Application.Styles>
-    <theme:MaterialTheme />
-  </Application.Styles>
-</Application>
-```
-
-`MaterialTheme` is a `Styles` subclass (`MaterialTheme.axaml` + `.axaml.cs`). Select a variant via `RequestedThemeVariant`: `Dark` (the CCSWE default), `Light`, or the public `MaterialTheme.DarkHighContrast` / `LightHighContrast` fields (in XAML, `{x:Static theme:MaterialTheme.DarkHighContrast}`). See `docs/samples/App.sample.axaml` and the root `README.md`.
+`MaterialTheme` is a `Styles` subclass (`MaterialTheme.axaml` + `.axaml.cs`) that apps add to `App.axaml`. `RequestedThemeVariant` selects `Dark` (the CCSWE default), `Light`, or the public `MaterialTheme.DarkHighContrast` / `LightHighContrast` fields. Example: `docs/samples/App.sample.axaml`.
 
 ## North star: Material 3 / Android fidelity
 
@@ -41,61 +29,22 @@ The token sources (core `tokens/tokens.json`, the Avalonia overlay), the generat
 
 **High-contrast contract:** the generated `Tokens.axaml` keys its high-contrast dictionaries `{x:Static material:MaterialTheme.DarkHighContrast}` / `LightHighContrast` (Avalonia's `ThemeVariant` converter accepts only `Default`/`Light`/`Dark`). Renaming either field breaks the build. They inherit `Dark` / `Light`, so a key missing from a high-contrast dictionary silently falls back; `TokensTests` checks key parity.
 
-## Build & Pack Commands
+## Packages and publishing
 
-Projects live under `src/`; the solution is `src/CCSWE.Avalonia.Material.slnx`.
-
-```bash
-# Build everything (library + Demo heads + UnitTests). The Android and browser heads need the
-# `android` and `wasm-tools` workloads (`dotnet workload install android wasm-tools`). NETSDK1147
-# with the workload listed by `dotnet workload list`: run `dotnet workload repair`.
-dotnet build src/CCSWE.Avalonia.Material.slnx --configuration Release
-
-# Run the Demo gallery (visual verification harness — theme, contrast and density toggles)
-# To drive + screenshot the running demo (agent-driven: launch, click/scroll via xdotool,
-# capture with import) under WSLg or Xvfb for runtime/visual checks a `dotnet build` can't
-# catch, see docs/wslg-gui-debugging.md.
-dotnet run --project src/CCSWE.Avalonia.Material.Demo.Desktop
-
-# Other heads: install the APK from src/CCSWE.Avalonia.Material.Demo.Android/bin/Release/ on an
-# emulator or device; the browser head serves at its launchSettings.json URL (arguments as query
-# parameters: ?arg=--theme&arg=light&arg=--page&arg=3).
-dotnet run --project src/CCSWE.Avalonia.Material.Demo.Browser -c Release
-
-# Regenerate the README demo GIF (docs/images/demo.gif; Linux: Xvfb, xdotool, ffmpeg, gifsicle)
-eng/record-demo-gif.sh
-
-# Pack the NuGet package (library only)
-dotnet pack src/CCSWE.Avalonia.Material/CCSWE.Avalonia.Material.csproj --configuration Release
-
-# Run all tests
-dotnet test src/CCSWE.Avalonia.Material.slnx
-
-# Run a specific test
-dotnet test src/CCSWE.Avalonia.Material.slnx --filter "FullyQualifiedName~ClassName"
-```
-
-The SDK is pinned via the root `global.json`. `src/Directory.Build.props` sets the TFM, `LangVersion`, `ImplicitUsings`, `Nullable` and `AvaloniaUseCompiledBindingsByDefault` solution-wide, and references JetBrains.Annotations, Nerdbank.GitVersioning (version derived from git history — base in the root `version.json`); Source Link comes from the SDK (no package). The root `.editorconfig` promotes the Avalonia XAML compiler diagnostics that default to warnings (duplicate setters, styles in merged dictionaries, item containers inside templates, obsolete members) to errors.
-
-## Package management
-
-Package versions are centrally managed via **Central Package Management** (`src/Directory.Packages.props`, `ManagePackageVersionsCentrally=true`). To add or update a dependency, add a `<PackageVersion Include="X" Version="N" />` in `Directory.Packages.props` and a version-less `<PackageReference Include="X" />` in the project (or `Directory.Build.props` for solution-wide refs). Never put `Version=` on a `<PackageReference>` — it errors with NU1008.
-
-Keep the Avalonia package versions (`Avalonia`, `Avalonia.Desktop`, etc.) in lockstep — they should all share the same version. The library depends only on **`Avalonia` core** — no `Avalonia.Themes.Fluent`/`Simple` base theme.
-
-## Publishing
-
-The library publishes to **NuGet.org** as `CCSWE.Avalonia.Material`. Versioning is **Nerdbank.GitVersioning** (root `version.json`). **The major version tracks the supported Avalonia major** (12.x → Avalonia 12.x; bump to 13.x when retargeting Avalonia 13; breaking changes, such as removing obsolete API, wait for that retarget) — this mirrors the Semi.Avalonia convention and reflects the library's tight coupling to Avalonia's control templates. Minor/patch are the library's own (features/fixes), **not** Avalonia's minor/patch. Shared package metadata lives in `src/Directory.Build.props`; per-package metadata (description, tags, README) in the library csproj. The Demo sets `IsPackable=false`. Source Link (built into the SDK) + `snupkg` symbols are enabled. CI doesn't run `dotnet-validate`: Avalonia's XAML compiler output fails its determinism and untracked-sources checks.
-
-CI (`.github/workflows/dotnet-build-library.yml` → `ccswe-apps/actions` `dotnet-build-library.yml`, "Build, test, and publish"): PRs build + test + pack; a **`master`** push that changes `src` (or `version.json`/`global.json`) also **publishes to NuGet.org** (the caller's `publish` job with Trusted Publishing: the CCSWE organization's policy for this repo and workflow file) and, once nuget.org serves it, sends `update-dependencies` to the `ccswe-apps` listeners. NuGet versions are immutable, so each such push is an immutable public release. There is no committed `nuget.config` with credentials. Two more GitHub-native checks run (both free on this public repo): **CodeQL** code scanning (advanced setup, `.github/workflows/codeql.yml`: default setup skips fork PRs, and the master ruleset requires CodeQL results) and **Dependabot** version updates (`.github/dependabot.yml`, NuGet via CPM with Avalonia grouped + GitHub Actions, weekly).
-
-The package embeds a self-contained NuGet README (`src/CCSWE.Avalonia.Material/README.md`, distinct from the repo root `README.md`, which uses repo-relative links) and the fonts' `*-OFL.txt` plus `MATERIAL-SYMBOLS-LICENSE.txt` under `THIRD-PARTY-NOTICES/`.
+- **Avalonia versions** (`Avalonia`, `Avalonia.Desktop`, …) in `src/Directory.Packages.props` move together.
+- **Versions** come from Nerdbank.GitVersioning (`version.json`). The major tracks the Avalonia major, because the library is tightly coupled to Avalonia's control templates; breaking changes, such as removing obsolete API, wait for that retarget. Minor and patch are the library's own.
+- **Publishing:** a push to `master` publishes to NuGet.org when it changes `src` (test projects excluded), a `Directory.*.props`, `version.json` or `global.json`. Versions are immutable. The workflow is `.github/workflows/dotnet-build-library.yml`.
+- **No `dotnet validate`:** Avalonia's XAML compiler output fails its determinism and untracked-sources checks.
+- **CodeQL** uses advanced setup (`.github/workflows/codeql.yml`): default setup skips fork PRs, and the master ruleset requires its results.
+- **Package contents:** its own README (`src/CCSWE.Avalonia.Material/README.md`, because the root one uses repo-relative links), the fonts' `*-OFL.txt` and `MATERIAL-SYMBOLS-LICENSE.txt` under `THIRD-PARTY-NOTICES/`.
+- **`.editorconfig`** turns the Avalonia XAML diagnostics that default to warnings into errors.
+- **README GIF:** `eng/record-demo-gif.sh` regenerates `docs/images/demo.gif` (Linux: Xvfb, xdotool, ffmpeg, gifsicle).
 
 ## Architecture
 
 Projects in `src/CCSWE.Avalonia.Material.slnx`:
 
-- **`CCSWE.Avalonia.Material`** — the theme class library (NuGet package). Depends only on Avalonia core. The axaml live **flat at the project root**, grouped by the `Controls/` (M3 control themes) and `Base/` (interim infra forks) subfolders; custom control types live in feature folders (`Badges/`, `Buttons/`, `Cards/`, `Dividers/`, `Pickers/`, `Progress/`; see Custom controls):
+- **`CCSWE.Avalonia.Material`** — the theme class library (NuGet package). Depends only on Avalonia core. The axaml live **flat at the project root**, grouped by the `Controls/` (M3 control themes) and `Base/` (interim infra forks) subfolders; custom control types live in feature folders (`Badges/`, `Buttons/`, `Cards/`, `Dialogs/`, `Dividers/`, `Pickers/`, `Progress/`; see Custom controls), renamed types in `Obsolete/`, and the compact density overrides in `DensityStyles/`:
   - `MaterialTheme.axaml` (+ `MaterialTheme.axaml.cs`) — the `Styles` subclass consumers instantiate as `<theme:MaterialTheme/>`; merges tokens + `Base/*` + `Controls/*` (layer order documented in the file header).
   - `Strings.axaml` — library-owned user-facing text (`String*` keys). *[library-owned]*
   - `Tokens.axaml` — color roles per theme variant (as `ResourceDictionary.ThemeDictionaries`) + theme-invariant metrics (`CornerRadius*`, `Spacing*`, the M3 `FontSize*` scale). *[DS-emitted]*
@@ -103,7 +52,7 @@ Projects in `src/CCSWE.Avalonia.Material.slnx`:
   - `Icons.axaml` — the theme's icon vocabulary: Google Material Symbols (Outlined) as `StreamGeometry` resources keyed `Material_Icon*`, referenced by control themes via `{DynamicResource}`. Sourced from Material Symbols, not DS-emitted. *[library-owned]*
   - `Base/*.axaml` — the interim structural-infra forks (Window/popups/SplitView/overlay hosts, all M3-recolored) + the `BaseAliases`/`SimplePalette`/`Strings` shims. *[library-owned; shrinking — see `Base/README.md`]*
   - `Assets/Fonts/` — the embedded OFL TTFs for the families `Fonts.axaml` references by name (`fetch-fonts.sh` / `.ps1` download them).
-- **`CCSWE.Avalonia.Material.UnitTests`** — NUnit + Avalonia headless tests (solution folder `/tests/`); see Testing.
+- **`CCSWE.Avalonia.Material.UnitTests`** — NUnit + Avalonia headless tests (solution folder `/tests/`).
 - **`CCSWE.Avalonia.Material.Demo`** — the gallery, shared by the platform heads: `App` (wires `<theme:MaterialTheme/>`), the `MainView` shell (navigation per M3 window size class; theme, contrast and density toggles; the record-mode tour) and the pages. It is the **visual verification harness**; keep it in sync when adding controls.
 - **`CCSWE.Avalonia.Material.Demo.Desktop`** — the desktop head: `Program` (`--overlay-popups`) and a `MainWindow` around `MainView`.
 - **`CCSWE.Avalonia.Material.Demo.Android`** / **`.Demo.Browser`** — the Android and WebAssembly heads: the single-view lifetime shows `MainView`. The browser head reads `DemoOptions` from the query string.
@@ -122,7 +71,7 @@ Conventions when working on the theme (token-layer naming and generation: Master
 - **Custom control types:** see Custom controls below.
 - **Icons:** every glyph the theme draws is sourced from **Google Material Symbols** (Outlined, weight 400; viewBox `0 -960 960 960`) and centralized in `Icons.axaml` as `StreamGeometry` resources keyed **`Material_Icon*`** (e.g. `Material_IconClose`). Reference them from control themes via `{DynamicResource Material_Icon*}` — the unique prefix prevents consumer collisions and lets a consumer opt in to override a glyph by redefining the key. Do **not** add glyphs from other icon sets (Phosphor, etc.) unless Material Symbols genuinely lacks one (note the exception in the `Icons.axaml` header). Render each with `<PathIcon Theme="{DynamicResource Material_SymbolTheme}" Data="{DynamicResource Material_Icon*}"/>` (`Controls/MaterialSymbolIcon.axaml`), sized to the M3 icon slot (24 default) and colored via `Foreground`. It draws the glyph in its full 960 frame, keeping Material's padding and centering; a `Path` with `Stretch="Uniform"` crops that padding and pins non-square glyphs top-left. `MaterialSymbolIconTests` enforces this. Add icons as needed, not the whole set. *[library-owned]*
 - Files are `AvaloniaResource` (auto-globbed for axaml; fonts included explicitly in the csproj) and resolve via `avares://CCSWE.Avalonia.Material/...` URIs.
-- **Include ordering in `MaterialTheme.axaml`:** group by folder (root token files → `Base/*` → Typography → `Controls/*`) and alphabetize within each group, **except** where order is load-bearing — keep such exceptions together with a comment. Current exceptions: the `Base/` shims `SimplePalette` → `Strings` → `BaseAliases` (BaseAliases overrides SimplePalette keys via last-wins, so it stays last) and the whole `Controls/*` group applying after `Base/*`. (This mirrors the alphabetize-within-group rule in Coding Standards.)
+- **Include ordering in `MaterialTheme.axaml`:** group by folder (root token files → `Base/*` → Typography → `Controls/*`) and alphabetize within each group, **except** where order is load-bearing — keep such exceptions together with a comment. Current exceptions: the `Base/` shims `SimplePalette` → `Strings` → `BaseAliases` (BaseAliases overrides SimplePalette keys via last-wins, so it stays last) and the whole `Controls/*` group applying after `Base/*`.
 
 ## Custom controls
 
@@ -146,85 +95,3 @@ For implementation questions about Avalonia theming, study the real source rathe
 
 - **Avalonia 12.0.4** — https://github.com/AvaloniaUI/Avalonia (tag `12.0.4`). `src/Avalonia.Themes.Simple` is the source our `Base/*` forks come from; `src/Avalonia.Themes.Fluent` is the reference for richer templates/animation and for control-default mappings.
 - **Semi.Avalonia** — https://github.com/irihitech/Semi.Avalonia — a complete **standalone** Avalonia theme (a `Styles` subclass + `ThemeDictionaries` + a `Controls/_index.axaml` aggregator; no Fluent/Simple dependency). The model this library's architecture mirrors.
-
-# Testing
-
-Tests use **NUnit** with `Avalonia.Headless.NUnit` (`[AvaloniaTest]`), in `src/CCSWE.Avalonia.Material.UnitTests` (solution folder `/tests/`).
-
-## Class organization
-
-- Outer class name: `<ClassUnderTest>Tests`, decorated with `[SuppressMessage("ReSharper", "InconsistentNaming")]`. The outer class is **not** `sealed` (nested classes inherit from it).
-- Nested classes group tests by method or scenario: `When_<MethodName>_Is_Called`, **inheriting the outer class**.
-- Test methods describe expected behavior: `It_<expected_behavior>` (e.g., `It_Adds_UserAgent_Header`)
-
-```csharp
-public class SomeServiceTests
-{
-    public class When_GetAsync_Is_Called : SomeServiceTests
-    {
-        [AvaloniaTest]
-        public async Task It_returns_expected_result() { ... }
-    }
-}
-```
-
-## Arrange-Act-Assert
-
-Follow the AAA pattern. Use blank lines to separate sections — do **not** use `// Arrange`, `// Act`, `// Assert` comments.
-
-## Mocking
-
-- Use **Moq** for mocking
-- Prefer `ReturnsAsync(...)` and `ThrowsAsync(...)` over manually setting up async mock methods
-
-# Coding Standards
-
-Follow standard C# conventions ([source](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/coding-style/coding-conventions)).
-
-**Naming**
-- PascalCase: classes, methods, properties, constants, namespaces, public fields, record primary constructor parameters
-- camelCase: local variables, parameters
-- `_camelCase`: private fields (underscore prefix)
-- `I` prefix for interfaces (e.g. `IThemeProvider`)
-- Two-character acronyms are uppercase (`IO`, `UI`); longer acronyms use PascalCase (`Http`, `Json`)
-
-**Formatting**
-- 4-space indentation (no tabs)
-- Allman brace style — opening and closing braces on their own lines
-- Always use curly braces for control flow (`if`, `for`, `foreach`, `while`, etc.) — never omit them for single-line bodies
-- One statement per line; one declaration per line
-- One blank line between members; no consecutive blank lines
-- Space after flow-control keywords (`if (`, `for (`); no space after method names (`Method(`)
-
-**File organization**
-- One type per file, named `{TypeName}.cs`; partial classes use `{ClassName}.{Part}.cs`
-- File-scoped namespaces (`namespace Foo;`), aligned with folder structure (exception: the library's feature folders all use `CCSWE.Avalonia.Material`; `.editorconfig` turns the check off there)
-- `using` directives outside namespace declarations; order `System` first, then third-party, then project namespaces
-
-**Access modifiers**
-- Always explicit (no implicit `private`/`internal`)
-- `[PublicAPI]` (JetBrains.Annotations, referenced from `Directory.Build.props`) on intentional public API surface; `internal` for implementation details
-- `[ExcludeFromCodeCoverage]` on composition-only types (bootstrappers and similar)
-
-**Language style**
-- Use `var` for all local variables where the type can be inferred
-- Use language keywords for built-in types (`string`, `int`, not `String`, `Int32`)
-- Prefer string interpolation (`$"..."`) over concatenation
-- Use `&&`/`||`, not `&`/`|`, for logical comparisons
-- Use `async`/`await` for async code; avoid `.Result` or `.Wait()`
-- Prefer expression-bodied members for single-line getters/methods
-- Nullable reference types are enabled solution-wide (`Directory.Build.props`); respect nullability annotations
-- Use `nameof()` instead of string literals for member/property names
-
-**Class member order**
-
-Group members in this order, alphabetized by name within each group **regardless of access modifier** (`CreateFoo()` before `GetFoo()` whether public or private); nested types go at the bottom of the file:
-
-1. Constants / `static readonly` fields
-2. Instance fields
-3. Constructors
-4. Properties
-5. Methods
-
-**Frozen collections for static lookups**
-- Any `static readonly` `HashSet<T>` / `Dictionary<TKey,TValue>` never mutated after construction should be a `FrozenSet<T>` / `FrozenDictionary<TKey,TValue>` (`System.Collections.Frozen`), built via `.ToFrozenSet(comparer)` / `.ToFrozenDictionary()` — faster lookups, and the type signals "immutable lookup".
