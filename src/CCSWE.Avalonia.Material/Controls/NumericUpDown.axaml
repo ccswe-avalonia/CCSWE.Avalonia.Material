@@ -37,6 +37,7 @@
       <Setter Property="CaretBrush" Value="{DynamicResource Primary}" />
       <Setter Property="SelectionBrush" Value="{DynamicResource PrimaryContainer}" />
       <Setter Property="SelectionForegroundBrush" Value="{DynamicResource OnPrimaryContainer}" />
+      <Setter Property="ContextFlyout" Value="{DynamicResource TextBoxContextFlyout}" />
       <Setter Property="Template">
         <ControlTemplate TargetType="TextBox">
           <Panel>

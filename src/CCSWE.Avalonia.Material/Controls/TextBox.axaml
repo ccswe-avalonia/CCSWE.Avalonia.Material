@@ -70,6 +70,24 @@
       </Setter>
     </ControlTheme>
 
+    <!-- Right-click or long-press menu -->
+    <MenuFlyout x:Key="TextBoxContextFlyout" ShowMode="{OnFormFactor Desktop=Standard, Mobile=Transient}">
+      <MenuItem Header="{DynamicResource StringTextFlyoutCutText}"
+                Command="{Binding $parent[TextBox].Cut}"
+                IsEnabled="{Binding $parent[TextBox].CanCut}"
+                InputGesture="{x:Static TextBox.CutGesture}" />
+      <MenuItem Header="{DynamicResource StringTextFlyoutCopyText}"
+                Command="{Binding $parent[TextBox].Copy}"
+                IsEnabled="{Binding $parent[TextBox].CanCopy}"
+                InputGesture="{x:Static TextBox.CopyGesture}" />
+      <MenuItem Header="{DynamicResource StringTextFlyoutPasteText}"
+                Command="{Binding $parent[TextBox].Paste}"
+                IsEnabled="{Binding $parent[TextBox].CanPaste}"
+                InputGesture="{x:Static TextBox.PasteGesture}" />
+      <MenuItem Header="{DynamicResource StringTextFlyoutSelectAllText}"
+                Command="{Binding $parent[TextBox].SelectAll}" />
+    </MenuFlyout>
+
     <!-- Shared field setters -->
     <ControlTheme x:Key="M3TextBoxBase" TargetType="TextBox">
       <Setter Property="Foreground" Value="{DynamicResource OnSurface}" />
@@ -81,6 +99,7 @@
       <Setter Property="CaretBrush" Value="{DynamicResource Primary}" />
       <Setter Property="SelectionBrush" Value="{DynamicResource PrimaryContainer}" />
       <Setter Property="SelectionForegroundBrush" Value="{DynamicResource OnPrimaryContainer}" />
+      <Setter Property="ContextFlyout" Value="{DynamicResource TextBoxContextFlyout}" />
     </ControlTheme>
 
     <!-- ===================================================================
