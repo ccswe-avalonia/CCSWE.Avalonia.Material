@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
@@ -22,7 +23,7 @@ namespace CCSWE.Avalonia.Material;
 /// Select a variant via <c>RequestedThemeVariant</c>: <see cref="ThemeVariant.Dark"/>,
 /// <see cref="ThemeVariant.Light"/>, <see cref="DarkHighContrast"/> or <see cref="LightHighContrast"/>.
 /// Set <see cref="DensityStyle"/> to <see cref="Material.DensityStyle.Compact"/> for a
-/// denser, desktop-oriented layout.
+/// denser, desktop-oriented layout; at runtime, <see cref="SetDensityStyle"/> changes it app-wide.
 /// </summary>
 public class MaterialTheme : Styles, IResourceNode
 {
@@ -73,6 +74,24 @@ public class MaterialTheme : Styles, IResourceNode
         set => SetAndRaise(DensityStyleProperty, ref _densityStyle, value);
     }
 
+    /// <summary>
+    /// Gets the layout density of the first <see cref="MaterialTheme"/> in the application's styles,
+    /// or <see cref="Material.DensityStyle.Normal"/> when there is none.
+    /// </summary>
+    /// <param name="application">The application whose styles hold the theme.</param>
+    [PublicAPI]
+    public static DensityStyle GetDensityStyle(Application application)
+    {
+        ArgumentNullException.ThrowIfNull(application);
+
+        foreach (var theme in application.Styles.OfType<MaterialTheme>())
+        {
+            return theme.DensityStyle;
+        }
+
+        return DensityStyle.Normal;
+    }
+
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -80,6 +99,23 @@ public class MaterialTheme : Styles, IResourceNode
         if (change.Property == DensityStyleProperty)
         {
             Owner?.NotifyHostedResourcesChanged(ResourcesChangedEventArgs.Create());
+        }
+    }
+
+    /// <summary>
+    /// Sets the layout density of every <see cref="MaterialTheme"/> in the application's styles. Controls
+    /// re-resolve their dimensions at once; nothing happens when the application has no theme.
+    /// </summary>
+    /// <param name="application">The application whose styles hold the theme.</param>
+    /// <param name="density">The density to apply.</param>
+    [PublicAPI]
+    public static void SetDensityStyle(Application application, DensityStyle density)
+    {
+        ArgumentNullException.ThrowIfNull(application);
+
+        foreach (var theme in application.Styles.OfType<MaterialTheme>())
+        {
+            theme.DensityStyle = density;
         }
     }
 

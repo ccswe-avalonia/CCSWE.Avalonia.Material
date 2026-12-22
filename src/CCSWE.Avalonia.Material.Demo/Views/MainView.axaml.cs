@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
@@ -111,18 +110,18 @@ public partial class MainView : UserControl
         SetTheme(Variant(IsLight(current), !IsHighContrast(current)));
     }
 
-    // Normal/Compact density toggle. Flips MaterialTheme.DensityStyle, which re-resolves
-    // every dimension DynamicResource live (no restart) across the whole control surface.
+    // Normal/Compact density toggle. Re-resolves every dimension DynamicResource live (no restart)
+    // across the whole control surface.
     private void OnDensityToggleClick(object? sender, RoutedEventArgs e)
     {
-        if (Application.Current?.Styles.OfType<MaterialTheme>().FirstOrDefault() is not { } theme)
+        if (Application.Current is not { } app)
         {
             return;
         }
 
-        theme.DensityStyle = theme.DensityStyle == DensityStyle.Compact
+        MaterialTheme.SetDensityStyle(app, MaterialTheme.GetDensityStyle(app) == DensityStyle.Compact
             ? DensityStyle.Normal
-            : DensityStyle.Compact;
+            : DensityStyle.Compact);
     }
 
     // Collapse the labeled drawer to the icon rail and back. At the expanded size the choice is kept

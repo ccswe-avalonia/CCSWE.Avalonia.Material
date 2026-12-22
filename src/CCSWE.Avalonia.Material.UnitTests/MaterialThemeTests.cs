@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.NUnit;
@@ -141,5 +142,56 @@ public class MaterialThemeTests
 
             Assert.That(failures, Is.Empty, "Themed controls produced errors:" + Environment.NewLine + string.Join(Environment.NewLine, failures));
         }
+    }
+
+    public class When_GetDensityStyle_Is_Called : MaterialThemeTests
+    {
+        [AvaloniaTest]
+        public void It_returns_the_theme_density()
+        {
+            var app = Application.Current!;
+            try
+            {
+                app.Styles.OfType<MaterialTheme>().First().DensityStyle = DensityStyle.Compact;
+
+                Assert.That(MaterialTheme.GetDensityStyle(app), Is.EqualTo(DensityStyle.Compact));
+            }
+            finally
+            {
+                MaterialTheme.SetDensityStyle(app, DensityStyle.Normal);
+            }
+        }
+
+        [AvaloniaTest]
+        public void It_returns_normal_without_a_theme() =>
+            Assert.That(MaterialTheme.GetDensityStyle(new Application()), Is.EqualTo(DensityStyle.Normal));
+    }
+
+    public class When_SetDensityStyle_Is_Called : MaterialThemeTests
+    {
+        [AvaloniaTest]
+        public void It_applies_the_compact_dimensions()
+        {
+            var app = Application.Current!;
+            try
+            {
+                MaterialTheme.SetDensityStyle(app, DensityStyle.Compact);
+
+                Assert.Multiple(() =>
+                {
+                    Assert.That(app.Styles.OfType<MaterialTheme>().First().DensityStyle, Is.EqualTo(DensityStyle.Compact));
+                    Assert.That(app.TryGetResource("ButtonMinHeight", null, out var height), Is.True);
+                    Assert.That(height, Is.EqualTo(36d));
+                });
+            }
+            finally
+            {
+                MaterialTheme.SetDensityStyle(app, DensityStyle.Normal);
+            }
+        }
+
+        [AvaloniaTest]
+        public void It_does_nothing_without_a_theme() =>
+            Assert.DoesNotThrow(() => MaterialTheme.SetDensityStyle(new Application(), DensityStyle.Compact));
     }
 }
