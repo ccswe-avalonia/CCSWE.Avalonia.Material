@@ -91,6 +91,14 @@ Application.Current!.RequestedThemeVariant = MaterialTheme.DarkHighContrast;
 In XAML, use `{x:Static theme:MaterialTheme.DarkHighContrast}`. The theme doesn't
 follow the operating system's high-contrast setting; the app chooses the variant.
 
+### Density
+
+`Normal` (the default) follows M3's touch sizes; `Compact` makes fields, buttons, list rows and navigation items shorter, for desktop. Set it in XAML with `<theme:MaterialTheme DensityStyle="Compact" />`, or switch it at runtime:
+
+```csharp
+MaterialTheme.SetDensityStyle(Application.Current!, DensityStyle.Compact);
+```
+
 ## License
 
 [MIT](https://github.com/ccswe-avalonia/CCSWE.Avalonia.Material/blob/master/LICENSE.md).

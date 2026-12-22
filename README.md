@@ -118,6 +118,14 @@ In XAML, a high-contrast variant is an `x:Static` reference:
 The theme doesn't follow the operating system's high-contrast setting; the app chooses
 the variant.
 
+### Density
+
+`Normal` (the default) follows M3's touch sizes; `Compact` makes fields, buttons, list rows and navigation items shorter, for desktop. Set it in XAML with `<theme:MaterialTheme DensityStyle="Compact" />`, or switch it at runtime:
+
+```csharp
+MaterialTheme.SetDensityStyle(Application.Current!, DensityStyle.Compact);
+```
+
 ## Repository layout
 
 ```
